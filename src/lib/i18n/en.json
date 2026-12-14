@@ -25,6 +25,9 @@
       "add": "Add",
       "added": "{name} added.",
       "removed": "{name} removed."
+    },
+    "sections": {
+      "label": "Sections"
     }
   },
   "import": {

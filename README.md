@@ -252,8 +252,8 @@ the same name: they become one in the transcript.
 
 **Wrong language?** Choose the **Input language** yourself instead of
 **Detect automatically**, or remove languages you don't need under
-**Input languages**. If a recording seems to be in a language that is not
-on your list, Wortlaut offers to add it.
+**Settings → Input languages**. If a recording seems to be in a language
+that is not on your list, Wortlaut offers to add it.
 
 **Which languages?** Interviews can be in any language Whisper supports
 (about 100). The app itself is in English and German and follows your

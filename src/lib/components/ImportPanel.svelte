@@ -87,7 +87,7 @@
   });
 
   function openSettings() {
-    void invoke("open_settings", { title: t("settings.title") });
+    void invoke("open_settings", { title: t("settings.title"), section: "models" });
   }
 
   function startTranscription() {

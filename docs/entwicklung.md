@@ -446,6 +446,13 @@ src-tauri/               Rust-Kern
 
 ## Einstellungen
 
+Das Fenster (`routes/settings/+page.svelte`, #38) hat links die Bereiche
+Profile, Eingabesprachen und Modelle (ARIA-Tabs, ↑/↓, Pos1, Ende), rechts
+nur den gewählten. `open_settings` nimmt optional `section`
+(`profiles`, `languages`, `models`): Ein neues Fenster öffnet
+`settings?section=…`, ein offenes bekommt das Event `settings://section`.
+Der Import springt so bei fehlendem Modell zu „Modelle“.
+
 Gespeichert in `settings.json` im App-Datenordner (über
 `tauri-plugin-store`): Eingabesprachen, das Modell aus der Einrichtung
 (Startwert für das Profil „Standard“) und das vorausgewählte Profil

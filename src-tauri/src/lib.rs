@@ -12,22 +12,39 @@ use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 const SETTINGS_WINDOW: &str = "settings";
 const ABOUT_WINDOW: &str = "about";
 
-/// Opens the settings window, or focuses it if it is already open.
+/// Sections of the settings window, see routes/settings/+page.svelte.
+const SETTINGS_SECTIONS: [&str; 3] = ["profiles", "languages", "models"];
+
+/// Opens the settings window, or focuses it if it is already open; with
+/// `section`, at that section.
 #[tauri::command]
-fn open_settings(app: AppHandle, title: Option<String>) -> Result<(), String> {
-    show_settings(&app, title.as_deref()).map_err(|e| e.to_string())
+fn open_settings(
+    app: AppHandle,
+    title: Option<String>,
+    section: Option<String>,
+) -> Result<(), String> {
+    show_settings(&app, title.as_deref(), section.as_deref()).map_err(|e| e.to_string())
 }
 
-fn show_settings(app: &AppHandle, title: Option<&str>) -> tauri::Result<()> {
+fn show_settings(app: &AppHandle, title: Option<&str>, section: Option<&str>) -> tauri::Result<()> {
+    use tauri::Emitter;
+    let section = section.filter(|s| SETTINGS_SECTIONS.contains(s));
     if let Some(window) = app.get_webview_window(SETTINGS_WINDOW) {
+        if let Some(section) = section {
+            window.emit_to(SETTINGS_WINDOW, "settings://section", section)?;
+        }
         window.show()?;
         window.set_focus()?;
         return Ok(());
     }
-    WebviewWindowBuilder::new(app, SETTINGS_WINDOW, WebviewUrl::App("settings".into()))
+    let url = match section {
+        Some(section) => format!("settings?section={section}"),
+        None => "settings".into(),
+    };
+    WebviewWindowBuilder::new(app, SETTINGS_WINDOW, WebviewUrl::App(url.into()))
         .title(title.unwrap_or("Settings"))
-        .inner_size(640.0, 720.0)
-        .min_inner_size(520.0, 420.0)
+        .inner_size(760.0, 560.0)
+        .min_inner_size(620.0, 420.0)
         .resizable(true)
         .minimizable(false)
         .maximizable(false)
@@ -320,7 +337,7 @@ pub fn run() {
                 // The frontend owns the translated window title; ask it to open
                 // the window so the title matches the UI language.
                 if app.emit("menu://open-settings", ()).is_err() {
-                    let _ = show_settings(app, None);
+                    let _ = show_settings(app, None, None);
                 }
             } else if event.id() == menu::OPEN_ID {
                 let _ = app.emit_to("main", "menu://open", ());

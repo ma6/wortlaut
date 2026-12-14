@@ -25,6 +25,9 @@
       "add": "Hinzufügen",
       "added": "{name} hinzugefügt.",
       "removed": "{name} entfernt."
+    },
+    "sections": {
+      "label": "Bereiche"
     }
   },
   "import": {
