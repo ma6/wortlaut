@@ -175,8 +175,10 @@ gäbe zwei Wahrheiten.
   Konflikthinweis mit den Buttons „Fassung aus der Datei übernehmen“ und
   „Meine Fassung behalten“. Für gelöschte oder verschobene Dateien gibt es
   einen Hinweis.
-- **Öffnen:** „Öffnen …“ (⌘O) für beliebige `.md`, und die Seitenleiste
-  zeigt die zuletzt geöffneten Transkripte.
+- **Öffnen:** Menü „Ablage“ mit „Öffnen …“ (⌘O) für Aufnahmen und `.md`
+  zugleich und „Neue Aufnahme …“ (⌘N). Die Seitenleiste zeigt die zuletzt
+  geöffneten Transkripte. Nach dem ersten Speichern öffnet sich der Editor;
+  die Hörprobe gibt es nur davor.
 - **Untertitel (#15):** Direkt nach der Transkription entstehen sie aus
   dem Zwischenstand mit Zeiten pro Wort. Aus einer bearbeiteten `.md`
   entstehen sie mit geschätzten Zeiten pro Satz.

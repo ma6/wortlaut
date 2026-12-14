@@ -55,8 +55,8 @@ Installing with Homebrew is planned.
 
    Then click **Finish setup**. You can change both later in **Settings**
    (⌘,).
-2. **Open a recording.** Click **Choose file…** or drag the file into the
-   window. If a video has several audio tracks, choose the one with the
+2. **Open a recording.** Click **New Recording…** (⌘N) or drag the file
+   into the window. If a video has several audio tracks, choose the one with the
    interview.
 3. **Check the settings for this recording.** **Input language** is
    detected automatically; you can change it. Set **Number of people** if
@@ -66,10 +66,27 @@ Installing with Homebrew is planned.
    who is who. Give each person a name and a role (**Moderator**,
    **Participant** or **Observer**). The preview shows the names right away.
 5. **Save.** Click **Save transcript…**. Wortlaut suggests a `.md` file
-   next to the recording. From then on, that file is your transcript.
+   next to the recording. From then on, that file is your transcript, and
+   it opens in the editor.
 
 Supported formats: mp4, mov, m4v, mkv, webm, avi, m4a, mp3, wav, aac, flac,
 ogg and opus.
+
+## Editing transcripts
+
+Saved transcripts open in Wortlaut's editor: click one under
+**Transcripts** in the sidebar, or open any `.md` file with **File → Open…**
+(⌘O) or by dragging it into the window.
+
+- Correct the text directly. Formatting works with shortcuts and Markdown
+  (`**bold**`, `*italic*`); there is no toolbar.
+- Change the title, names and roles at the top. A new name changes every
+  paragraph of that person.
+- Changes are saved automatically, a moment after you stop typing.
+  Opening a file never changes it.
+- You can edit the same file in another editor at the same time. Wortlaut
+  picks up those changes. If you have unsaved changes in both places, it
+  asks which version counts.
 
 ## The transcript file
 

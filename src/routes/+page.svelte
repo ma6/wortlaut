@@ -2,9 +2,16 @@
   import { onMount } from "svelte";
   import { isTauri, invoke } from "@tauri-apps/api/core";
   import { listen } from "@tauri-apps/api/event";
+  import { open as openDialog } from "@tauri-apps/plugin-dialog";
   import { t } from "$lib/i18n/index.svelte";
+  import { announce } from "$lib/announcer.svelte";
   import ImportPanel from "$lib/components/ImportPanel.svelte";
   import SetupPanel from "$lib/components/SetupPanel.svelte";
+  import Sidebar from "$lib/components/Sidebar.svelte";
+  import TranscriptEditor from "$lib/components/TranscriptEditor.svelte";
+  import { importer } from "$lib/import/importer.svelte";
+  import { extensionOf } from "$lib/import/text";
+  import { DocumentSession, openErrorMessage, removeRecent } from "$lib/document/session.svelte";
   import { modelStore } from "$lib/models/store.svelte";
   import { settings, settingsMeta, setSetting } from "$lib/settings.svelte";
   import { setupNeeded } from "$lib/setup";
@@ -16,6 +23,8 @@
       listen("menu://open-settings", () => {
         void invoke("open_settings", { title: t("settings.title") });
       }),
+      listen("menu://open", () => void chooseAny()),
+      listen("menu://new-recording", () => void newRecording()),
       modelStore.init(),
     ];
     return () => cleanups.forEach((c) => void c.then((stop) => stop()));
@@ -31,21 +40,103 @@
     showSetup = needed;
     if (!needed && !settings.setupDone) void setSetting("setupDone", true);
   });
+
+  // The import keeps running in the background while a transcript is open.
+  let view = $state<"import" | "editor">("import");
+  let session = $state<DocumentSession | null>(null);
+  let openError = $state<string | null>(null);
+
+  async function openTranscript(path: string) {
+    openError = null;
+    if (session?.path === path) {
+      view = "editor";
+      return;
+    }
+    let next: DocumentSession;
+    try {
+      // Write pending edits of the open file before the next one is read.
+      await session?.flush();
+      next = await DocumentSession.open(path);
+    } catch (error) {
+      openError = openErrorMessage(error, path);
+      announce(openError);
+      if ((error as { code?: string })?.code === "notFound") void removeRecent(path);
+      return;
+    }
+    const old = session;
+    session = next;
+    view = "editor";
+    // After the new watch, so closing the old one does not end it.
+    if (old && old.path !== next.path) void old.close();
+  }
+
+  /** Recordings go to the import, transcripts to the editor. */
+  async function openPaths(paths: string[]) {
+    if (paths.length === 1 && extensionOf(paths[0]) === "md") {
+      await openTranscript(paths[0]);
+      return;
+    }
+    openError = null;
+    view = "import";
+    if (await importer.confirmDiscard()) await importer.open(paths);
+  }
+
+  async function chooseAny() {
+    const path = await openDialog({
+      multiple: false,
+      directory: false,
+      filters: [{ name: t("open.filterName"), extensions: [...importer.extensions, "md"] }],
+    });
+    if (typeof path === "string") await openPaths([path]);
+  }
+
+  async function newRecording() {
+    openError = null;
+    view = "import";
+    if (!(await importer.confirmDiscard())) return;
+    const path = await openDialog({
+      multiple: false,
+      directory: false,
+      filters: [{ name: t("import.filterName"), extensions: importer.extensions }],
+    });
+    if (typeof path === "string") await importer.open([path]);
+  }
+
+  async function onSaved(path: string) {
+    importer.reset();
+    await openTranscript(path);
+  }
 </script>
 
 <div class="app">
-  <nav class="sidebar" aria-labelledby="sidebar-title">
-    <div class="titlebar" data-tauri-drag-region></div>
-    <h2 id="sidebar-title" class="sidebar__title">{t("sidebar.title")}</h2>
-    <p class="sidebar__empty text-secondary">{t("sidebar.empty")}</p>
-  </nav>
+  <Sidebar
+    active={view === "editor" ? (session?.path ?? null) : null}
+    onopen={(path) => void openTranscript(path)}
+    onnew={() => void newRecording()}
+  />
 
   <main class="content">
     <div class="titlebar" data-tauri-drag-region></div>
+    {#if openError}
+      <div class="open-error" role="alert">
+        <p>{openError}</p>
+        <button class="button" type="button" onclick={() => (openError = null)}>{t("open.dismiss")}</button>
+      </div>
+    {/if}
     {#if showSetup}
       <div class="scroll"><SetupPanel onfinish={() => (showSetup = false)} /></div>
     {:else if showSetup === false}
-      <ImportPanel />
+      <div class="pane" class:pane--hidden={view !== "import"}>
+        <ImportPanel onopen={(paths) => void openPaths(paths)} onsaved={(path) => void onSaved(path)} />
+      </div>
+      {#if session}
+        <!-- Hidden, not removed, so the text keeps its state and undo history. -->
+        <div class="scroll" class:pane--hidden={view !== "editor"}>
+          {#key session}
+            <TranscriptEditor {session} />
+          {/key}
+        </div>
+      {/if}
     {/if}
   </main>
 </div>
@@ -63,23 +154,27 @@
     flex: none;
   }
 
-  .sidebar {
+  .pane {
+    flex: 1;
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
-    padding: 0 var(--space-4) var(--space-4);
-    background: var(--sidebar);
-    border-right: var(--border-width) solid var(--separator);
+    min-height: 0;
   }
 
-  .sidebar__title {
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-semibold);
-    color: var(--text-secondary);
+  .pane--hidden {
+    display: none;
   }
 
-  .sidebar__empty {
-    font-size: var(--font-size-sm);
+  .open-error {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin: 0 var(--space-6);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-lg);
+    border: var(--border-width) solid var(--status-error);
+    background: color-mix(in srgb, var(--status-error) 8%, var(--surface));
   }
 
   .scroll {

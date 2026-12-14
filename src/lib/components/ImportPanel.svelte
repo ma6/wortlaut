@@ -12,10 +12,19 @@
   import PeopleList from "./PeopleList.svelte";
   import { languageOptions } from "$lib/languages";
   import { suggestedLanguage } from "$lib/transcribe/text";
-  import { errorMessage, fileName, formatList, languageName, trackLabel } from "$lib/import/text";
+  import { errorMessage, extensionOf, fileName, formatList, languageName, trackLabel } from "$lib/import/text";
   import { modelStore } from "$lib/models/store.svelte";
   import { entryName } from "$lib/models/models";
   import { settings } from "$lib/settings.svelte";
+
+  interface Props {
+    /** Files dropped on the window: recordings or transcripts. */
+    onopen: (paths: string[]) => void;
+    /** The transcript was saved for the first time; it opens in the editor. */
+    onsaved: (path: string) => void;
+  }
+
+  let { onopen, onsaved }: Props = $props();
 
   let dragging = $state(false);
   let selectedTrack = $state(0);
@@ -48,16 +57,13 @@
         else if (p.type === "leave") dragging = false;
         else if (p.type === "drop") {
           dragging = false;
-          if (!busy) void openPaths(p.paths);
+          const transcript = p.paths.length === 1 && extensionOf(p.paths[0]) === "md";
+          if (!busy || transcript) onopen(p.paths);
         }
       }),
     ];
     return () => cleanups.forEach((c) => void c.then((stop) => stop()));
   });
-
-  async function openPaths(paths: string[]) {
-    if (await importer.confirmDiscard()) await importer.open(paths);
-  }
 
   async function chooseFile() {
     if (!(await importer.confirmDiscard())) return;
@@ -310,7 +316,10 @@
             class="button button--primary"
             type="button"
             disabled={phase.saving}
-            onclick={() => importer.save()}
+            onclick={async () => {
+              const path = await importer.save();
+              if (path) onsaved(path);
+            }}
           >
             {phase.savedPath === null ? t("export.save") : t("export.saveAgain")}
           </button>

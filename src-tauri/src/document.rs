@@ -143,7 +143,7 @@ type Debouncer = notify_debouncer_mini::Debouncer<notify::RecommendedWatcher>;
 
 /// The watcher for the file open in the editor; at most one.
 #[derive(Default)]
-pub struct WatchState(Mutex<Option<Debouncer>>);
+pub struct WatchState(Mutex<Option<(PathBuf, Debouncer)>>);
 
 /// Watches the file's folder, because saving elsewhere usually replaces the
 /// file instead of writing into it, and a watch on the file itself would end.
@@ -217,19 +217,24 @@ pub fn watch<R: Runtime>(app: &AppHandle<R>, path: &Path) -> Result<(), Document
     let payload = ChangeEvent {
         path: path.to_string_lossy().into_owned(),
     };
-    *current = Some(start_watch(path, move |change| {
+    let debouncer = start_watch(path, move |change| {
         let event = match change {
             Change::Changed => "document://changed",
             Change::Removed => "document://removed",
         };
         let _ = handle.emit_to("main", event, payload.clone());
-    })?);
+    })?;
+    *current = Some((path.to_path_buf(), debouncer));
     Ok(())
 }
 
-pub fn unwatch<R: Runtime>(app: &AppHandle<R>) {
+/// Stops watching `path`; a watch on another file (opened meanwhile) stays.
+pub fn unwatch<R: Runtime>(app: &AppHandle<R>, path: &Path) {
     let state = app.state::<WatchState>();
-    *state.0.lock().unwrap_or_else(|e| e.into_inner()) = None;
+    let mut current = state.0.lock().unwrap_or_else(|e| e.into_inner());
+    if current.as_ref().is_some_and(|(watched, _)| watched == path) {
+        *current = None;
+    }
 }
 
 // --- Interim state -------------------------------------------------------------

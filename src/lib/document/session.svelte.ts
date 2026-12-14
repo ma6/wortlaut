@@ -1,0 +1,292 @@
+// The transcript open in the editor. The .md file is what counts: edits are
+// saved 800 ms after the last change, changes made elsewhere are taken over
+// when there is nothing unsaved, and a conflict is shown when there is.
+
+import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
+import { save as saveDialog } from "@tauri-apps/plugin-dialog";
+import { announce } from "../announcer.svelte";
+import { t } from "../i18n/index.svelte";
+import { fileName } from "../import/text";
+import { setSetting, settings } from "../settings.svelte";
+import type { Role } from "../export/people";
+import { FrontMatter, type Meta } from "./frontmatter";
+
+export const AUTOSAVE_MS = 800;
+const MAX_RECENT = 10;
+
+interface Loaded {
+  content: string;
+  hash: string;
+}
+
+interface DocumentError {
+  code: "changedOnDisk" | "notFound" | "tooLarge" | "notAllowed" | "io";
+  detail?: string;
+}
+
+function toError(e: unknown): DocumentError {
+  if (typeof e === "object" && e !== null && "code" in e) return e as DocumentError;
+  return { code: "io", detail: String(e) };
+}
+
+/** What the editor needs from the text component. */
+export interface TextHandle {
+  replace(markdown: string): void;
+  rename(from: string, to: string): void;
+}
+
+export type SaveState = "saved" | "pending" | "saving" | "failed";
+
+export async function addRecent(path: string): Promise<void> {
+  const list = [path, ...settings.recentTranscripts.filter((p) => p !== path)].slice(0, MAX_RECENT);
+  await setSetting("recentTranscripts", list);
+}
+
+export async function removeRecent(path: string): Promise<void> {
+  await setSetting(
+    "recentTranscripts",
+    settings.recentTranscripts.filter((p) => p !== path),
+  );
+}
+
+/** A message for errors when opening a transcript. */
+export function openErrorMessage(error: unknown, path: string): string {
+  const e = toError(error);
+  const name = fileName(path);
+  switch (e.code) {
+    case "notFound":
+      return t("editor.error.notFound", { name });
+    case "tooLarge":
+      return t("editor.error.tooLarge", { name });
+    case "notAllowed":
+      return t("editor.error.notAllowed", { name });
+    default:
+      return t("editor.error.read", { name });
+  }
+}
+
+export class DocumentSession {
+  path = $state("");
+  meta = $state<Meta>({ title: "", source: null, duration: null, language: null, model: null, speakers: [] });
+  /** The body the editor started with; later edits only go to `body`. */
+  initialBody = $state("");
+  saveState = $state<SaveState>("saved");
+  saveError = $state<string | null>(null);
+  /** The file changed elsewhere while there were unsaved edits. */
+  conflict = $state<Loaded | null>(null);
+  /** The file is gone from its place (deleted or moved). */
+  removed = $state(false);
+
+  private front!: FrontMatter;
+  private body = "";
+  private savedHash = "";
+  private dirty = false;
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  private saving: Promise<void> | null = null;
+  private text: TextHandle | null = null;
+  private stops: (() => void)[] = [];
+
+  /** Opens a file; throws with the reason if it cannot be read. */
+  static async open(path: string): Promise<DocumentSession> {
+    const loaded = await invoke<Loaded>("read_transcript", { path });
+    const session = new DocumentSession();
+    session.path = path;
+    session.load(loaded);
+    session.initialBody = session.body;
+    await session.startWatching();
+    void addRecent(path);
+    return session;
+  }
+
+  attach(text: TextHandle): void {
+    this.text = text;
+  }
+
+  /** Called by the editor after every change. */
+  onBodyChange(markdown: string): void {
+    // The editor reports a replaced text later as well (its listener is
+    // debounced); that text is no edit.
+    if (markdown === this.body) return;
+    this.body = markdown;
+    this.changed();
+  }
+
+  setTitle(title: string): void {
+    this.front.setTitle(title);
+    this.meta = this.front.meta();
+    this.changed();
+  }
+
+  setRole(index: number, role: Role | null): void {
+    this.front.setRole(index, role);
+    this.meta = this.front.meta();
+    this.changed();
+  }
+
+  /** Renames in the front matter and in every turn head. */
+  rename(index: number, name: string): void {
+    const trimmed = name.trim();
+    const old = this.meta.speakers[index]?.name;
+    if (!trimmed || old === undefined || old === trimmed) return;
+    this.front.renameSpeaker(index, trimmed);
+    this.meta = this.front.meta();
+    // The text component reports the new body through onBodyChange.
+    this.text?.rename(old, trimmed);
+    this.changed();
+  }
+
+  /** Writes pending edits now, e.g. before another file is opened. */
+  async flush(): Promise<void> {
+    clearTimeout(this.timer);
+    if (this.dirty && !this.conflict && !this.removed) await this.save();
+    else await this.saving;
+  }
+
+  async close(): Promise<void> {
+    await this.flush();
+    this.stops.forEach((stop) => stop());
+    this.stops = [];
+    await invoke("unwatch_transcript", { path: this.path }).catch(() => {});
+  }
+
+  /** Conflict: take the version from the file, dropping the own edits. */
+  takeFile(): void {
+    if (!this.conflict) return;
+    const file = this.conflict;
+    this.conflict = null;
+    this.reload(file);
+    announce(t("editor.conflict.tookFile"));
+  }
+
+  /** Conflict: keep the own version and overwrite the file. */
+  async keepMine(): Promise<void> {
+    this.conflict = null;
+    await this.save(true);
+  }
+
+  /** The file is gone: write it again at its place. */
+  async saveAgain(): Promise<void> {
+    this.removed = false;
+    await this.save(true);
+  }
+
+  /** The file is gone: choose a new place. */
+  async saveAs(): Promise<void> {
+    const chosen = await saveDialog({
+      defaultPath: this.path,
+      filters: [{ name: t("export.filterName"), extensions: ["md"] }],
+    });
+    if (!chosen) return;
+    const path = chosen.toLowerCase().endsWith(".md") ? chosen : `${chosen}.md`;
+    const old = this.path;
+    this.path = path;
+    this.removed = false;
+    this.conflict = null;
+    await this.save(true);
+    if (this.saveState === "saved") {
+      await this.startWatching();
+      await removeRecent(old);
+      await addRecent(path);
+    }
+  }
+
+  private load(loaded: Loaded): void {
+    this.front = FrontMatter.parse(loaded.content);
+    this.meta = this.front.meta();
+    this.body = this.front.body;
+    this.savedHash = loaded.hash;
+    this.dirty = false;
+    this.saveState = "saved";
+  }
+
+  private reload(loaded: Loaded): void {
+    this.load(loaded);
+    this.text?.replace(this.body);
+  }
+
+  private changed(): void {
+    this.dirty = true;
+    if (this.conflict || this.removed) return;
+    this.saveState = "pending";
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => void this.save(), AUTOSAVE_MS);
+  }
+
+  /** `force` overwrites whatever is on disk (after the user chose so). */
+  private async save(force = false): Promise<void> {
+    await this.saving;
+    if (!this.dirty && !force) return;
+    const content = this.front.compose(this.body);
+    this.dirty = false;
+    this.saveState = "saving";
+    this.saving = (async () => {
+      try {
+        this.savedHash = await invoke<string>("write_transcript", {
+          path: this.path,
+          content,
+          expectedHash: force ? null : this.savedHash,
+        });
+        this.saveError = null;
+        this.saveState = this.dirty ? "pending" : "saved";
+      } catch (error) {
+        this.dirty = true;
+        const e = toError(error);
+        if (e.code === "changedOnDisk") {
+          await this.onChanged(true);
+          this.saveState = "pending";
+        } else {
+          this.saveState = "failed";
+          this.saveError = t("editor.error.save", { detail: e.detail ?? e.code });
+          announce(this.saveError);
+        }
+      }
+    })();
+    await this.saving;
+    this.saving = null;
+    if (this.dirty && (this.saveState as SaveState) === "pending" && !this.conflict && !this.removed) this.changed();
+  }
+
+  private async startWatching(): Promise<void> {
+    this.stops.forEach((stop) => stop());
+    this.stops = await Promise.all([
+      listen<{ path: string }>("document://changed", (e) => {
+        if (e.payload.path === this.path) void this.onChanged();
+      }),
+      listen<{ path: string }>("document://removed", (e) => {
+        if (e.payload.path === this.path) this.onRemoved();
+      }),
+    ]);
+    await invoke("watch_transcript", { path: this.path });
+  }
+
+  private async onChanged(inSave = false): Promise<void> {
+    // The event of our own save may come before the save has finished.
+    if (!inSave) await this.saving;
+    let loaded: Loaded;
+    try {
+      loaded = await invoke<Loaded>("read_transcript", { path: this.path });
+    } catch (error) {
+      if (toError(error).code === "notFound") this.onRemoved();
+      return;
+    }
+    this.removed = false;
+    // Our own save also reports a change.
+    if (loaded.hash === this.savedHash) return;
+    if (this.dirty) {
+      this.conflict = loaded;
+      clearTimeout(this.timer);
+      this.saveState = "pending";
+      announce(t("editor.conflict.title"));
+    } else {
+      this.reload(loaded);
+    }
+  }
+
+  private onRemoved(): void {
+    if (this.removed) return;
+    this.removed = true;
+    clearTimeout(this.timer);
+    announce(t("editor.removed.title"));
+  }
+}

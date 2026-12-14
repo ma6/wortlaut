@@ -137,8 +137,8 @@ fn watch_transcript(
 }
 
 #[tauri::command]
-fn unwatch_transcript(app: AppHandle) {
-    document::unwatch(&app);
+fn unwatch_transcript(app: AppHandle, path: std::path::PathBuf) {
+    document::unwatch(&app, &path);
 }
 
 #[tauri::command]

@@ -4,7 +4,8 @@
   },
   "sidebar": {
     "title": "Transkripte",
-    "empty": "Noch keine Transkripte. Sie erscheinen hier, sobald du eins speicherst."
+    "empty": "Noch keine Transkripte. Sie erscheinen hier, sobald du eins speicherst.",
+    "new": "Neue Aufnahme …"
   },
   "main": {
     "empty": {
@@ -233,5 +234,41 @@
     "finish": "Einrichtung abschließen",
     "finishDownloading": "Die Modelle laden im Hintergrund weiter.",
     "finishMissing": "Ohne Modelle kannst du noch nicht transkribieren. Du kannst sie später in den Einstellungen laden."
+  },
+  "open": {
+    "filterName": "Aufnahmen und Transkripte",
+    "dismiss": "Hinweis schließen"
+  },
+  "editor": {
+    "title": "Titel",
+    "source": "Aufnahme",
+    "text": "Text",
+    "peopleHint": "Ein neuer Name ändert auch alle Redebeiträge dieser Person. Gibst du zwei Personen denselben Namen, werden sie zu einer zusammengefasst.",
+    "status": {
+      "saved": "Gespeichert",
+      "saving": "Wird gespeichert …",
+      "failed": "Nicht gespeichert",
+      "paused": "Speichern angehalten"
+    },
+    "conflict": {
+      "title": "Die Datei wurde außerhalb von Wortlaut geändert.",
+      "text": "Du hast hier auch Änderungen, die noch nicht gespeichert sind. Wähle, welche Fassung gelten soll.",
+      "takeFile": "Fassung aus der Datei übernehmen",
+      "keepMine": "Meine Fassung behalten",
+      "tookFile": "Fassung aus der Datei übernommen."
+    },
+    "removed": {
+      "title": "Die Datei gibt es nicht mehr an diesem Ort.",
+      "text": "Sie wurde gelöscht oder verschoben. Dein Text bleibt hier erhalten.",
+      "saveAgain": "Erneut speichern",
+      "saveAs": "Speichern unter …"
+    },
+    "error": {
+      "notFound": "{name} gibt es nicht mehr an diesem Ort. Der Eintrag wurde aus der Liste entfernt.",
+      "tooLarge": "{name} ist zu groß für ein Transkript.",
+      "notAllowed": "{name} lässt sich nicht als Transkript öffnen. Wähle eine Markdown-Datei (.md) mit Text.",
+      "read": "{name} lässt sich nicht lesen. Versuch es noch einmal.",
+      "save": "Die Änderungen ließen sich nicht speichern ({detail}). Sie bleiben hier erhalten. Versuch es noch einmal."
+    }
   }
 }

@@ -201,6 +201,39 @@ Das ändert nur Anzeige und Export, nie die Transkription.
   nach dem ersten Speichern und beim Verwerfen gelöscht; ab dann zählt die
   `.md`.
 
+## Editor
+
+Gespeicherte Transkripte öffnet `TranscriptEditor.svelte`: Metadaten als
+Formular, Text in Milkdown (`MarkdownEditor.svelte`), ohne Werkzeugleiste.
+Die `.md` ist immer die maßgebliche Fassung.
+
+- **Treue:** `src/lib/document/frontmatter.ts` trennt das Front-Matter ab
+  und ändert es über ein `yaml`-`Document` (Reihenfolge, Kommentare,
+  unbekannte Schlüssel bleiben). Unverändert wird es als Originaltext
+  zurückgeschrieben. Milkdown läuft mit `preserveSourceCtx`: Jeder Block,
+  der nicht bearbeitet wurde, bleibt Byte für Byte gleich.
+- **Eigene Syntax** (`src/lib/document/editor/syntax.ts`): Zeitstempel
+  `[00:12:34]` und Pausen `[Pause 6 s]` sind eigene Inline-Knoten, die als
+  `html` geschrieben werden. Sonst würde remark die Klammern maskieren
+  (`\[`). `==unsicher==` ist eine Markierung. Die Round-trip-Tests in
+  `roundtrip.test.ts` laufen mit `happy-dom`.
+- **Umbenennen** ändert das Front-Matter und alle Kopfzeilen
+  `**Name** [hh:mm:ss]` als ein Schritt (`rename.ts`), also mit
+  Rückgängig.
+- **Speichern** (`src/lib/document/session.svelte.ts`): 800 ms nach der
+  letzten Änderung, atomar, mit Prüfsumme. Öffnen schreibt nie.
+- **Änderungen von außen:** `watch_transcript` (Crate `notify`) beobachtet
+  den Ordner der Datei, weil andere Editoren beim Speichern die Datei
+  ersetzen. Ohne eigene offene Änderungen lädt der Editor still neu, sonst
+  erscheint der Konflikthinweis. Der Listener von Milkdown meldet einen neu
+  geladenen Text verzögert. Deshalb zählt nur ein Text als Änderung, der
+  sich vom bekannten unterscheidet.
+- **Gelöscht oder verschoben:** Der Text bleibt erhalten, mit „Erneut
+  speichern“ oder „Speichern unter …“.
+- **Seitenleiste:** `recentTranscripts` in `settings.json`, höchstens 10.
+  Die Import-Ansicht bleibt im Hintergrund montiert, damit eine laufende
+  Transkription weiterläuft, während ein Transkript offen ist.
+
 ## Testdaten
 
 ```sh
@@ -240,6 +273,7 @@ src/                     Oberfläche (SvelteKit, nur Client, kein SSR)
   lib/import/            Datei öffnen: Zustände, Texte, Typen
   lib/models/            Modell-Liste, Status-Texte
   lib/export/            Personen, Redeanteil, Markdown-Export
+  lib/document/          Front-Matter, Editor-Syntax, offene Datei (Autosave, Wächter)
   lib/components/        Svelte-Komponenten (ImportPanel, PeopleList, …)
 static/theme-init.js     setzt Theme und Plattform vor dem ersten Zeichnen
 src-tauri/               Rust-Kern
@@ -249,7 +283,7 @@ src-tauri/               Rust-Kern
   src/models.rs          Modellkatalog, Download mit Prüfsumme und Fortsetzen
   src/transcribe.rs      Spracherkennung mit whisper.cpp, Wörter mit Zeiten
   src/diarize.rs         Sprechertrennung, Zuordnung der Wörter zu Personen
-  src/document.rs        Transkript speichern, Zwischenstand, Hörprobe
+  src/document.rs        Transkript lesen, speichern, beobachten; Zwischenstand, Hörprobe
   binaries/              ffmpeg/ffprobe pro Target-Triple (nicht eingecheckt)
   tauri.conf.json        gemeinsame Konfiguration
   tauri.macos.conf.json  macOS: Overlay-Titelleiste, Transparenz für Vibrancy

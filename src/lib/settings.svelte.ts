@@ -13,6 +13,8 @@ export interface Settings {
   inputLanguages: string[];
   /** The first-launch setup was finished or not needed (#33). */
   setupDone: boolean;
+  /** Transcripts last opened or saved, newest first (#24). */
+  recentTranscripts: string[];
 }
 
 const oneOf =
@@ -34,6 +36,8 @@ const validators: { [K in keyof Settings]: (value: unknown) => value is Settings
   whisperModel: oneOf<WhisperModel>(["large-v3-turbo", "small"]),
   inputLanguages: isLanguageList,
   setupDone: (value: unknown): value is boolean => typeof value === "boolean",
+  recentTranscripts: (value: unknown): value is string[] =>
+    Array.isArray(value) && value.length <= 50 && value.every((v) => typeof v === "string" && v.length > 0),
 };
 
 /** Former settings; language and appearance now follow the system (#30). */
@@ -43,6 +47,7 @@ export const DEFAULT_SETTINGS: Settings = {
   whisperModel: "large-v3-turbo",
   inputLanguages: ["de", "en"],
   setupDone: false,
+  recentTranscripts: [],
 };
 
 export const settings = $state<Settings>(structuredClone(DEFAULT_SETTINGS));

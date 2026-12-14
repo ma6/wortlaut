@@ -4,7 +4,8 @@
   },
   "sidebar": {
     "title": "Transcripts",
-    "empty": "No transcripts yet. They appear here once you save one."
+    "empty": "No transcripts yet. They appear here once you save one.",
+    "new": "New Recording…"
   },
   "main": {
     "empty": {
@@ -233,5 +234,41 @@
     "finish": "Finish setup",
     "finishDownloading": "The models keep downloading in the background.",
     "finishMissing": "Without the models you can’t transcribe yet. You can download them later in Settings."
+  },
+  "open": {
+    "filterName": "Recordings and transcripts",
+    "dismiss": "Close message"
+  },
+  "editor": {
+    "title": "Title",
+    "source": "Recording",
+    "text": "Text",
+    "peopleHint": "A new name also changes all turns of that person. If you give two people the same name, they become one person.",
+    "status": {
+      "saved": "Saved",
+      "saving": "Saving…",
+      "failed": "Not saved",
+      "paused": "Saving paused"
+    },
+    "conflict": {
+      "title": "The file was changed outside Wortlaut.",
+      "text": "You also have changes here that are not saved yet. Choose which version counts.",
+      "takeFile": "Use version from file",
+      "keepMine": "Keep my version",
+      "tookFile": "Version from file used."
+    },
+    "removed": {
+      "title": "The file is no longer in this place.",
+      "text": "It was deleted or moved. Your text stays here.",
+      "saveAgain": "Save again",
+      "saveAs": "Save as…"
+    },
+    "error": {
+      "notFound": "{name} is no longer in this place. It was removed from the list.",
+      "tooLarge": "{name} is too large for a transcript.",
+      "notAllowed": "{name} can’t be opened as a transcript. Choose a Markdown file (.md) with text.",
+      "read": "{name} can’t be read. Try again.",
+      "save": "Your changes couldn’t be saved ({detail}). They are kept here. Try again."
+    }
   }
 }

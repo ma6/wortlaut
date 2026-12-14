@@ -253,16 +253,16 @@ class Importer {
    * Saves the transcript as Markdown. The first time asks where; later saves
    * go to the same file, after checking it was not changed elsewhere.
    */
-  async save(): Promise<void> {
+  async save(): Promise<string | null> {
     const p = this.phase;
-    if (p.name !== "transcribed" || p.saving) return;
+    if (p.name !== "transcribed" || p.saving) return null;
     let path = p.savedPath;
     if (path === null) {
       const chosen = await saveDialog({
         defaultPath: defaultTranscriptPath(p.path),
         filters: [{ name: t("export.filterName"), extensions: ["md"] }],
       });
-      if (!chosen) return;
+      if (!chosen) return null;
       path = chosen.toLowerCase().endsWith(".md") ? chosen : `${chosen}.md`;
     }
 
@@ -286,11 +286,11 @@ class Importer {
       error = t("export.failed", { detail: describe(e) });
     }
 
-    if (this.phase.name !== "transcribed") return;
+    if (this.phase.name !== "transcribed") return null;
     if (hash === null) {
       this.phase = { ...this.phase, saving: false, saveError: error };
       if (error) announce(error);
-      return;
+      return null;
     }
     const interimId = this.phase.interimId;
     if (interimId) void invoke("discard_interim", { id: interimId }).catch(() => {});
@@ -306,6 +306,7 @@ class Importer {
       interimId: null,
     };
     announce(t("export.saved", { path: shortPath(path) }));
+    return path;
   }
 
   /** Returns the new hash, or null if the user keeps a file changed elsewhere. */
