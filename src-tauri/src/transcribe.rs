@@ -29,7 +29,7 @@ pub struct Options {
     pub language: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct Word {
     pub start: f64,
@@ -39,7 +39,7 @@ pub struct Word {
     pub probability: f32,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct Segment {
     pub start: f64,
@@ -49,7 +49,7 @@ pub struct Segment {
     pub words: Vec<Word>,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct Transcript {
     pub model: String,
@@ -441,7 +441,7 @@ unsafe extern "C" fn abort_requested(flag: *mut std::ffi::c_void) -> bool {
     unsafe { (*(flag as *const AtomicBool)).load(Ordering::Relaxed) }
 }
 
-fn thread_count() -> i32 {
+pub fn thread_count() -> i32 {
     std::thread::available_parallelism()
         .map(|n| n.get().min(8) as i32)
         .unwrap_or(4)

@@ -1,4 +1,5 @@
 mod audio;
+mod diarize;
 mod menu;
 mod models;
 mod transcribe;
@@ -94,6 +95,30 @@ fn whisper_languages() -> Vec<&'static str> {
     transcribe::whisper_languages()
 }
 
+/// Separates speakers in a prepared WAV. Emits `diarize://progress`.
+#[tauri::command]
+async fn diarize(
+    app: AppHandle,
+    wav_path: std::path::PathBuf,
+    speakers: Option<u32>,
+) -> Result<diarize::Diarization, diarize::DiarizeError> {
+    diarize::diarize(&app, wav_path, speakers).await
+}
+
+#[tauri::command]
+fn cancel_diarization(app: AppHandle) {
+    diarize::cancel(&app);
+}
+
+/// Assigns the transcribed words to speakers and builds turns.
+#[tauri::command]
+fn merge_transcript(
+    transcript: transcribe::Transcript,
+    diarization: Option<diarize::Diarization>,
+) -> diarize::Merged {
+    diarize::merge(&transcript, diarization.as_ref())
+}
+
 #[tauri::command]
 fn cancel_transcription(app: AppHandle) {
     transcribe::cancel(&app);
@@ -144,6 +169,7 @@ pub fn run() {
         .manage(audio::ImportState::default())
         .manage(models::ModelState::default())
         .manage(transcribe::TranscribeState::default())
+        .manage(diarize::DiarizeState::default())
         .setup(|app| {
             // whisper.cpp logs a lot to stderr; keep it quiet.
             whisper_rs::install_logging_hooks();
@@ -182,6 +208,9 @@ pub fn run() {
             discard_audio,
             transcribe,
             cancel_transcription,
+            diarize,
+            cancel_diarization,
+            merge_transcript,
             detect_language,
             whisper_languages,
             supported_extensions,

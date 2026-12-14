@@ -20,10 +20,12 @@ Command Line Tools neu installieren. Vorübergehend hilft
 ```sh
 npm install
 scripts/fetch-ffmpeg.sh     # einmalig, baut ffmpeg/ffprobe (ca. 1 Minute)
+scripts/fetch-sherpa-onnx.sh  # einmalig, lädt sherpa-onnx (23 MB, geprüft)
 npm run tauri dev
 ```
 
-Ohne die ffmpeg-Sidecars in `src-tauri/binaries/` bricht der Rust-Build ab.
+Ohne die ffmpeg-Sidecars in `src-tauri/binaries/` und das sherpa-onnx-Archiv in
+`src-tauri/vendor/` bricht der Rust-Build ab.
 
 Das öffnet die App mit Hot Reload für die Oberfläche. Änderungen am Rust-Code
 lösen einen Neustart aus.
@@ -40,6 +42,19 @@ nach `src-tauri/licenses/ffmpeg/`.
 
 Neue ffmpeg-Version: `VERSION` und `SHA256` im Skript anpassen, die Signatur
 (`.asc`) mit dem FFmpeg-Release-Key prüfen, dann `scripts/fetch-ffmpeg.sh --force`.
+
+## sherpa-onnx
+
+Die Sprechertrennung nutzt das Crate `sherpa-onnx` (k2-fsa, Apache-2.0), das
+vorgebaute statische Bibliotheken samt onnxruntime (MIT) einbindet. Sein
+Build-Skript würde das Archiv beim Bauen ungeprüft von GitHub laden. Deshalb
+lädt `scripts/fetch-sherpa-onnx.sh` es mit fester SHA-256 nach
+`src-tauri/vendor/sherpa-onnx/`, und `src-tauri/.cargo/config.toml` zeigt
+`SHERPA_ONNX_ARCHIVE_DIR` dorthin.
+
+Neue Version: Crate-Version in `Cargo.toml` und `VERSION` im Skript gleich
+setzen, die SHA-256 aus dem GitHub-Release (Feld „digest“ des Archivs)
+eintragen, Skript ausführen.
 
 ## Modelle
 
@@ -94,6 +109,26 @@ dauert das einige Minuten.
   (Modell per `TT_MODEL=small` wählbar). Auf einem M2 braucht turbo für
   4 Minuten Ton etwa 25 Sekunden.
 
+## Sprechertrennung
+
+`src-tauri/src/diarize.rs` erkennt mit sherpa-onnx (pyannote-Segmentierung +
+CAM++-Stimmerkennung), wer wann spricht. Sie läuft parallel zur Transkription
+auf der CPU, etwa 14 Sekunden für 4 Minuten Ton auf einem M2.
+
+- Die Personenzahl ist wählbar (Standard 2). Bei „unbekannt“ entscheidet eine
+  Schwelle (`UNKNOWN_SPEAKERS_THRESHOLD`, 0,7). Mit dem Standardwert 0,5
+  fand sherpa-onnx in den Testinterviews 3 und 5 statt 2 Personen.
+- Fensterverschiebung 0,25 statt 0,1: halbe Laufzeit, praktisch gleiche
+  Segmente.
+- sherpa-onnx lässt sich nicht abbrechen. Abbrechen verwirft das Ergebnis,
+  ein neuer Lauf wartet auf den alten.
+- `merge` ordnet **jedes Wort** der Person mit der größten Überlappung zu,
+  weil Whisper-Segmente über Sprecherwechsel hinweglaufen. Daraus entstehen
+  Redebeiträge (`Turn`). Wer zuerst spricht, ist Person 1. Ein einzelnes
+  kurzes Wort zwischen zwei Wörtern einer anderen Person wird ihr zugeschlagen.
+- Test mit echten Modellen:
+  `cd src-tauri && cargo test --release -- --ignored separates_speakers --nocapture`
+
 ## Testdaten
 
 ```sh
@@ -140,6 +175,7 @@ src-tauri/               Rust-Kern
   src/audio.rs           ffprobe/ffmpeg-Sidecars: prüfen, nach WAV umwandeln
   src/models.rs          Modellkatalog, Download mit Prüfsumme und Fortsetzen
   src/transcribe.rs      Spracherkennung mit whisper.cpp, Wörter mit Zeiten
+  src/diarize.rs         Sprechertrennung, Zuordnung der Wörter zu Personen
   binaries/              ffmpeg/ffprobe pro Target-Triple (nicht eingecheckt)
   tauri.conf.json        gemeinsame Konfiguration
   tauri.macos.conf.json  macOS: Overlay-Titelleiste, Transparenz für Vibrancy
