@@ -1,0 +1,135 @@
+<script lang="ts">
+  // The transcript text in Milkdown, without a toolbar: formatting by
+  // shortcuts and markdown input rules. Keeps the loaded markdown wherever
+  // it can (preserveSource), so unchanged blocks are written back as they were.
+  import { onDestroy, onMount } from "svelte";
+  import { Editor, defaultValueCtx, editorViewCtx, preserveSourceCtx, rootCtx } from "@milkdown/kit/core";
+  import { commonmark } from "@milkdown/kit/preset/commonmark";
+  import { history } from "@milkdown/kit/plugin/history";
+  import { listener, listenerCtx } from "@milkdown/kit/plugin/listener";
+  import { getMarkdown, replaceAll } from "@milkdown/kit/utils";
+  import { Selection } from "@milkdown/kit/prose/state";
+  import { transcriptSyntax } from "$lib/document/editor/syntax";
+  import { renameSpeakerInDoc } from "$lib/document/editor/rename";
+
+  interface Props {
+    /** The markdown body (without front matter) to start with. */
+    markdown: string;
+    /** Language of the text, for spell checking and screen readers. */
+    lang?: string;
+    label: string;
+    /** Called after every change made in the editor, with the new body. */
+    onchange: (markdown: string) => void;
+  }
+
+  let { markdown, lang, label, onchange }: Props = $props();
+
+  let root: HTMLDivElement;
+  let editor: Editor | null = null;
+  /** True while the text is replaced from outside: that is no edit. */
+  let replacing = false;
+
+  onMount(() => {
+    void Editor.make()
+      .config((ctx) => {
+        ctx.set(rootCtx, root);
+        ctx.set(defaultValueCtx, markdown);
+        ctx.set(preserveSourceCtx, true);
+        ctx.get(listenerCtx).markdownUpdated((_ctx, next, prev) => {
+          if (!replacing && next !== prev) onchange(next);
+        });
+      })
+      .use(commonmark)
+      .use(history)
+      .use(listener)
+      .use(transcriptSyntax)
+      .create()
+      .then((created) => {
+        editor = created;
+        created.action((ctx) => {
+          const dom = ctx.get(editorViewCtx).dom;
+          dom.setAttribute("aria-label", label);
+          dom.setAttribute("aria-multiline", "true");
+          dom.setAttribute("role", "textbox");
+          if (lang) dom.setAttribute("lang", lang);
+        });
+      });
+  });
+
+  onDestroy(() => {
+    void editor?.destroy();
+    editor = null;
+  });
+
+  /** The current body as markdown. */
+  export function current(): string | null {
+    return editor?.action(getMarkdown()) ?? null;
+  }
+
+  /** Replaces the text (e.g. after a change on disk), keeping the cursor if it can. */
+  export function replace(next: string): void {
+    if (!editor) return;
+    replacing = true;
+    try {
+      editor.action((ctx) => {
+        const view = ctx.get(editorViewCtx);
+        const { anchor } = view.state.selection;
+        replaceAll(next)(ctx);
+        const size = view.state.doc.content.size;
+        const pos = Math.min(anchor, size);
+        view.dispatch(view.state.tr.setSelection(Selection.near(view.state.doc.resolve(pos))).setMeta("addToHistory", false));
+      });
+    } finally {
+      replacing = false;
+    }
+  }
+
+  /** Renames a person in every turn head, as one undo step. */
+  export function rename(from: string, to: string): void {
+    editor?.action((ctx) => {
+      const view = ctx.get(editorViewCtx);
+      const tr = renameSpeakerInDoc(view.state, from, to);
+      if (tr) view.dispatch(tr);
+    });
+  }
+</script>
+
+<div class="editor selectable" bind:this={root}></div>
+
+<style>
+  .editor :global(.ProseMirror) {
+    max-width: var(--measure);
+    min-height: 12rem;
+    outline: none;
+    white-space: pre-wrap;
+    line-height: 1.55;
+  }
+
+  .editor :global(.ProseMirror p) {
+    margin: 0 0 var(--space-4);
+  }
+
+  .editor :global(.ProseMirror:focus-visible) {
+    outline: var(--focus-width) solid var(--focus-ring);
+    outline-offset: var(--space-2);
+    border-radius: var(--radius-sm);
+  }
+
+  .editor :global(.timestamp),
+  .editor :global(.pause) {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    color: var(--text-secondary);
+  }
+
+  .editor :global(.ProseMirror-selectednode) {
+    outline: var(--border-width) solid var(--accent);
+    border-radius: var(--radius-sm);
+  }
+
+  .editor :global(mark.uncertain) {
+    color: inherit;
+    background: color-mix(in srgb, var(--status-warning, var(--accent)) 22%, transparent);
+    border-radius: 2px;
+  }
+</style>

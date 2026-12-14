@@ -1,0 +1,141 @@
+// Transcript syntax for Milkdown: timestamps `[00:12:34]`, pauses
+// `[Pause 6 s]` and uncertain words `==word==`. Without these, remark would
+// escape the brackets (`\[00:12:34]`) when a block is written again.
+
+import { $markSchema, $nodeSchema, $remark } from "@milkdown/kit/utils";
+
+interface MdNode {
+  type: string;
+  value?: string;
+  children?: MdNode[];
+  [key: string]: unknown;
+}
+
+const TOKENS = /\[(\d{2}:\d{2}:\d{2})\]|\[([Pp]ause [^\]\n]+)\]|==([^=\n]+)==/g;
+
+/** Splits one text value into text, timestamp, pause and uncertain nodes. */
+export function splitText(value: string): MdNode[] {
+  const out: MdNode[] = [];
+  let last = 0;
+  for (const m of value.matchAll(TOKENS)) {
+    const at = m.index ?? 0;
+    if (at > last) out.push({ type: "text", value: value.slice(last, at) });
+    if (m[1]) out.push({ type: "timestamp", value: m[1] });
+    else if (m[2]) out.push({ type: "pause", value: m[2] });
+    else out.push({ type: "uncertain", children: [{ type: "text", value: m[3] }] });
+    last = at + m[0].length;
+  }
+  if (last === 0) return [{ type: "text", value }];
+  if (last < value.length) out.push({ type: "text", value: value.slice(last) });
+  return out;
+}
+
+function transform(node: MdNode): void {
+  if (!node.children) return;
+  // Code keeps its text as it is.
+  if (node.type === "inlineCode" || node.type === "code") return;
+  node.children = node.children.flatMap((child) => {
+    if (child.type === "text" && typeof child.value === "string") return splitText(child.value);
+    transform(child);
+    return [child];
+  });
+}
+
+export const remarkTranscript = $remark("remarkTranscript", () =>
+  function (this: unknown) {
+    const data = (this as { data: () => { toMarkdownExtensions?: unknown[] } }).data();
+    data.toMarkdownExtensions ??= [];
+    data.toMarkdownExtensions.push({
+      handlers: {
+        uncertain(
+          node: MdNode,
+          _parent: unknown,
+          state: { containerPhrasing: (n: MdNode, info: unknown) => string },
+          info: unknown,
+        ) {
+          return `==${state.containerPhrasing(node, info)}==`;
+        },
+      },
+    });
+    return (tree: object) => transform(tree as MdNode);
+  },
+);
+
+/** `[00:12:34]`: one unit in the editor, written back as it was. */
+export const timestampSchema = $nodeSchema("timestamp", () => ({
+  group: "inline",
+  inline: true,
+  atom: true,
+  selectable: true,
+  attrs: { value: { default: "00:00:00", validate: "string" } },
+  toDOM: (node) => ["span", { class: "timestamp", "data-type": "timestamp" }, `[${node.attrs.value}]`],
+  parseDOM: [
+    {
+      tag: 'span[data-type="timestamp"]',
+      getAttrs: (dom) => ({ value: (dom as HTMLElement).textContent?.replace(/[[\]]/g, "") ?? "00:00:00" }),
+    },
+  ],
+  parseMarkdown: {
+    match: (node) => node.type === "timestamp",
+    runner: (state, node, type) => {
+      state.addNode(type, { value: node.value as string });
+    },
+  },
+  toMarkdown: {
+    match: (node) => node.type.name === "timestamp",
+    // An html node is written verbatim, so the brackets are not escaped.
+    runner: (state, node) => {
+      state.addNode("html", undefined, `[${node.attrs.value}]`);
+    },
+  },
+}));
+
+/** `[Pause 6 s]` from #11, kept as one unit. */
+export const pauseSchema = $nodeSchema("pause", () => ({
+  group: "inline",
+  inline: true,
+  atom: true,
+  selectable: true,
+  attrs: { value: { default: "Pause", validate: "string" } },
+  toDOM: (node) => ["span", { class: "pause", "data-type": "pause" }, `[${node.attrs.value}]`],
+  parseDOM: [
+    {
+      tag: 'span[data-type="pause"]',
+      getAttrs: (dom) => ({ value: (dom as HTMLElement).textContent?.replace(/[[\]]/g, "") ?? "Pause" }),
+    },
+  ],
+  parseMarkdown: {
+    match: (node) => node.type === "pause",
+    runner: (state, node, type) => {
+      state.addNode(type, { value: node.value as string });
+    },
+  },
+  toMarkdown: {
+    match: (node) => node.type.name === "pause",
+    runner: (state, node) => {
+      state.addNode("html", undefined, `[${node.attrs.value}]`);
+    },
+  },
+}));
+
+/** `==word==`: a word the recognition was unsure about (#11). */
+export const uncertainSchema = $markSchema("uncertain", () => ({
+  parseDOM: [{ tag: "mark" }],
+  toDOM: () => ["mark", { class: "uncertain" }],
+  parseMarkdown: {
+    match: (node) => node.type === "uncertain",
+    runner: (state, node, markType) => {
+      state.openMark(markType);
+      state.next(node.children);
+      state.closeMark(markType);
+    },
+  },
+  toMarkdown: {
+    match: (mark) => mark.type.name === "uncertain",
+    runner: (state, mark) => {
+      state.withMark(mark, "uncertain");
+    },
+  },
+}));
+
+export const transcriptSyntax = [remarkTranscript, timestampSchema, pauseSchema, uncertainSchema].flat();
