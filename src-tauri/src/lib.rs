@@ -1,3 +1,4 @@
+mod audio;
 mod menu;
 
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
@@ -35,12 +36,44 @@ fn show_settings(app: &AppHandle, title: Option<&str>) -> tauri::Result<()> {
     Ok(())
 }
 
+/// Inspects a recording: duration, audio tracks, recording date.
+#[tauri::command]
+async fn probe_file(
+    app: AppHandle,
+    path: std::path::PathBuf,
+) -> Result<audio::ProbeResult, audio::ImportError> {
+    audio::probe(&app, &path).await
+}
+
+/// Converts the chosen audio track to 16 kHz mono WAV. Emits `import://progress`.
+#[tauri::command]
+async fn prepare_audio(
+    app: AppHandle,
+    source: audio::Source,
+) -> Result<audio::PreparedAudio, audio::ImportError> {
+    audio::prepare(&app, &source).await
+}
+
+#[tauri::command]
+fn cancel_import(app: AppHandle) {
+    audio::cancel(&app);
+}
+
+/// File extensions the open dialog and drag & drop accept.
+#[tauri::command]
+fn supported_extensions() -> Vec<&'static str> {
+    audio::SUPPORTED_EXTENSIONS.to_vec()
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_os::init())
         .plugin(tauri_plugin_store::Builder::default().build())
+        .plugin(tauri_plugin_shell::init())
+        .plugin(tauri_plugin_dialog::init())
+        .manage(audio::ImportState::default())
         .setup(|app| {
             // Start with the system language; the frontend switches it to the
             // stored preference once it has loaded.
@@ -65,7 +98,14 @@ pub fn run() {
                 }
             }
         })
-        .invoke_handler(tauri::generate_handler![set_menu_language, open_settings])
+        .invoke_handler(tauri::generate_handler![
+            set_menu_language,
+            open_settings,
+            probe_file,
+            prepare_audio,
+            cancel_import,
+            supported_extensions
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

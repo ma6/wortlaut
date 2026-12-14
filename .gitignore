@@ -18,3 +18,5 @@ vite.config.ts.timestamp-*
 
 # Sidecar-Binaries werden per Skript geladen
 /src-tauri/binaries
+# erzeugt von scripts/fetch-ffmpeg.sh
+/src-tauri/licenses/ffmpeg
