@@ -83,6 +83,8 @@ auftauchen.
 | Deutsch | Englisch | Bedeutung |
 |---|---|---|
 | Transkript | transcript | das Ergebnis: Text mit Personen und Zeitstempeln |
+| Transkription | transcription | der Vorgang, der aus einer Aufnahme Text macht; Verb „transkribieren“ |
+| Erkannter Text | recognised text | der Text direkt nach der Transkription, noch ohne Personen |
 | Aufnahme | recording | die Audio- oder Videodatei, die transkribiert wird |
 | Tonspur | audio track | die Audiospur in einer Aufnahme |
 | Person | speaker | eine erkannte sprechende Person („Person 1“) |
@@ -96,5 +98,6 @@ auftauchen.
 | Glossar | glossary | Fachbegriffe, die die Erkennung verbessern |
 | Modell | model | das Spracherkennungsmodell (z. B. large-v3-turbo) |
 | Eingabesprache | input language | die Sprache, die in der Aufnahme gesprochen wird |
+| Erkannte Sprache | detected language | die Eingabesprache, die die App selbst bestimmt hat |
 | Sprache der Oberfläche | interface language | die Sprache der App selbst |
 | Darstellung | appearance | hell, dunkel oder wie das System |
