@@ -3,6 +3,7 @@ import { parse } from "yaml";
 import { defaultPeople, speakers, type Person } from "./people";
 import { renderMarkdown, type ExportInput } from "./markdown";
 import { EMPTY_INTERVIEW } from "./interview";
+import { DEFAULT_OPTIONS } from "../options";
 import type { Merged, Transcript, Turn } from "../transcribe/types";
 
 function turn(speaker: number | null, start: number, text: string): Turn {
@@ -34,6 +35,7 @@ function input(people: Person[], overrides: Partial<ExportInput> = {}): ExportIn
     merged,
     people,
     interview: EMPTY_INTERVIEW,
+    options: DEFAULT_OPTIONS,
     sourcePath: "/Users/me/Interviews/interview-p07.mp4",
     appVersion: "0.1.0",
     created: "2026-12-14T17:30:00+01:00",
@@ -101,5 +103,17 @@ describe("speakers", () => {
 
   it("presets the first person as moderator", () => {
     expect(defaultPeople(merged).map((p) => p.role)).toEqual(["moderator", "participant"]);
+  });
+
+  it("leaves out filler words in smoothed mode and lists the glossary", () => {
+    const fillers: Merged = { turns: [turn(0, 0, "Ähm, also ich hab, äh, keine Ahnung.")], speakers: merged.speakers };
+    const options = { ...DEFAULT_OPTIONS, mode: "smoothed" as const, glossary: ["Checkout"] };
+    const md = renderMarkdown(input(defaultPeople(fillers), { merged: fillers, options }));
+    expect(md).toContain("\nAlso ich hab keine Ahnung.\n");
+    const front = parse(md.split("---")[1]);
+    expect(front.transcription.mode).toBe("smoothed");
+    expect(front.transcription.glossary).toEqual(["Checkout"]);
+    const verbatim = renderMarkdown(input(defaultPeople(fillers), { merged: fillers }));
+    expect(verbatim).toContain("Ähm, also ich hab, äh, keine Ahnung.");
   });
 });

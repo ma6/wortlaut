@@ -4,6 +4,7 @@ source: interview-p07.mp4
 duration: "00:47:12"
 transcription:
   model: large-v3-turbo
+  mode: verbatim
   app: Wortlaut 0.1.0
   created: "2026-12-14T17:30:00+01:00"
 ---

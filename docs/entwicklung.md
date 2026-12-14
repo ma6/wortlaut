@@ -118,8 +118,17 @@ dauert das einige Minuten.
 - Eingabe ist die WAV aus `audio::prepare`, Ergebnis ein `Transcript` mit
   Segmenten und Wörtern (Zeiten in Sekunden, Wahrscheinlichkeit pro Wort =
   kleinste der Tokens). Es bleibt im Speicher, bis #8 es speichert.
-- `Options` sammelt alle Einstellungen einer Transkription; neue Optionen
-  kommen dort hinzu.
+- `Options` (Rust) ist, was whisper braucht: Modell, Sprache und `prompt`.
+  Alles, was man vor dem Transkribieren wählt, steht in
+  `TranscriptionOptions` (`src/lib/options.ts`); Profile (#13) speichern
+  diese Struktur. Neue Optionen kommen dort hinzu.
+- **Glossar und Modus (#10):** `src/lib/transcribe/prompt.ts` baut den
+  `initial_prompt`. Im Modus „wörtlich“ beginnt er mit einem Satz voller
+  Füllwörter (nur de/en), sonst schreibt Whisper sie nicht. Danach folgt das
+  Glossar, gekürzt auf 600 Zeichen (Whisper liest höchstens 224 Tokens).
+  „Geglättet“ entfernt Füllwörter erst beim Export
+  (`src/lib/export/fillers.ts`, Listen je Sprache); der Zwischenstand behält
+  sie.
 - Das geladene Modell bleibt im Speicher, bis ein anderes gebraucht wird.
 - Spracherkennung (`detect_language`): Whisper selbst hört nur die ersten
   30 Sekunden. Die App nimmt stattdessen bis zu fünf 30-Sekunden-Fenster bei

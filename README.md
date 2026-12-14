@@ -60,12 +60,21 @@ Installing with Homebrew is planned.
    interview.
 3. **Check the settings for this recording.** **Input language** is
    detected automatically; you can change it. Set **Number of people** if
-   you know it, otherwise leave it at **Unknown**. Then click
-   **Transcribe**.
-4. **Name the people.** Under **People**, play a **Voice sample** to hear
+   you know it, otherwise leave it at **Unknown**. Under **More options**:
+   - **Filler words:** **Verbatim** keeps “uh”, “um” and the like;
+     **Smoothed** removes them when saving. Words with meaning stay.
+   - **Glossary:** technical terms, product names and other names, one per
+     line. Wortlaut passes them to the speech recognition so it spells them
+     right.
+
+   Then click **Transcribe**.
+4. **Add the interview details.** Under **Interview**, enter the study, the
+   participant's ID, the moderator and the recording date (prefilled from
+   the file).
+5. **Name the people.** Under **People**, play a **Voice sample** to hear
    who is who. Give each person a name and a role (**Moderator**,
    **Participant** or **Observer**). The preview shows the names right away.
-5. **Save.** Click **Save transcript…**. Wortlaut suggests a `.md` file
+6. **Save.** Click **Save transcript…**. Wortlaut suggests a `.md` file
    next to the recording. From then on, that file is your transcript, and
    it opens in the editor.
 
@@ -114,6 +123,10 @@ speakers:
     talk_share: 0.67
 transcription:
   model: large-v3-turbo
+  mode: verbatim
+  glossary:
+    - Checkout
+    - Wunschliste
   diarization: sherpa-onnx (pyannote-segmentation-3.0, campplus-voxceleb)
   app: Wortlaut 0.1.0
   created: "2026-12-14T17:30:00+01:00"
@@ -136,6 +149,8 @@ Also meistens schaue ich zuerst in die Wunschliste.
   are left out.
 - `talk_time` is how long a person spoke, `talk_share` the same as a
   fraction of the recording (0.3 = 30 %). The rest is pauses and overlap.
+- `transcription` says how the transcript was made: `mode` is `verbatim`
+  or `smoothed`, `glossary` lists the terms you gave.
 - `role` is `moderator`, `participant` or `observer`, and is left out if you
   don't set one.
 - Each paragraph starts with the person and the time it begins (`hh:mm:ss`).
