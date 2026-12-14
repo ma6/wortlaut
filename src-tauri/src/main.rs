@@ -2,5 +2,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    text_transcription_lib::run()
+    wortlaut_lib::run()
 }

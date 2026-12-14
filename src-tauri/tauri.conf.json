@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "text-transcription",
+  "productName": "Wortlaut",
   "version": "0.1.0",
-  "identifier": "me.ma6.text-transcription",
+  "identifier": "me.ma6.wortlaut",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "text-transcription",
+        "title": "Wortlaut",
         "width": 1040,
         "height": 700,
         "minWidth": 720,

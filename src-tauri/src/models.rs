@@ -297,7 +297,7 @@ async fn run_download(
     }
 
     let client = reqwest::Client::builder()
-        .user_agent(concat!("text-transcription/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("Wortlaut/", env!("CARGO_PKG_VERSION")))
         .connect_timeout(Duration::from_secs(20))
         .build()
         .map_err(|e| ModelError::Network(e.to_string()))?;

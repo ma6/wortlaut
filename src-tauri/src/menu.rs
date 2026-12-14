@@ -51,16 +51,24 @@ pub struct Labels {
     pub close: &'static str,
 }
 
+/// The app's name. It is the same in every language and never translated.
+macro_rules! app_name {
+    () => {
+        "Wortlaut"
+    };
+}
+pub const APP_NAME: &str = app_name!();
+
 pub fn labels(lang: Lang) -> Labels {
     match lang {
         Lang::De => Labels {
-            about: "Über text-transcription",
+            about: concat!("Über ", app_name!()),
             settings: "Einstellungen …",
             services: "Dienste",
-            hide: "text-transcription ausblenden",
+            hide: concat!(app_name!(), " ausblenden"),
             hide_others: "Andere ausblenden",
             show_all: "Alle einblenden",
-            quit: "text-transcription beenden",
+            quit: concat!(app_name!(), " beenden"),
             file: "Ablage",
             edit: "Bearbeiten",
             undo: "Widerrufen",
@@ -75,13 +83,13 @@ pub fn labels(lang: Lang) -> Labels {
             close: "Fenster schließen",
         },
         Lang::En => Labels {
-            about: "About text-transcription",
+            about: concat!("About ", app_name!()),
             settings: "Settings…",
             services: "Services",
-            hide: "Hide text-transcription",
+            hide: concat!("Hide ", app_name!()),
             hide_others: "Hide Others",
             show_all: "Show All",
-            quit: "Quit text-transcription",
+            quit: concat!("Quit ", app_name!()),
             file: "File",
             edit: "Edit",
             undo: "Undo",
@@ -132,7 +140,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
     #[cfg(target_os = "macos")]
     let first = Submenu::with_items(
         app,
-        "text-transcription",
+        APP_NAME,
         true,
         &[
             &PredefinedMenuItem::about(app, Some(l.about), None)?,
@@ -175,6 +183,18 @@ mod tests {
         assert_eq!(Lang::parse("DE"), Lang::De);
         assert_eq!(Lang::parse("en-GB"), Lang::En);
         assert_eq!(Lang::parse("fr"), Lang::En);
+    }
+
+    #[test]
+    fn app_menu_names_the_app() {
+        for lang in [Lang::De, Lang::En] {
+            let l = labels(lang);
+            for label in [l.about, l.hide, l.quit] {
+                assert!(label.contains(APP_NAME), "{label}");
+            }
+        }
+        assert_eq!(labels(Lang::De).quit, "Wortlaut beenden");
+        assert_eq!(labels(Lang::En).about, "About Wortlaut");
     }
 
     #[test]

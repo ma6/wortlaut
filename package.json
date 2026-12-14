@@ -1,5 +1,5 @@
 {
-  "name": "text-transcription",
+  "name": "wortlaut",
   "version": "0.1.0",
   "description": "Transkribiert UX-Interviews lokal als Markdown",
   "type": "module",

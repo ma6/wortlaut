@@ -4161,33 +4161,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "text-transcription"
-version = "0.1.0"
-dependencies = [
- "fs4",
- "futures-util",
- "hex",
- "hound",
- "reqwest 0.12.28",
- "serde",
- "serde_json",
- "sha2",
- "sherpa-onnx",
- "sys-locale",
- "tauri",
- "tauri-build",
- "tauri-plugin-dialog",
- "tauri-plugin-opener",
- "tauri-plugin-os",
- "tauri-plugin-shell",
- "tauri-plugin-store",
- "thiserror 2.0.21",
- "tokio",
- "whisper-rs",
- "window-vibrancy",
-]
-
-[[package]]
 name = "thiserror"
 version = "1.0.69"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5314,6 +5287,33 @@ name = "wit-bindgen"
 version = "0.57.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
+
+[[package]]
+name = "wortlaut"
+version = "0.1.0"
+dependencies = [
+ "fs4",
+ "futures-util",
+ "hex",
+ "hound",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "sha2",
+ "sherpa-onnx",
+ "sys-locale",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-dialog",
+ "tauri-plugin-opener",
+ "tauri-plugin-os",
+ "tauri-plugin-shell",
+ "tauri-plugin-store",
+ "thiserror 2.0.21",
+ "tokio",
+ "whisper-rs",
+ "window-vibrancy",
+]
 
 [[package]]
 name = "writeable"
