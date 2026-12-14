@@ -26,6 +26,8 @@ allow = [
   "Unicode-3.0",
   "Unicode-DFS-2016",
   "CDLA-Permissive-2.0",
+  # BSD-style; libbz2-rs-sys, only a build dependency of sherpa-onnx-sys.
+  "bzip2-1.0.6",
 ]
 
 [bans]
