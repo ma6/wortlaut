@@ -67,11 +67,18 @@ function lookup(messages: Messages, key: string): string | undefined {
 
 /**
  * Translates `key` (dot path) in the current locale. `{name}` placeholders are
- * replaced from `vars`. Falls back to English, then to the key itself, so a
- * missing text is visible instead of silently empty.
+ * replaced from `vars`. With `count` 1, a sibling `<key>_one` wins if it
+ * exists ("1 place", "1 Stelle"); German and English need no other forms.
+ * Falls back to English, then to the key itself, so a missing text is
+ * visible instead of silently empty.
  */
 export function t(key: string, vars?: Record<string, string | number>, locale: Locale = current): string {
-  const text = lookup(dictionaries[locale], key) ?? lookup(dictionaries.en, key) ?? key;
+  const one = vars !== undefined && String(vars.count) === "1" ? `${key}_one` : null;
+  const text =
+    (one && (lookup(dictionaries[locale], one) ?? lookup(dictionaries.en, one))) ??
+    lookup(dictionaries[locale], key) ??
+    lookup(dictionaries.en, key) ??
+    key;
   if (!vars) return text;
   return text.replace(/\{(\w+)\}/g, (match, name: string) =>
     name in vars ? String(vars[name]) : match,

@@ -34,5 +34,8 @@ describe("i18n", () => {
   it("interpolates placeholders and falls back to the key", () => {
     expect(t("people.sampleOf", { name: "Søren Kühn" }, "de")).toBe("Hörprobe, Søren Kühn");
     expect(t("does.not.exist", undefined, "de")).toBe("does.not.exist");
+    expect(t("pseudonym.places", { count: 1 }, "de")).toBe("1 Stelle");
+    expect(t("pseudonym.places", { count: "1" }, "en")).toBe("1 place");
+    expect(t("pseudonym.places", { count: 3 }, "en")).toBe("3 places");
   });
 });

@@ -49,7 +49,8 @@
       "name": "Spur {number}",
       "mono": "Mono",
       "stereo": "Stereo",
-      "channels": "{count} Kanäle"
+      "channels": "{count} Kanäle",
+      "channels_one": "{count} Kanal"
     },
     "ready": {
       "title": "Tonspur bereit",
@@ -287,6 +288,7 @@
       "running": "Namen werden gesucht …",
       "runningPercent": "Namen werden gesucht … {percent}",
       "done": "Die Namenserkennung hat {count} weitere Begriffe gefunden.",
+      "done_one": "Die Namenserkennung hat {count} weiteren Begriff gefunden.",
       "failed": "Die Namenserkennung ist fehlgeschlagen. Die Liste enthält nur bekannte Namen und deine Begriffe."
     },
     "findings": "Fundstellen",
@@ -299,6 +301,7 @@
       "own": "Eigener Begriff"
     },
     "places": "{count} Stellen",
+    "places_one": "{count} Stelle",
     "noPlace": "keine Stelle",
     "showPlaces": "Stellen zeigen",
     "remove": "Begriff entfernen",
@@ -311,6 +314,7 @@
       "button": "Hinzufügen"
     },
     "save": "Pseudonymisierte Fassung speichern … ({count} Stellen)",
+    "save_one": "Pseudonymisierte Fassung speichern … ({count} Stelle)",
     "saved": "Gespeichert als „{name}“.",
     "failed": "Die pseudonymisierte Fassung ließ sich nicht speichern ({detail}). Versuch es noch einmal.",
     "sameFile": "Wähl einen anderen Dateinamen. Das Transkript selbst wird nicht überschrieben.",

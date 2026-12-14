@@ -49,7 +49,8 @@
       "name": "Track {number}",
       "mono": "Mono",
       "stereo": "Stereo",
-      "channels": "{count} channels"
+      "channels": "{count} channels",
+      "channels_one": "{count} channel"
     },
     "ready": {
       "title": "Audio track ready",
@@ -287,6 +288,7 @@
       "running": "Looking for names…",
       "runningPercent": "Looking for names… {percent}",
       "done": "Name recognition found {count} more terms.",
+      "done_one": "Name recognition found {count} more term.",
       "failed": "Name recognition failed. The list only has known names and your terms."
     },
     "findings": "Findings",
@@ -299,6 +301,7 @@
       "own": "Your term"
     },
     "places": "{count} places",
+    "places_one": "{count} place",
     "noPlace": "no place",
     "showPlaces": "Show places",
     "remove": "Remove term",
@@ -311,6 +314,7 @@
       "button": "Add"
     },
     "save": "Save pseudonymised version… ({count} places)",
+    "save_one": "Save pseudonymised version… ({count} place)",
     "saved": "Saved as “{name}”.",
     "failed": "The pseudonymised version could not be saved ({detail}). Try again.",
     "sameFile": "Choose another file name. The transcript itself is not overwritten.",
