@@ -59,6 +59,13 @@ fn cancel_import(app: AppHandle) {
     audio::cancel(&app);
 }
 
+/// The operating system's language (BCP 47), e.g. "de-DE". The webview's
+/// navigator.language follows the app bundle's localizations instead.
+#[tauri::command]
+fn system_locale() -> String {
+    sys_locale_lang()
+}
+
 /// File extensions the open dialog and drag & drop accept.
 #[tauri::command]
 fn supported_extensions() -> Vec<&'static str> {
@@ -104,7 +111,8 @@ pub fn run() {
             probe_file,
             prepare_audio,
             cancel_import,
-            supported_extensions
+            supported_extensions,
+            system_locale
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

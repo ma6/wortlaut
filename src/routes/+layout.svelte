@@ -5,7 +5,7 @@
 
   import { onMount, type Snippet } from "svelte";
   import { isTauri, invoke } from "@tauri-apps/api/core";
-  import { i18n, systemLocale } from "$lib/i18n/index.svelte";
+  import { i18n, setSystemLocaleTag, systemLocale } from "$lib/i18n/index.svelte";
   import { settings, loadSettings } from "$lib/settings.svelte";
   import { applyAppearance } from "$lib/theme";
   import { detectPlatform } from "$lib/platform";
@@ -15,6 +15,7 @@
 
   onMount(() => {
     document.documentElement.dataset.platform = detectPlatform();
+    if (isTauri()) void invoke<string>("system_locale").then(setSystemLocaleTag);
     void loadSettings();
   });
 

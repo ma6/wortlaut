@@ -50,8 +50,9 @@
   --text-secondary: #a1a1a6;
   --separator: #3a3a3c;
   --border-control: #8e8e93;
-  --accent: color-mix(in srgb, AccentColor 88%, white);
-  --accent-text: #000000;
+  /* White text like native dark-mode buttons; darkened for 4.5:1. */
+  --accent: color-mix(in srgb, AccentColor 72%, black);
+  --accent-text: #ffffff;
   --focus-ring: color-mix(in srgb, AccentColor 75%, transparent);
   --selection: color-mix(in srgb, AccentColor 35%, black);
 }
@@ -64,7 +65,7 @@
     --selection: #cce0ff;
   }
   :root[data-platform="macos"][data-theme="dark"] {
-    --accent: #409cff;
+    --accent: #0a60c0;
     --focus-ring: #409cffaa;
     --selection: #1c4a80;
   }

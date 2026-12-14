@@ -18,7 +18,7 @@
 
   try {
     var lang = localStorage.getItem("uiLanguage");
-    var resolved = lang && lang !== "system" ? lang : navigator.language;
+    var resolved = lang && lang !== "system" ? lang : localStorage.getItem("systemLocale") || navigator.language;
     root.lang = /^de/i.test(resolved) ? "de" : "en";
   } catch (e) {}
 })();

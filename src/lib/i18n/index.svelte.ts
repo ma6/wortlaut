@@ -12,8 +12,31 @@ export function toLocale(tag: string | undefined | null): Locale {
   return tag && /^de\b/i.test(tag) ? "de" : "en";
 }
 
+let systemTag = $state<string | null>(readMirroredSystemTag());
+
+function readMirroredSystemTag(): string | null {
+  try {
+    return localStorage.getItem("systemLocale");
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The OS language. Set from Rust at startup (see +layout.svelte), because the
+ * webview's navigator.language follows the app bundle, not the system.
+ */
+export function setSystemLocaleTag(tag: string): void {
+  systemTag = tag;
+  try {
+    localStorage.setItem("systemLocale", tag);
+  } catch {
+    // only affects the first paint of the next start
+  }
+}
+
 export function systemLocale(): Locale {
-  return toLocale(typeof navigator === "undefined" ? undefined : navigator.language);
+  return toLocale(systemTag ?? (typeof navigator === "undefined" ? undefined : navigator.language));
 }
 
 let current = $state<Locale>(systemLocale());
