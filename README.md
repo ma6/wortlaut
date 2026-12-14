@@ -2,41 +2,71 @@
 
 ![](src-tauri/icons/128x128.png)
 
-Wortlaut ist eine Desktop-App, die Interviews auf deinem Rechner
-transkribiert. Sie macht aus einer Audio- oder Videoaufnahme ein Transkript
-als Markdown, mit getrennten Personen und Zeitstempeln. Gedacht ist sie für
-UX-Interviews. Die Aufnahmen verlassen dein Gerät nicht.
+Wortlaut transcribes interviews on your Mac. Open an audio or video
+recording, and you get a transcript in Markdown: who said what, with
+timestamps. It is made for user research interviews, and your recordings
+never leave your computer.
 
-## Was Wortlaut kann
+Wortlaut does not analyse interviews. There are no summaries, no coding and
+no cloud. The transcript is the result; you do the analysis in your own
+tools.
 
-- **Aufnahmen öffnen:** mp4, mov, m4v, mkv, webm, avi, m4a, mp3, wav, aac,
-  flac, ogg und opus, per Dialog oder Drag & Drop. Hat ein Video mehrere
-  Tonspuren, wählst du eine aus.
-- **Sprache erkennen:** Die Eingabesprache wird aus Stichproben der Aufnahme
-  bestimmt, nur unter den Sprachen, die du in den Einstellungen angibst. Du
-  kannst sie auch selbst festlegen.
-- **Transkribieren:** mit [whisper.cpp](https://github.com/ggml-org/whisper.cpp),
-  auf Apple Silicon über Metal. Zur Wahl stehen die Modelle „Genau“
-  (large-v3-turbo) und „Schnell“ (small).
-- **Personen trennen:** Parallel zur Transkription erkennt
-  [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), wer wann spricht.
-  Jedes Wort wird einer Person zugeordnet. Ein Wechsel kurz nach einem
-  Satzende rückt auf das Satzende.
-- **Personen benennen:** Hörprobe je Person, Name, Rolle (Moderation,
-  Teilnehmende Person, Beobachtung) und Redeanteil. Personen mit demselben
-  Namen werden zusammengefasst.
-- **Speichern:** als `.md` mit YAML-Front-Matter. Ab dann ist die Datei die
-  maßgebliche Fassung. Wurde sie außerhalb von Wortlaut geändert, fragt die
-  App vor dem Überschreiben.
-- **Oberfläche:** Deutsch und Englisch, hell und dunkel, beides nach dem
-  System. Natives Menü, Fortschritt und Ergebnisse werden für Screenreader
-  angesagt.
+## Status
 
-Wortlaut wertet Interviews **nicht** aus: keine Zusammenfassungen, keine
-Codierung, keine Cloud. Das Transkript ist das Ergebnis, die Auswertung
-machst du in deinen eigenen Werkzeugen.
+Wortlaut is in development, and there is no ready-made download yet. Until
+then you can [build it yourself](#build-from-source). What is missing for
+the first version is in the [issues](https://github.com/ma6/wortlaut/issues)
+and in the [plan for v1](docs/plaene/v1-transkription.md) (in German).
 
-### Beispiel
+## Requirements
+
+- A Mac with Apple Silicon (M1 or newer)
+- macOS 13 Ventura or newer
+- About 2 GB of free disk space for the models
+
+Windows, Linux and Intel Macs are planned.
+
+## Install
+
+Once there are releases:
+
+1. Download the `.dmg` from
+   [Releases](https://github.com/ma6/wortlaut/releases) and drag Wortlaut
+   into your Applications folder.
+2. Wortlaut is not notarised by Apple, so macOS warns you the first time you
+   open it. Right-click the app and choose **Open**, or open it anyway under
+   **System Settings → Privacy & Security**. You only need to do this once.
+
+Installing with Homebrew is planned.
+
+## Getting started
+
+1. **Download the models.** Open **Settings** (⌘,) and go to **Models**.
+   Download **Accurate (large-v3-turbo)** and **Speaker separation**. This
+   happens once; after that, Wortlaut works offline.
+2. **Choose your input languages.** Under **Input languages**, keep only the
+   languages your interviews are in. Wortlaut picks among these when it
+   detects the language, so fewer languages mean fewer mistakes.
+3. **Open a recording.** Click **Choose file…** or drag the file into the
+   window. If a video has several audio tracks, choose the one with the
+   interview.
+4. **Check the settings for this recording.** **Input language** is
+   detected automatically; you can change it. Set **Number of people** if
+   you know it, otherwise leave it at **Unknown**. Then click
+   **Transcribe**.
+5. **Name the people.** Under **People**, play a **Voice sample** to hear
+   who is who. Give each person a name and a role (**Moderator**,
+   **Participant** or **Observer**). The preview shows the names right away.
+6. **Save.** Click **Save transcript…**. Wortlaut suggests a `.md` file
+   next to the recording. From then on, that file is your transcript.
+
+Supported formats: mp4, mov, m4v, mkv, webm, avi, m4a, mp3, wav, aac, flac,
+ogg and opus.
+
+## The transcript file
+
+A plain Markdown file that any text editor, Obsidian or your research tool
+can read:
 
 ```markdown
 ---
@@ -67,72 +97,93 @@ Erzähl mal, wie du normalerweise einkaufst.
 Also meistens schaue ich zuerst in die Wunschliste.
 ```
 
-## Datenschutz
+- The block between `---` lines is YAML front matter with facts about the
+  interview. The keys are always in English, whatever language the
+  interview or the app is in.
+- `talk_time` is how long a person spoke, `talk_share` the same as a
+  fraction of the recording (0.3 = 30 %). The rest is pauses and overlap.
+- `role` is `moderator`, `participant` or `observer`, and is left out if you
+  don't set one.
+- Each paragraph starts with the person and the time it begins (`hh:mm:ss`).
+  Without speaker separation, paragraphs only have the time.
 
-- Aufnahmen und Transkripte bleiben auf deinem Rechner. Wortlaut hat keinen
-  Server, kein Konto und keine Telemetrie.
-- Das Netz braucht die App nur, um Modelle einmalig zu laden: die
-  Whisper-Modelle und die Segmentierung von Hugging Face, die
-  Stimmerkennung von GitHub. Jede Datei wird gegen eine feste SHA-256
-  geprüft.
-- Die umgewandelte Tonspur und der Zwischenstand vor dem ersten Speichern
-  liegen im Cache der App. Die Tonspur wird gelöscht, sobald du eine andere
-  Aufnahme öffnest, spätestens beim nächsten Start. Der Zwischenstand wird
-  nach dem Speichern gelöscht.
+If the file was changed outside Wortlaut since you saved it, Wortlaut asks
+before overwriting it.
 
-## Stand
+## Privacy
 
-Wortlaut ist in Entwicklung und noch nicht als fertige App erhältlich. Was
-bis zur ersten Version fehlt, steht im
-[Plan für v1](docs/plaene/v1-transkription.md) und in den
-[Issues](https://github.com/ma6/wortlaut/issues).
+- Recordings and transcripts stay on your Mac. Wortlaut has no server, no
+  account and no telemetry.
+- The app only goes online to download the models: the speech recognition
+  models and the segmentation model from Hugging Face, the voice model from
+  GitHub. Every file is checked against a fixed SHA-256 checksum.
+- While you work, the converted audio and an interim copy of the transcript
+  are kept in the app's cache. The audio is deleted when you open another
+  recording, at the latest on the next start; the interim copy is deleted
+  once you save.
 
-- **macOS** (Apple Silicon): Hauptplattform, läuft.
-- **Windows und Linux:** vorgesehen, noch nicht gebaut.
+## Good to know
 
-## Selbst bauen
+**How long does it take?** On an M2 Mac, **Accurate** transcribes 4 minutes
+of audio in about 25 seconds, so roughly a tenth of the recording's length.
+Speaker separation runs at the same time. **Fast (small)** is about three
+times faster but makes more mistakes. Your Mac may be faster or slower.
 
-Du brauchst die Xcode Command Line Tools, Rust (stable), Node.js 22 oder
-neuer und `cmake`. Dann:
+**Too many or too few people?** Set **Number of people** before you
+transcribe. If two detected people are really the same person, give them
+the same name: they become one in the transcript.
+
+**Wrong language?** Choose the **Input language** yourself instead of
+**Detect automatically**, or remove languages you don't need under
+**Input languages**. If a recording seems to be in a language that is not
+on your list, Wortlaut offers to add it.
+
+**Which languages?** Interviews can be in any language Whisper supports
+(about 100). The app itself is in English and German and follows your
+system language, as it does light and dark mode.
+
+**Where are the models?** In
+`~/Library/Application Support/me.ma6.wortlaut/models`. You can delete them
+in **Settings → Models**.
+
+## Models and licences
+
+| Model | Used for | Size | Licence |
+| --- | --- | --- | --- |
+| whisper large-v3-turbo | Speech recognition, “Accurate” | 1.6 GB | MIT |
+| whisper small | Speech recognition, “Fast” | 488 MB | MIT |
+| pyannote-segmentation-3.0 | Speaker separation: when someone speaks | 6 MB | MIT |
+| CAM++ VoxCeleb (3D-Speaker) | Speaker separation: who speaks | 30 MB | Apache-2.0 |
+
+Built with [Tauri](https://tauri.app), [Svelte](https://svelte.dev),
+[whisper.cpp](https://github.com/ggml-org/whisper.cpp) (via
+[whisper-rs](https://codeberg.org/tazz4843/whisper-rs)),
+[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) and a slim LGPL build
+of [FFmpeg](https://ffmpeg.org) (notices in `src-tauri/licenses/ffmpeg/`).
+
+## Build from source
+
+You need the Xcode Command Line Tools, Rust (stable), Node.js 22 or newer
+and `cmake`. Then:
 
 ```sh
 npm install
-scripts/fetch-ffmpeg.sh       # einmalig, baut ffmpeg und ffprobe
-scripts/fetch-sherpa-onnx.sh  # einmalig, lädt sherpa-onnx (geprüft)
-npm run tauri dev             # startet die App mit Hot Reload
+scripts/fetch-ffmpeg.sh       # once: builds ffmpeg and ffprobe
+scripts/fetch-sherpa-onnx.sh  # once: downloads sherpa-onnx (verified)
+npm run tauri dev             # starts the app
 ```
 
-Die Modelle lädst du danach in der App unter Einstellungen. Details,
-Fehlerbehebung, Tests und der Aufbau des Codes stehen in
-[docs/entwicklung.md](docs/entwicklung.md).
+`npm run tauri build` creates `Wortlaut.app` and a `.dmg` in
+`src-tauri/target/release/bundle/`. Troubleshooting, tests and the code
+structure are in [docs/entwicklung.md](docs/entwicklung.md) (in German).
 
-## Modelle
+## Contributing
 
-| Modell | Zweck | Größe | Lizenz |
-| --- | --- | --- | --- |
-| whisper large-v3-turbo | Spracherkennung, „Genau“ | 1,6 GB | MIT |
-| whisper small | Spracherkennung, „Schnell“ | 488 MB | MIT |
-| pyannote-segmentation-3.0 | Sprechertrennung: wann spricht jemand | 6 MB | MIT |
-| CAM++ VoxCeleb (3D-Speaker) | Sprechertrennung: wer spricht | 30 MB | Apache-2.0 |
+The project documentation is in German. Every change starts with an issue;
+the process and commit format are in [docs/workflow.md](docs/workflow.md),
+the rules for texts in the app in [docs/sprache.md](docs/sprache.md). New
+dependencies must pass `scripts/check-licenses.sh`.
 
-## Gebaut mit
-
-- [Tauri 2](https://tauri.app) (Rust) und [Svelte 5](https://svelte.dev)
-- [whisper-rs](https://codeberg.org/tazz4843/whisper-rs) für whisper.cpp
-- [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) mit onnxruntime
-- [FFmpeg](https://ffmpeg.org) als eigener, schlanker LGPL-Build zum
-  Umwandeln der Tonspur (Hinweise in `src-tauri/licenses/ffmpeg/`)
-
-Neue Abhängigkeiten brauchen eine Lizenz, die zu MIT passt. Das prüft
-`scripts/check-licenses.sh`.
-
-## Mitarbeiten
-
-- Ablauf mit Ticket, Plan und Commit-Format: [docs/workflow.md](docs/workflow.md)
-- Texte in der App, Anrede und Glossar: [docs/sprache.md](docs/sprache.md)
-- Gestaltung: nur semantische Variablen aus `src/lib/styles/tokens.css`,
-  hell und dunkel immer beide
-
-## Lizenz
+## Licence
 
 [MIT](LICENSE)

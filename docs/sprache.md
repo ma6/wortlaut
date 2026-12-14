@@ -9,6 +9,11 @@ Die Texte liegen in [`src/lib/i18n/de.json`](../src/lib/i18n/de.json) und
 [`src/lib/i18n/en.json`](../src/lib/i18n/en.json). Die Texte des nativen Menüs
 stehen in [`src-tauri/src/menu.rs`](../src-tauri/src/menu.rs).
 
+Die Projektdoku in `docs/` ist deutsch. Ausnahme ist die
+[`README.md`](../README.md): Sie ist englisch, weil sie die einzige Info für
+Nutzende ist. Sie nutzt die englischen Begriffe aus dem Glossar und
+`en.json` genau so, wie sie in der App stehen.
+
 ## Produkt-Stimme (Festlegungen für dieses Projekt)
 
 - **Anrede:** „Du“, kollegial. Auf Englisch knapp und direkt mit „you“.

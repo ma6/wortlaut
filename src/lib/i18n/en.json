@@ -193,10 +193,10 @@
     }
   },
   "export": {
-    "save": "Save transcript …",
+    "save": "Save transcript…",
     "saveAgain": "Save transcript",
     "filterName": "Markdown",
-    "saving": "Saving transcript …",
+    "saving": "Saving transcript…",
     "saved": "Transcript saved in {path}",
     "unsaved": "Unsaved changes",
     "failed": "The transcript couldn’t be saved ({detail}). Your names and roles are kept. Try again.",
