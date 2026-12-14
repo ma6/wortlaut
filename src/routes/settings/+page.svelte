@@ -4,6 +4,7 @@
   import { t } from "$lib/i18n/index.svelte";
   import ModelsSection from "$lib/components/ModelsSection.svelte";
   import InputLanguagesSection from "$lib/components/InputLanguagesSection.svelte";
+  import ProfilesSection from "$lib/components/ProfilesSection.svelte";
 
   $effect(() => {
     const title = t("settings.title");
@@ -15,6 +16,8 @@
 <main class="settings">
   <h1 class="visually-hidden">{t("settings.title")}</h1>
   <InputLanguagesSection />
+
+  <ProfilesSection />
 
   <ModelsSection />
 </main>

@@ -9,9 +9,11 @@
     /** Prefix for element ids, so two forms can exist at once. */
     id: string;
     onchange: (change: Partial<TranscriptionOptions>) => void;
+    /** Fields that differ from the profile; they get a "changed" mark (#13). */
+    changed?: ReadonlySet<string>;
   }
 
-  let { options, id, onchange }: Props = $props();
+  let { options, id, onchange, changed = new Set() }: Props = $props();
 
   /** A number from the field, or the old value while it is not one. */
   function number(value: string, min: number, max: number, fallback: number): number {
@@ -20,9 +22,13 @@
   }
 </script>
 
+{#snippet mark(fields: (keyof TranscriptionOptions)[])}
+  {#if fields.some((f) => changed.has(f))}<span class="changed-mark">{t("profiles.changed")}</span>{/if}
+{/snippet}
+
 <div class="options">
   <fieldset class="field">
-    <legend class="field__label">{t("options.mode.label")}</legend>
+    <legend class="field__label">{t("options.mode.label")}{@render mark(["mode"])}</legend>
     <div class="segmented">
       {#each MODES as mode (mode)}
         <label>
@@ -41,7 +47,7 @@
   </fieldset>
 
   <div class="field">
-    <label class="field__label" for="{id}-glossary">{t("options.glossary.label")}</label>
+    <label class="field__label" for="{id}-glossary">{t("options.glossary.label")}{@render mark(["glossary"])}</label>
     <textarea
       id="{id}-glossary"
       rows="3"
@@ -54,7 +60,7 @@
   </div>
 
   <fieldset class="field">
-    <legend class="field__label">{t("options.aids.label")}</legend>
+    <legend class="field__label">{t("options.aids.label")}{@render mark(["uncertainBelow", "pausesFrom"])}</legend>
     <div class="aid">
       <label>
         <input
@@ -117,7 +123,7 @@
         aria-describedby="{id}-pseudonymize-hint"
         onchange={(e) => onchange({ pseudonymize: e.currentTarget.checked })}
       />
-      <span class="field__label">{t("options.pseudonymize.label")}</span>
+      <span class="field__label">{t("options.pseudonymize.label")}{@render mark(["pseudonymize"])}</span>
     </label>
     <p class="field__hint" id="{id}-pseudonymize-hint">{t("options.pseudonymize.hint")}</p>
   </div>

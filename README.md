@@ -58,9 +58,12 @@ Installing with Homebrew is planned.
 2. **Open a recording.** Click **New Recording…** (⌘N) or drag the file
    into the window. If a video has several audio tracks, choose the one with the
    interview.
-3. **Check the settings for this recording.** **Input language** is
-   detected automatically; you can change it. Set **Number of people** if
-   you know it, otherwise leave it at **Unknown**. Under **More options**:
+3. **Check the settings for this recording.** They come from a
+   **Profile**: **Standard** at first, or one you saved (see
+   [Profiles](#profiles)). **Input language** is detected automatically;
+   you can change it. Set **Number of people** if you know it, otherwise
+   leave it at **Unknown**. **Model** is the speech recognition to use.
+   Under **More options**:
    - **Filler words:** **Verbatim** keeps “uh”, “um” and the like;
      **Smoothed** removes them when saving. Words with meaning stay.
    - **Glossary:** technical terms, product names and other names, one per
@@ -88,6 +91,27 @@ Installing with Homebrew is planned.
 
 Supported formats: mp4, mov, m4v, mkv, webm, avi, m4a, mp3, wav, aac, flac,
 ogg and opus.
+
+## Profiles
+
+A profile remembers everything you choose before transcribing: input
+language, model, number of people, the role of each person (in the order
+they first speak), filler words, glossary, reading aids, whether to offer a
+pseudonymised version, and the study and moderator for the interview
+details. Profiles fit a study or a kind of interview, for example
+“Onboarding 2027” or “Interview EN smoothed”.
+
+- **For one recording:** choose a profile above the settings, then change
+  what you need. Changed values are marked **changed**; the profile itself
+  stays as it is. **Update Profile** writes your changes into it, **Save
+  as New Profile…** keeps them under a new name.
+- **In Settings → Profiles:** edit, duplicate and delete profiles, and pick
+  the one that is preselected for new recordings with **Use as Default**.
+  Changes are saved right away. **Standard** can be changed, but not
+  deleted.
+- The transcript notes the profile's name under `transcription: profile`.
+- Profiles are JSON files in
+  `~/Library/Application Support/me.ma6.wortlaut/profiles`.
 
 ## Editing transcripts
 
@@ -158,6 +182,7 @@ speakers:
     talk_time: "00:31:40"
     talk_share: 0.67
 transcription:
+  profile: Onboarding 2027
   model: large-v3-turbo
   mode: verbatim
   glossary:

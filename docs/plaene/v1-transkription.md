@@ -80,8 +80,9 @@ Svelte-UI (de/en)  ──Tauri-Commands/Events──►  Rust-Kern
     „Profil aktualisieren“.
   - In den Einstellungen: Profile anlegen, umbenennen, duplizieren und
     löschen, und den Standard setzen.
-  - Gespeichert als JSON in `~/Library/Application Support/<app>/profiles/`.
-    Ein vorinstalliertes Profil „Standard“ lässt sich nicht löschen.
+  - Gespeichert als eine JSON-Datei pro Profil in
+    `~/Library/Application Support/<app>/profiles/`. Ein vorinstalliertes
+    Profil „Standard“ lässt sich ändern, aber nicht löschen.
   - Das verwendete Profil wird im Block `transcription:` des Front-Matter
     mit Namen festgehalten.
 - **Transkriptionsoptionen (Teil eines Profils, pro Datei überschreibbar):**
@@ -90,9 +91,11 @@ Svelte-UI (de/en)  ──Tauri-Commands/Events──►  Rust-Kern
   - *Wörtlich vs. geglättet:* Für „wörtlich“ bekommt Whisper einen Prompt mit
     Füllwörtern, damit es „ähm/äh/uh“ behält. Für „geglättet“ entfernt der
     Export Füllwörter über eine Liste je Sprache.
-  - *Pseudonymisierung:* Der Export nutzt nur Rolle + ID (z. B. „Moderation“,
-    „P07“) statt der Namen. Der Quell-Dateiname wird dann ebenfalls
-    weggelassen, weil er oft Namen enthält.
+  - *Pseudonymisierung:* Eine eigene Datei `<name>-pseudonym.md` nutzt nur
+    Rolle + ID (z. B. „Moderation“, „P07“) statt der Namen; das Original
+    bleibt mit Namen. Der Quell-Dateiname wird weggelassen, weil er oft
+    Namen enthält. Weitere Personen, Firmen und Orte findet optional ein
+    lokales Erkennungsmodell (GLiNER), siehe `docs/plaene/v1-abschluss.md`.
 - **Lesehilfen im Text:**
   - *Unsichere Stellen:* Wörter mit Token-Wahrscheinlichkeit unter einer
     Schwelle (Standard 0,5, einstellbar) werden als `==Wort==` markiert.

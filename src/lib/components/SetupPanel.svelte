@@ -9,6 +9,7 @@
   import { initialInputLanguages } from "$lib/setup";
   import { settings, settingsMeta, setSetting, type WhisperModel } from "$lib/settings.svelte";
   import InputLanguagesSection from "./InputLanguagesSection.svelte";
+  import { profileStore } from "$lib/profiles/store.svelte";
 
   let { onfinish }: { onfinish: () => void } = $props();
 
@@ -40,6 +41,7 @@
     running = true;
     try {
       await setSetting("whisperModel", choice);
+      await profileStore.setStandardModel(choice);
       for (const entry of needed) {
         if (entry.status.state === "installed") continue;
         await modelStore.download(entry);

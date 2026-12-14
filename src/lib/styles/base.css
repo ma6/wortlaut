@@ -151,6 +151,14 @@ legend {
   color: var(--text-secondary);
 }
 
+/* "changed": a value differs from the profile (#13). Text, not only colour. */
+.changed-mark {
+  margin-left: var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+  color: var(--accent-text);
+}
+
 select {
   min-height: var(--control-height);
   padding: 0 var(--space-6) 0 var(--space-3);

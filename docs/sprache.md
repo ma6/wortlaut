@@ -112,7 +112,8 @@ auftauchen.
 | Fassung | version | der Stand eines Transkripts, z. B. „Fassung aus der Datei“ bei einem Konflikt |
 | Neue Aufnahme | new recording | Menü und Seitenleiste: eine Aufnahme zum Transkribieren wählen |
 | Öffnen | open | Menü „Ablage“: Aufnahme oder Transkript öffnen |
-| Profil | profile | gespeicherte Sammlung von Optionen |
+| Profil | profile | gespeicherte Sammlung von Optionen; „Standard“ ist vorinstalliert und nicht löschbar |
+| geändert | changed | Markierung: Wert weicht für diese Aufnahme vom Profil ab |
 | Glossar | glossary | Fachbegriffe, die die Erkennung verbessern |
 | Wörtlich | verbatim | Modus: Füllwörter bleiben im Transkript |
 | Geglättet | smoothed | Modus: Füllwörter werden beim Speichern entfernt |

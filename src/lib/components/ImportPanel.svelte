@@ -12,6 +12,8 @@
   import PeopleList from "./PeopleList.svelte";
   import InterviewForm from "./InterviewForm.svelte";
   import OptionsForm from "./OptionsForm.svelte";
+  import ProfilePicker from "./ProfilePicker.svelte";
+  import { WHISPER_MODELS } from "$lib/profiles/profiles";
   import { languageOptions } from "$lib/languages";
   import { suggestedLanguage } from "$lib/transcribe/text";
   import { suggestNames } from "$lib/names/detect";
@@ -34,7 +36,8 @@
 
   const phase = $derived(importer.phase);
   const busy = $derived(phase.name === "probing" || phase.name === "converting" || phase.name === "transcribing");
-  const model = $derived(settings.whisperModel);
+  const model = $derived(importer.model);
+  const changed = $derived(importer.changed);
   const modelReady = $derived(modelStore.isInstalled(model));
   const speakerModelsReady = $derived(
     modelStore.isInstalled("pyannote-segmentation-3.0") && modelStore.isInstalled("campplus-voxceleb"),
@@ -52,6 +55,7 @@
 
   onMount(() => {
     if (!isTauri()) return;
+    void importer.applyPreferredProfile();
     const cleanups: Promise<() => void>[] = [
       importer.init(),
       getCurrentWebview().onDragDropEvent((event) => {
@@ -124,6 +128,10 @@
   const detected = $derived(importer.detection.state === "detected" ? importer.detection.detection : null);
   const suggestion = $derived(detected ? suggestedLanguage(detected, settings.inputLanguages) : null);
 </script>
+
+{#snippet mark(fields: string[])}
+  {#if fields.some((f) => changed.has(f as never))}<span class="changed-mark">{t("profiles.changed")}</span>{/if}
+{/snippet}
 
 <section class="import" aria-labelledby="import-title" aria-busy={busy}>
   {#if phase.name === "idle" || phase.name === "error"}
@@ -214,12 +222,18 @@
           <dt>{t("import.chooseTrack.legend")}</dt>
           <dd>{trackLabel(phase.probe.audioTracks[phase.source.track], i18n.locale)}</dd>
         {/if}
-        <dt>{t("transcribe.model")}</dt>
-        <dd>{entryName(model, i18n.locale)}</dd>
       </dl>
+      <ProfilePicker />
       <div class="field language">
-        <label class="field__label" for="input-language">{t("transcribe.language.label")}</label>
-        <select id="input-language" bind:value={importer.language} aria-describedby="input-language-hint">
+        <label class="field__label" for="input-language">
+          {t("transcribe.language.label")}{@render mark(["language"])}
+        </label>
+        <select
+          id="input-language"
+          value={importer.language}
+          onchange={(e) => importer.chooseLanguage(e.currentTarget.value)}
+          aria-describedby="input-language-hint"
+        >
           <option value={AUTO}>{t("transcribe.language.auto")}</option>
           {#each languageChoices as language (language.code)}
             <option value={language.code}>{language.name}</option>
@@ -245,7 +259,9 @@
         {/if}
       </div>
       <div class="field language">
-        <label class="field__label" for="speaker-count">{t("transcribe.speakers.label")}</label>
+        <label class="field__label" for="speaker-count">
+          {t("transcribe.speakers.label")}{@render mark(["speakers"])}
+        </label>
         <select
           id="speaker-count"
           disabled={!speakerModelsReady}
@@ -265,10 +281,23 @@
           {speakerModelsReady ? t("transcribe.speakers.hint") : t("transcribe.speakers.missing")}
         </p>
       </div>
+      <div class="field language">
+        <label class="field__label" for="whisper-model">{t("transcribe.model")}{@render mark(["model"])}</label>
+        <select
+          id="whisper-model"
+          value={model}
+          onchange={(e) => importer.setModel(e.currentTarget.value as (typeof WHISPER_MODELS)[number])}
+        >
+          {#each WHISPER_MODELS as key (key)}
+            <option value={key}>{entryName(key, i18n.locale)}</option>
+          {/each}
+        </select>
+      </div>
       <details class="more-options">
-        <summary>{t("options.title")}</summary>
+        <summary>{t("options.title")}{@render mark(["mode", "glossary", "uncertainBelow", "pausesFrom", "pseudonymize"])}</summary>
         <OptionsForm
           id="import-options"
+          {changed}
           options={importer.options}
           onchange={(change) => (importer.options = { ...importer.options, ...change })}
         />

@@ -6,7 +6,6 @@
   import { formatFileSize } from "$lib/format";
   import { modelStore } from "$lib/models/store.svelte";
   import { entryName, isWhisperEntry, statusText, type ModelEntry } from "$lib/models/models";
-  import { settings, setSetting } from "$lib/settings.svelte";
 
   onMount(() => {
     if (!isTauri()) return;
@@ -81,26 +80,6 @@
       {@render row(entry)}
     {/each}
 
-    <div class="default-model">
-    <fieldset class="field" aria-describedby="default-model-hint">
-      <legend class="field__label">{t("models.whisper.defaultLegend")}</legend>
-      <div class="segmented">
-        {#each whisper as entry (entry.key)}
-          <label>
-            <input
-              type="radio"
-              name="whisper-model"
-              value={entry.key}
-              checked={settings.whisperModel === entry.key}
-              onchange={() => setSetting("whisperModel", entry.key as typeof settings.whisperModel)}
-            />
-            {entryName(entry.key, i18n.locale)}
-          </label>
-        {/each}
-      </div>
-      <p id="default-model-hint" class="field__hint">{t("models.whisper.defaultHint")}</p>
-    </fieldset>
-    </div>
   </div>
 
   {#if diarization}
@@ -146,10 +125,6 @@
 
   /* The border sits on a wrapper: on a fieldset it would cut through the legend. */
   .model + .model,
-  .default-model {
-    padding-top: var(--space-3);
-    border-top: var(--border-width) solid var(--separator);
-  }
 
   .model__text {
     display: grid;
