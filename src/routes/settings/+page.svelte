@@ -3,6 +3,7 @@
   import { getCurrentWindow } from "@tauri-apps/api/window";
   import { t, systemLocale } from "$lib/i18n/index.svelte";
   import { settings, setSetting, type Appearance, type UiLanguage } from "$lib/settings.svelte";
+  import ModelsSection from "$lib/components/ModelsSection.svelte";
 
   const appearances: Appearance[] = ["system", "light", "dark"];
 
@@ -19,6 +20,7 @@
 
 <main class="settings">
   <h1 class="visually-hidden">{t("settings.title")}</h1>
+  <h2>{t("settings.general")}</h2>
 
   <fieldset class="field" aria-describedby="appearance-hint">
     <legend class="field__label">{t("settings.appearance.label")}</legend>
@@ -50,6 +52,8 @@
     </select>
     <p id="language-hint" class="field__hint">{t("settings.language.hint")}</p>
   </div>
+
+  <ModelsSection />
 </main>
 
 <style>

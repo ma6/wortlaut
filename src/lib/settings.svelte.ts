@@ -6,18 +6,26 @@ import { LazyStore } from "@tauri-apps/plugin-store";
 
 export type Appearance = "system" | "light" | "dark";
 export type UiLanguage = "system" | "de" | "en";
+export type WhisperModel = "large-v3-turbo" | "small";
 
 export interface Settings {
   appearance: Appearance;
   uiLanguage: UiLanguage;
+  /** Default model until profiles (#13) take over. */
+  whisperModel: WhisperModel;
 }
 
 const allowed: { [K in keyof Settings]: readonly Settings[K][] } = {
   appearance: ["system", "light", "dark"],
   uiLanguage: ["system", "de", "en"],
+  whisperModel: ["large-v3-turbo", "small"],
 };
 
-export const DEFAULT_SETTINGS: Settings = { appearance: "system", uiLanguage: "system" };
+export const DEFAULT_SETTINGS: Settings = {
+  appearance: "system",
+  uiLanguage: "system",
+  whisperModel: "large-v3-turbo",
+};
 
 export const settings = $state<Settings>({ ...DEFAULT_SETTINGS });
 

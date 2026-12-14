@@ -27,7 +27,8 @@
       "system": "System ({language})",
       "de": "Deutsch",
       "en": "English"
-    }
+    },
+    "general": "General"
   },
   "import": {
     "choose": "Choose file…",
@@ -70,5 +71,56 @@
       "internal": "The file could not be opened. Try again.",
       "multipleFiles": "Drop a single file. Several files at once are not supported yet."
     }
+  },
+  "models": {
+    "title": "Models",
+    "intro": "Models are downloaded once and stay on your device. To transcribe, you need a speech recognition model and speaker separation.",
+    "whisper": {
+      "title": "Speech recognition",
+      "defaultLegend": "Default for new transcriptions",
+      "defaultHint": "Applies until profiles have their own settings."
+    },
+    "name": {
+      "large-v3-turbo": "Accurate (large-v3-turbo)",
+      "small": "Fast (small)",
+      "diarization": "Speaker separation"
+    },
+    "description": {
+      "large-v3-turbo": "Best recognition, including accents and technical terms.",
+      "small": "About three times faster, but makes more mistakes.",
+      "diarization": "Detects who speaks when. Consists of two small models."
+    },
+    "size": "Size: {size}",
+    "status": {
+      "missing": "Not downloaded",
+      "partial": "Partly downloaded: {received} of {total}",
+      "downloading": "Downloading… {percent} ({received} of {total})",
+      "installed": "Downloaded"
+    },
+    "action": {
+      "download": "Download",
+      "downloadNamed": "Download {name}",
+      "resume": "Resume",
+      "resumeNamed": "Resume {name}",
+      "cancel": "Cancel download",
+      "cancelNamed": "Cancel download of {name}",
+      "delete": "Delete",
+      "deleteNamed": "Delete {name}"
+    },
+    "confirmDelete": {
+      "title": "Delete {name}",
+      "message": "The model takes up {size}. It has to be downloaded again before the next transcription that needs it.",
+      "confirm": "Delete model",
+      "cancel": "Keep model"
+    },
+    "error": {
+      "network": "{name} could not be downloaded because the connection dropped. Check your internet connection and try again. What was already downloaded is kept.",
+      "diskFull": "There is not enough disk space for {name}: {needed} needed, {available} free. Free up space and try again.",
+      "checksumMismatch": "The downloaded file of {name} was damaged and has been discarded. Try again.",
+      "io": "{name} could not be saved. Try again.",
+      "unknown": "{name} could not be downloaded. Try again.",
+      "alreadyDownloading": "{name} is already downloading."
+    },
+    "done": "{name} is downloaded."
   }
 }

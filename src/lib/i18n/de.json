@@ -27,7 +27,8 @@
       "system": "System ({language})",
       "de": "Deutsch",
       "en": "English"
-    }
+    },
+    "general": "Allgemein"
   },
   "import": {
     "choose": "Datei auswählen …",
@@ -70,5 +71,56 @@
       "internal": "Die Datei ließ sich nicht öffnen. Versuch es noch einmal.",
       "multipleFiles": "Leg eine einzelne Datei ab. Mehrere Dateien auf einmal werden noch nicht unterstützt."
     }
+  },
+  "models": {
+    "title": "Modelle",
+    "intro": "Die Modelle werden einmal geladen und bleiben auf deinem Gerät. Zum Transkribieren brauchst du ein Modell für die Spracherkennung und die Sprechertrennung.",
+    "whisper": {
+      "title": "Spracherkennung",
+      "defaultLegend": "Standard für neue Transkriptionen",
+      "defaultHint": "Gilt, bis Profile eigene Einstellungen haben."
+    },
+    "name": {
+      "large-v3-turbo": "Genau (large-v3-turbo)",
+      "small": "Schnell (small)",
+      "diarization": "Sprechertrennung"
+    },
+    "description": {
+      "large-v3-turbo": "Beste Erkennung, auch bei Dialekt und Fachbegriffen.",
+      "small": "Etwa dreimal so schnell, macht aber mehr Fehler.",
+      "diarization": "Erkennt, wer wann spricht. Besteht aus zwei kleinen Modellen."
+    },
+    "size": "Größe: {size}",
+    "status": {
+      "missing": "Nicht geladen",
+      "partial": "Teilweise geladen: {received} von {total}",
+      "downloading": "Wird geladen … {percent} ({received} von {total})",
+      "installed": "Geladen"
+    },
+    "action": {
+      "download": "Laden",
+      "downloadNamed": "{name} laden",
+      "resume": "Weiter laden",
+      "resumeNamed": "{name} weiter laden",
+      "cancel": "Laden abbrechen",
+      "cancelNamed": "Laden von {name} abbrechen",
+      "delete": "Löschen",
+      "deleteNamed": "{name} löschen"
+    },
+    "confirmDelete": {
+      "title": "{name} löschen",
+      "message": "Das Modell belegt {size}. Vor der nächsten Transkription, die es braucht, muss es erneut geladen werden.",
+      "confirm": "Modell löschen",
+      "cancel": "Modell behalten"
+    },
+    "error": {
+      "network": "{name} ließ sich nicht laden, weil die Verbindung abbrach. Prüf deine Internetverbindung und versuch es noch einmal. Bereits Geladenes bleibt erhalten.",
+      "diskFull": "Für {name} ist nicht genug Speicherplatz frei: {needed} nötig, {available} frei. Gib Speicher frei und versuch es noch einmal.",
+      "checksumMismatch": "Die geladene Datei von {name} war fehlerhaft und wurde verworfen. Versuch es noch einmal.",
+      "io": "{name} ließ sich nicht speichern. Versuch es noch einmal.",
+      "unknown": "{name} ließ sich nicht laden. Versuch es noch einmal.",
+      "alreadyDownloading": "{name} wird bereits geladen."
+    },
+    "done": "{name} ist geladen."
   }
 }
