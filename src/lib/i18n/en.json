@@ -122,5 +122,34 @@
       "alreadyDownloading": "{name} is already downloading."
     },
     "done": "{name} is downloaded."
+  },
+  "transcribe": {
+    "start": "Transcribe",
+    "model": "Model",
+    "needsModel": "To transcribe, you need the model {name}. You can download it in Settings.",
+    "openSettings": "Open Settings",
+    "preparing": "Preparing transcription…",
+    "running": "Transcribing… {percent}",
+    "progressLabel": "Transcription progress",
+    "elapsed": "So far: {time}",
+    "cancel": "Cancel transcription",
+    "cancelled": "Transcription cancelled.",
+    "done": {
+      "title": "Transcription finished",
+      "text": "This is the recognised text, not yet assigned to people.",
+      "language": "Language",
+      "duration": "Recording length",
+      "took": "Time taken",
+      "segments": "Recognised text",
+      "empty": "No speech was recognised in this recording."
+    },
+    "error": {
+      "title": "Transcription failed",
+      "modelMissing": "The model {name} is not downloaded. Download it in Settings, then start the transcription again.",
+      "unreadableAudio": "The converted audio track can’t be read. Choose the file again.",
+      "alreadyRunning": "A transcription is already running. Wait until it finishes or cancel it.",
+      "cancelled": "Transcription cancelled.",
+      "failed": "The transcription failed. Try again."
+    }
   }
 }

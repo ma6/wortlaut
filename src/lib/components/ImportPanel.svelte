@@ -1,23 +1,38 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { isTauri } from "@tauri-apps/api/core";
+  import { invoke, isTauri } from "@tauri-apps/api/core";
   import { getCurrentWebview } from "@tauri-apps/api/webview";
   import { open as openDialog } from "@tauri-apps/plugin-dialog";
   import { i18n, t } from "$lib/i18n/index.svelte";
   import { formatPercent, formatTimestamp } from "$lib/format";
   import { importer } from "$lib/import/importer.svelte";
-  import { errorMessage, fileName, formatList, trackLabel } from "$lib/import/text";
+  import { errorMessage, fileName, formatList, languageName, trackLabel } from "$lib/import/text";
+  import { modelStore } from "$lib/models/store.svelte";
+  import { entryName } from "$lib/models/models";
+  import { settings } from "$lib/settings.svelte";
 
   let dragging = $state(false);
   let selectedTrack = $state(0);
 
   const phase = $derived(importer.phase);
-  const busy = $derived(phase.name === "probing" || phase.name === "converting");
+  const busy = $derived(phase.name === "probing" || phase.name === "converting" || phase.name === "transcribing");
+  const model = $derived(settings.whisperModel);
+  const modelReady = $derived(modelStore.isInstalled(model));
+
+  // Ticks once a second while transcribing, for the elapsed time.
+  let now = $state(Date.now());
+  $effect(() => {
+    if (phase.name !== "transcribing") return;
+    now = Date.now();
+    const timer = setInterval(() => (now = Date.now()), 1000);
+    return () => clearInterval(timer);
+  });
 
   onMount(() => {
     if (!isTauri()) return;
     const cleanups: Promise<() => void>[] = [
       importer.init(),
+      modelStore.init(),
       getCurrentWebview().onDragDropEvent((event) => {
         const p = event.payload;
         if (p.type === "enter" || p.type === "over") dragging = !busy;
@@ -43,6 +58,14 @@
   $effect(() => {
     if (phase.name === "chooseTrack") selectedTrack = 0;
   });
+
+  function openSettings() {
+    void invoke("open_settings", { title: t("settings.title") });
+  }
+
+  function startTranscription() {
+    void importer.transcribe({ model, language: null });
+  }
 </script>
 
 <section class="import" aria-labelledby="import-title" aria-busy={busy}>
@@ -114,8 +137,15 @@
     </div>
   {:else if phase.name === "ready"}
     <div class="center">
-      <h1 id="import-title">{t("import.ready.title")}</h1>
-      <p class="text-secondary">{t("import.ready.text")}</p>
+      {#if phase.error}
+        <div class="notice notice--error" role="alert">
+          <h1 id="import-title" class="notice__title">{t("transcribe.error.title")}</h1>
+          <p>{phase.error}</p>
+        </div>
+      {:else}
+        <h1 id="import-title">{t("import.ready.title")}</h1>
+        <p class="text-secondary">{t("import.ready.text")}</p>
+      {/if}
       <dl class="facts">
         <dt>{t("import.ready.file")}</dt>
         <dd class="mono selectable">{fileName(phase.path)}</dd>
@@ -127,8 +157,81 @@
           <dt>{t("import.chooseTrack.legend")}</dt>
           <dd>{trackLabel(phase.probe.audioTracks[phase.source.track], i18n.locale)}</dd>
         {/if}
+        <dt>{t("transcribe.model")}</dt>
+        <dd>{entryName(model, i18n.locale)}</dd>
       </dl>
-      <button class="button" type="button" onclick={chooseFile}>{t("import.chooseAnother")}</button>
+      {#if !modelReady}
+        <p class="text-secondary">{t("transcribe.needsModel", { name: entryName(model, i18n.locale) })}</p>
+      {/if}
+      <div class="actions">
+        <button class="button" type="button" onclick={chooseFile}>{t("import.chooseAnother")}</button>
+        {#if modelReady}
+          <button class="button button--primary" type="button" onclick={startTranscription}>
+            {t("transcribe.start")}
+          </button>
+        {:else}
+          <button class="button button--primary" type="button" onclick={openSettings}>
+            {t("transcribe.openSettings")}
+          </button>
+        {/if}
+      </div>
+    </div>
+  {:else if phase.name === "transcribing"}
+    <div class="center">
+      <h1 id="import-title" class="mono selectable">{fileName(phase.path)}</h1>
+      <p>
+        {phase.ratio === 0
+          ? t("transcribe.preparing")
+          : t("transcribe.running", { percent: formatPercent(phase.ratio, i18n.locale) })}
+      </p>
+      <progress
+        aria-label={t("transcribe.progressLabel")}
+        max="1"
+        value={phase.ratio === 0 ? undefined : phase.ratio}
+      ></progress>
+      <p class="text-secondary hint mono">
+        {t("transcribe.elapsed", { time: formatTimestamp((now - phase.startedAt) / 1000) })}
+      </p>
+      <button class="button" type="button" onclick={() => importer.cancelTranscription()}>
+        {t("transcribe.cancel")}
+      </button>
+    </div>
+  {:else if phase.name === "transcribed"}
+    <div class="result">
+      <header class="result__header">
+        <div>
+          <h1 id="import-title">{t("transcribe.done.title")}</h1>
+          <p class="text-secondary">{t("transcribe.done.text")}</p>
+        </div>
+        <button class="button" type="button" onclick={chooseFile}>{t("import.chooseAnother")}</button>
+      </header>
+      <dl class="facts">
+        <dt>{t("import.ready.file")}</dt>
+        <dd class="mono selectable">{fileName(phase.path)}</dd>
+        {#if phase.transcript.language}
+          <dt>{t("transcribe.done.language")}</dt>
+          <dd>{languageName(phase.transcript.language, i18n.locale)}</dd>
+        {/if}
+        <dt>{t("transcribe.done.duration")}</dt>
+        <dd class="mono">{formatTimestamp(phase.transcript.durationSeconds)}</dd>
+        <dt>{t("transcribe.model")}</dt>
+        <dd>{entryName(phase.transcript.model, i18n.locale)}</dd>
+        <dt>{t("transcribe.done.took")}</dt>
+        <dd class="mono">{formatTimestamp(phase.elapsedSeconds)}</dd>
+      </dl>
+      <h2 class="visually-hidden">{t("transcribe.done.segments")}</h2>
+      {#if phase.transcript.segments.length === 0}
+        <p class="text-secondary">{t("transcribe.done.empty")}</p>
+      {:else}
+        <ol class="segments selectable" lang={phase.transcript.language ?? undefined}>
+          {#each phase.transcript.segments as segment, i (i)}
+            <li>
+              <span class="mono text-secondary">{formatTimestamp(segment.start)}</span>
+              <span>{segment.text}</span>
+            </li>
+          {/each}
+        </ol>
+      {/if}
     </div>
   {/if}
 
@@ -215,6 +318,41 @@
 
   .facts dt {
     color: var(--text-secondary);
+  }
+
+  .result {
+    display: grid;
+    align-content: start;
+    gap: var(--space-4);
+    padding: var(--space-6);
+    overflow-y: auto;
+    min-height: 0;
+  }
+
+  .result__header {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .result .facts {
+    justify-self: start;
+  }
+
+  .segments {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-width: 72ch;
+  }
+
+  .segments li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-3);
   }
 
   .drop {

@@ -122,5 +122,34 @@
       "alreadyDownloading": "{name} wird bereits geladen."
     },
     "done": "{name} ist geladen."
+  },
+  "transcribe": {
+    "start": "Transkribieren",
+    "model": "Modell",
+    "needsModel": "Für die Transkription brauchst du das Modell {name}. Du kannst es in den Einstellungen laden.",
+    "openSettings": "Einstellungen öffnen",
+    "preparing": "Transkription wird vorbereitet …",
+    "running": "Wird transkribiert … {percent}",
+    "progressLabel": "Fortschritt der Transkription",
+    "elapsed": "Bisher: {time}",
+    "cancel": "Transkription abbrechen",
+    "cancelled": "Transkription abgebrochen.",
+    "done": {
+      "title": "Transkription fertig",
+      "text": "Das ist der erkannte Text, noch ohne Zuordnung zu Personen.",
+      "language": "Sprache",
+      "duration": "Dauer der Aufnahme",
+      "took": "Benötigte Zeit",
+      "segments": "Erkannter Text",
+      "empty": "In dieser Aufnahme wurde keine Sprache erkannt."
+    },
+    "error": {
+      "title": "Transkription fehlgeschlagen",
+      "modelMissing": "Das Modell {name} ist nicht geladen. Lade es in den Einstellungen und starte die Transkription dann erneut.",
+      "unreadableAudio": "Die umgewandelte Tonspur lässt sich nicht lesen. Wähle die Datei erneut aus.",
+      "alreadyRunning": "Es läuft schon eine Transkription. Warte, bis sie fertig ist, oder brich sie ab.",
+      "cancelled": "Transkription abgebrochen.",
+      "failed": "Die Transkription ist fehlgeschlagen. Versuch es noch einmal."
+    }
   }
 }
