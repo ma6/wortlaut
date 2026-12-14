@@ -272,7 +272,10 @@ Commits `[#N] type(scope): …`, direkt auf `main`.
 4. **#5 Transkription:** whisper-rs mit Metal, Wort-Zeitstempel, Fortschritt,
    Abbrechen.
 5. **#6 Eingabesprachen:** Standard de/en, weitere hinzufügen und entfernen,
-   Auswahl pro Datei inklusive „automatisch“.
+   Auswahl pro Datei inklusive „automatisch“ (Standard). Automatisch prüft
+   mehrere über die Aufnahme verteilte Stellen statt nur der ersten 30 s,
+   weil Interviews oft mit Stille oder Smalltalk beginnen. Die erkannte
+   Sprache wird vor dem Start angezeigt und lässt sich ändern.
 6. **#7 Sprechertrennung:** sherpa-onnx, Sprecherzahl optional, Zuordnung der
    Segmente zu Sprechern.
 7. **#8 Sprechende benennen + Markdown-Export:** Namensfelder, Rollen, Hörproben,
@@ -347,6 +350,8 @@ Für später, als eigene Tickets ohne Umsetzung jetzt:
 - **#22 Intel-Support.**
 - **#25 Aufnahme ab Zeitstempel anhören** (nach v1): Klick auf einen
   Zeitstempel im Editor spielt die Aufnahme ab dieser Stelle.
+- **#27 Gemischtsprachige Interviews** (nach v1): Sprache pro Person oder
+  Abschnitt erkennen, nach der Sprechertrennung (#7).
 - **#23 Installation über Homebrew:** eigener Tap `ma6/homebrew-tap` mit
   Cask, gespeist aus GitHub-Releases (manueller Release-Workflow). Ohne
   Notarisierung fragt macOS beim ersten Start nach; für die offizielle
