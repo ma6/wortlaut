@@ -1,0 +1,75 @@
+mod menu;
+
+use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
+
+const SETTINGS_WINDOW: &str = "settings";
+
+/// Rebuilds the native menu in the given UI language ("de", "en", …).
+#[tauri::command]
+fn set_menu_language(app: AppHandle, lang: String) -> Result<(), String> {
+    let menu = menu::build(&app, menu::Lang::parse(&lang)).map_err(|e| e.to_string())?;
+    app.set_menu(menu).map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+/// Opens the settings window, or focuses it if it is already open.
+#[tauri::command]
+fn open_settings(app: AppHandle, title: Option<String>) -> Result<(), String> {
+    show_settings(&app, title.as_deref()).map_err(|e| e.to_string())
+}
+
+fn show_settings(app: &AppHandle, title: Option<&str>) -> tauri::Result<()> {
+    if let Some(window) = app.get_webview_window(SETTINGS_WINDOW) {
+        window.show()?;
+        window.set_focus()?;
+        return Ok(());
+    }
+    WebviewWindowBuilder::new(app, SETTINGS_WINDOW, WebviewUrl::App("settings".into()))
+        .title(title.unwrap_or("Settings"))
+        .inner_size(560.0, 420.0)
+        .min_inner_size(480.0, 360.0)
+        .resizable(true)
+        .minimizable(false)
+        .maximizable(false)
+        .build()?;
+    Ok(())
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_os::init())
+        .plugin(tauri_plugin_store::Builder::default().build())
+        .setup(|app| {
+            // Start with the system language; the frontend switches it to the
+            // stored preference once it has loaded.
+            let lang = sys_locale_lang();
+            app.set_menu(menu::build(app.handle(), menu::Lang::parse(&lang))?)?;
+
+            #[cfg(target_os = "macos")]
+            if let Some(window) = app.get_webview_window("main") {
+                use window_vibrancy::{NSVisualEffectMaterial, apply_vibrancy};
+                apply_vibrancy(&window, NSVisualEffectMaterial::Sidebar, None, None)
+                    .expect("vibrancy is supported on every macOS version Tauri runs on");
+            }
+            Ok(())
+        })
+        .on_menu_event(|app, event| {
+            if event.id() == menu::SETTINGS_ID {
+                // The frontend owns the translated window title; ask it to open
+                // the window so the title matches the UI language.
+                use tauri::Emitter;
+                if app.emit("menu://open-settings", ()).is_err() {
+                    let _ = show_settings(app, None);
+                }
+            }
+        })
+        .invoke_handler(tauri::generate_handler![set_menu_language, open_settings])
+        .run(tauri::generate_context!())
+        .expect("error while running tauri application");
+}
+
+fn sys_locale_lang() -> String {
+    sys_locale::get_locale().unwrap_or_else(|| "en".into())
+}

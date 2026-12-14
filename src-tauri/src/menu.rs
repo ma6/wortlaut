@@ -1,0 +1,187 @@
+//! Native application menu, localized for the UI languages (de, en).
+//!
+//! macOS gets the usual app menu (About, Settings … ⌘,, Services, Hide, Quit).
+//! Windows and Linux get a "File" menu with Settings and Quit instead, so the
+//! menu follows each platform's convention.
+
+use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
+use tauri::{AppHandle, Runtime};
+
+pub const SETTINGS_ID: &str = "settings";
+
+/// Supported UI languages. Anything else falls back to English.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Lang {
+    De,
+    En,
+}
+
+impl Lang {
+    pub fn parse(code: &str) -> Self {
+        if code.to_ascii_lowercase().starts_with("de") {
+            Lang::De
+        } else {
+            Lang::En
+        }
+    }
+}
+
+/// All menu labels for one language. Some labels are only used on one
+/// platform (e.g. `services` on macOS, `file` elsewhere).
+#[allow(dead_code)]
+pub struct Labels {
+    pub about: &'static str,
+    pub settings: &'static str,
+    pub services: &'static str,
+    pub hide: &'static str,
+    pub hide_others: &'static str,
+    pub show_all: &'static str,
+    pub quit: &'static str,
+    pub file: &'static str,
+    pub edit: &'static str,
+    pub undo: &'static str,
+    pub redo: &'static str,
+    pub cut: &'static str,
+    pub copy: &'static str,
+    pub paste: &'static str,
+    pub select_all: &'static str,
+    pub window: &'static str,
+    pub minimize: &'static str,
+    pub zoom: &'static str,
+    pub close: &'static str,
+}
+
+pub fn labels(lang: Lang) -> Labels {
+    match lang {
+        Lang::De => Labels {
+            about: "Über text-transcription",
+            settings: "Einstellungen …",
+            services: "Dienste",
+            hide: "text-transcription ausblenden",
+            hide_others: "Andere ausblenden",
+            show_all: "Alle einblenden",
+            quit: "text-transcription beenden",
+            file: "Ablage",
+            edit: "Bearbeiten",
+            undo: "Widerrufen",
+            redo: "Wiederholen",
+            cut: "Ausschneiden",
+            copy: "Kopieren",
+            paste: "Einsetzen",
+            select_all: "Alles auswählen",
+            window: "Fenster",
+            minimize: "Im Dock ablegen",
+            zoom: "Zoomen",
+            close: "Fenster schließen",
+        },
+        Lang::En => Labels {
+            about: "About text-transcription",
+            settings: "Settings…",
+            services: "Services",
+            hide: "Hide text-transcription",
+            hide_others: "Hide Others",
+            show_all: "Show All",
+            quit: "Quit text-transcription",
+            file: "File",
+            edit: "Edit",
+            undo: "Undo",
+            redo: "Redo",
+            cut: "Cut",
+            copy: "Copy",
+            paste: "Paste",
+            select_all: "Select All",
+            window: "Window",
+            minimize: "Minimize",
+            zoom: "Zoom",
+            close: "Close Window",
+        },
+    }
+}
+
+pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R>> {
+    let l = labels(lang);
+    let settings = MenuItem::with_id(app, SETTINGS_ID, l.settings, true, Some("CmdOrCtrl+,"))?;
+
+    let edit = Submenu::with_items(
+        app,
+        l.edit,
+        true,
+        &[
+            &PredefinedMenuItem::undo(app, Some(l.undo))?,
+            &PredefinedMenuItem::redo(app, Some(l.redo))?,
+            &PredefinedMenuItem::separator(app)?,
+            &PredefinedMenuItem::cut(app, Some(l.cut))?,
+            &PredefinedMenuItem::copy(app, Some(l.copy))?,
+            &PredefinedMenuItem::paste(app, Some(l.paste))?,
+            &PredefinedMenuItem::select_all(app, Some(l.select_all))?,
+        ],
+    )?;
+
+    let window = Submenu::with_items(
+        app,
+        l.window,
+        true,
+        &[
+            &PredefinedMenuItem::minimize(app, Some(l.minimize))?,
+            &PredefinedMenuItem::maximize(app, Some(l.zoom))?,
+            &PredefinedMenuItem::separator(app)?,
+            &PredefinedMenuItem::close_window(app, Some(l.close))?,
+        ],
+    )?;
+
+    #[cfg(target_os = "macos")]
+    let first = Submenu::with_items(
+        app,
+        "text-transcription",
+        true,
+        &[
+            &PredefinedMenuItem::about(app, Some(l.about), None)?,
+            &PredefinedMenuItem::separator(app)?,
+            &settings,
+            &PredefinedMenuItem::separator(app)?,
+            &PredefinedMenuItem::services(app, Some(l.services))?,
+            &PredefinedMenuItem::separator(app)?,
+            &PredefinedMenuItem::hide(app, Some(l.hide))?,
+            &PredefinedMenuItem::hide_others(app, Some(l.hide_others))?,
+            &PredefinedMenuItem::show_all(app, Some(l.show_all))?,
+            &PredefinedMenuItem::separator(app)?,
+            &PredefinedMenuItem::quit(app, Some(l.quit))?,
+        ],
+    )?;
+
+    #[cfg(not(target_os = "macos"))]
+    let first = Submenu::with_items(
+        app,
+        l.file,
+        true,
+        &[
+            &settings,
+            &PredefinedMenuItem::separator(app)?,
+            &PredefinedMenuItem::quit(app, Some(l.quit))?,
+        ],
+    )?;
+
+    Menu::with_items(app, &[&first, &edit, &window])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_language_codes() {
+        assert_eq!(Lang::parse("de"), Lang::De);
+        assert_eq!(Lang::parse("de-AT"), Lang::De);
+        assert_eq!(Lang::parse("DE"), Lang::De);
+        assert_eq!(Lang::parse("en-GB"), Lang::En);
+        assert_eq!(Lang::parse("fr"), Lang::En);
+    }
+
+    #[test]
+    fn settings_label_ends_with_ellipsis() {
+        // An ellipsis signals that a further step follows (Dessau writing rule).
+        for lang in [Lang::De, Lang::En] {
+            assert!(labels(lang).settings.ends_with('…'));
+        }
+    }
+}
