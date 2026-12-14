@@ -99,6 +99,17 @@ describe("profiles in use", () => {
     expect(profileStore.get(STANDARD_ID)).toBeDefined();
   });
 
+  it("duplicates a stored profile under a free name", async () => {
+    await profileStore.load();
+    const first = await profileStore.duplicate(STANDARD_ID);
+    const second = await profileStore.duplicate(STANDARD_ID);
+    expect(first?.name).toBe("Standard (Copy)");
+    expect(second?.name).toBe("Standard (Copy 2)");
+    expect(first?.options).toEqual(profileStore.get(STANDARD_ID)?.options);
+    await profileStore.remove(first!.id);
+    await profileStore.remove(second!.id);
+  });
+
   it("changes for one recording leave the profile as it is", async () => {
     await profileStore.load();
     const profile = await profileStore.create("Onboarding", {

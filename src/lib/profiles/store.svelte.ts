@@ -67,7 +67,8 @@ class ProfileStore {
     const profile: Profile = {
       id: crypto.randomUUID(),
       name: this.freeName(name.trim() || t("profiles.unnamed")),
-      options: structuredClone(options),
+      // Options may come from this.list, a $state proxy structuredClone refuses.
+      options: structuredClone($state.snapshot(options)) as ProfileOptions,
     };
     await this.put(profile);
     return profile;
