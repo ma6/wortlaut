@@ -9,7 +9,10 @@ never leave your computer.
 
 Wortlaut does not analyse interviews. There are no summaries, no coding and
 no cloud. The transcript is the result; you do the analysis in your own
-tools.
+tools. Markdown is ideal for that, including AI: give the file to the
+assistant of your choice to summarise, code or compare interviews. The
+names, roles and timestamps come along. If the interviews must not leave
+your Mac, use a local model.
 
 ## Status
 
