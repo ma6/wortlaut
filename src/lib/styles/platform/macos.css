@@ -8,6 +8,9 @@
   --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  /* New York and SF Pro Rounded come with macOS. */
+  --font-transcript-serif: ui-serif, "New York", Georgia, serif;
+  --font-transcript-rounded: ui-rounded, "SF Pro Rounded", var(--font-ui);
   --root-font-size: 13px;
 
   --radius-sm: 4px;

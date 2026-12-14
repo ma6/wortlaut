@@ -447,11 +447,23 @@ src-tauri/               Rust-Kern
 ## Einstellungen
 
 Das Fenster (`routes/settings/+page.svelte`, #38) hat links die Bereiche
-Profile, Eingabesprachen und Modelle (ARIA-Tabs, ↑/↓, Pos1, Ende), rechts
+Profile, Eingabesprachen, Modelle und Darstellung (ARIA-Tabs, ↑/↓, Pos1, Ende), rechts
 nur den gewählten. `open_settings` nimmt optional `section`
-(`profiles`, `languages`, `models`): Ein neues Fenster öffnet
+(`profiles`, `languages`, `models`, `appearance`): Ein neues Fenster öffnet
 `settings?section=…`, ein offenes bekommt das Event `settings://section`.
 Der Import springt so bei fehlendem Modell zu „Modelle“.
+
+**Darstellung (#39):** `transcriptZoom` (0,8 bis 2, `src/lib/zoom.ts`) setzt
+CSS `zoom` um den Editortext; Formular und Angaben behalten ihre Größe. Das Menü „Darstellung“
+schickt `menu://zoom` (`in`/`out`/`reset`) ans Hauptfenster. Weil ⌘= auf
+deutschen Tastaturen ⇧ braucht, fängt das Hauptfenster ⌘+/⌘=/⌘−/⌘0 auch
+selbst ab; eine zweite Aktion innerhalb von 80 ms wird verworfen, falls
+Menü und Taste denselben Anschlag sehen.
+
+**Schrift (#40):** `transcriptFont` (`system`, `serif`, `rounded`, `mono`)
+wählt `--font-transcript-<wahl>` für den Editortext. Die Stapel stehen in
+`tokens.css`, für macOS in `platform/macos.css` (New York, SF Pro Rounded);
+`ui-serif` und `ui-rounded` fallen auf anderen Systemen zurück.
 
 Gespeichert in `settings.json` im App-Datenordner (über
 `tauri-plugin-store`): Eingabesprachen, das Modell aus der Einrichtung

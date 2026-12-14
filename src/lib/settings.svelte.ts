@@ -3,8 +3,13 @@
 
 import { isTauri } from "@tauri-apps/api/core";
 import { LazyStore } from "@tauri-apps/plugin-store";
+import { isZoom } from "./zoom";
 
 export type WhisperModel = "large-v3-turbo" | "small";
+
+/** Font of the transcript text (#40); stacks in tokens.css and platform/<os>.css. */
+export type TranscriptFont = "system" | "serif" | "rounded" | "mono";
+export const TRANSCRIPT_FONTS: readonly TranscriptFont[] = ["system", "serif", "rounded", "mono"];
 
 export interface Settings {
   /** Model chosen in the setup; the starting value of the profile "Standard" (#13). */
@@ -17,6 +22,9 @@ export interface Settings {
   setupDone: boolean;
   /** Transcripts last opened or saved, newest first (#24). */
   recentTranscripts: string[];
+  /** Zoom of the transcript view, 0.8 to 2 (#39). */
+  transcriptZoom: number;
+  transcriptFont: TranscriptFont;
 }
 
 const oneOf =
@@ -41,6 +49,8 @@ const validators: { [K in keyof Settings]: (value: unknown) => value is Settings
   setupDone: (value: unknown): value is boolean => typeof value === "boolean",
   recentTranscripts: (value: unknown): value is string[] =>
     Array.isArray(value) && value.length <= 50 && value.every((v) => typeof v === "string" && v.length > 0),
+  transcriptZoom: isZoom,
+  transcriptFont: oneOf<TranscriptFont>(TRANSCRIPT_FONTS),
 };
 
 /** Former settings; language and appearance now follow the system (#30). */
@@ -52,6 +62,8 @@ export const DEFAULT_SETTINGS: Settings = {
   defaultProfile: "standard",
   setupDone: false,
   recentTranscripts: [],
+  transcriptZoom: 1,
+  transcriptFont: "system",
 };
 
 export const settings = $state<Settings>(structuredClone(DEFAULT_SETTINGS));

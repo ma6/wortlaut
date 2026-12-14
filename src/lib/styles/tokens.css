@@ -12,6 +12,11 @@
   /* Type */
   --font-ui: system-ui, -apple-system, "Segoe UI Variable", "Segoe UI", Cantarell, "Noto Sans", sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "DejaVu Sans Mono", Menlo, monospace;
+  /* Choices for the transcript text (#40); ui-* fall back where unknown. */
+  --font-transcript-system: var(--font-ui);
+  --font-transcript-serif: ui-serif, Georgia, "Times New Roman", serif;
+  --font-transcript-rounded: ui-rounded, var(--font-ui);
+  --font-transcript-mono: var(--font-mono);
   --font-size-sm: 0.846rem;
   --font-size-md: 1rem;
   --font-size-lg: 1.231rem;

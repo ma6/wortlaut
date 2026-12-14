@@ -133,6 +133,27 @@
       "cancel": "Profil behalten"
     }
   },
+  "appearance": {
+    "title": "Darstellung",
+    "intro": "So sieht ein geöffnetes Transkript aus. Die Einstellungen gelten für alle Transkripte.",
+    "font": {
+      "label": "Schrift im Transkript",
+      "system": "System",
+      "serif": "Serif",
+      "rounded": "Gerundet",
+      "mono": "Festbreite",
+      "sample": "Ähm, also ich fand den Checkout eigentlich ganz gut. Nur die Wunschliste habe ich nicht gefunden.",
+      "hint": "Gilt für den Text im Editor. Formular und Oberfläche bleiben in der Systemschrift."
+    },
+    "zoom": {
+      "label": "Zoom",
+      "hint": "Vergrößert den Text im Editor. Auch mit ⌘+, ⌘− und ⌘0.",
+      "in": "Vergrößern",
+      "out": "Verkleinern",
+      "reset": "Zurücksetzen",
+      "announce": "Zoom {percent}"
+    }
+  },
   "models": {
     "title": "Modelle",
     "intro": "Die Modelle werden einmal geladen und bleiben auf deinem Gerät. Zum Transkribieren brauchst du ein Modell für die Spracherkennung und die Sprechertrennung.",

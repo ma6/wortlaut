@@ -11,6 +11,7 @@
   import { Selection } from "@milkdown/kit/prose/state";
   import { transcriptSyntax } from "$lib/document/editor/syntax";
   import { renameSpeakerInDoc } from "$lib/document/editor/rename";
+  import { settings } from "$lib/settings.svelte";
 
   interface Props {
     /** The markdown body (without front matter) to start with. */
@@ -94,7 +95,11 @@
   }
 </script>
 
-<div class="editor selectable" bind:this={root}></div>
+<div
+  class="editor selectable"
+  style:--transcript-font="var(--font-transcript-{settings.transcriptFont})"
+  bind:this={root}
+></div>
 
 <style>
   .editor :global(.ProseMirror) {
@@ -103,6 +108,7 @@
     outline: none;
     white-space: pre-wrap;
     line-height: 1.55;
+    font-family: var(--transcript-font, var(--font-ui));
   }
 
   .editor :global(.ProseMirror p) {

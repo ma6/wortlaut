@@ -131,6 +131,11 @@ Saved transcripts open in Wortlaut's editor: click one under
   asks which version counts.
 - People still called “Person 1” get a name suggestion when they
   introduced themselves in the interview.
+- Make the transcript text bigger or smaller with ⌘+, ⌘− and ⌘0 (or
+  **View** in the menu, or **Settings → Appearance**). Wortlaut remembers
+  the size.
+- Choose the font of the transcript text under **Settings → Appearance**:
+  System, Serif, Rounded or Monospace.
 
 ## Pseudonymising
 

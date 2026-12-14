@@ -14,6 +14,10 @@ pub const NEW_RECORDING_ID: &str = "new-recording";
 pub const PSEUDONYMISE_ID: &str = "pseudonymise";
 /// Our own About window: the standard panel cannot show the licence texts.
 pub const ABOUT_ID: &str = "about";
+/// Zoom of the transcript view (#39); the id after the prefix is the action.
+pub const ZOOM_IN_ID: &str = "zoom:in";
+pub const ZOOM_OUT_ID: &str = "zoom:out";
+pub const ZOOM_RESET_ID: &str = "zoom:reset";
 
 /// Supported UI languages. Anything else falls back to English.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -54,6 +58,10 @@ pub struct Labels {
     pub copy: &'static str,
     pub paste: &'static str,
     pub select_all: &'static str,
+    pub view: &'static str,
+    pub zoom_in: &'static str,
+    pub zoom_out: &'static str,
+    pub actual_size: &'static str,
     pub window: &'static str,
     pub minimize: &'static str,
     pub zoom: &'static str,
@@ -89,6 +97,10 @@ pub fn labels(lang: Lang) -> Labels {
             copy: "Kopieren",
             paste: "Einsetzen",
             select_all: "Alles auswählen",
+            view: "Darstellung",
+            zoom_in: "Vergrößern",
+            zoom_out: "Verkleinern",
+            actual_size: "Originalgröße",
             window: "Fenster",
             minimize: "Im Dock ablegen",
             zoom: "Zoomen",
@@ -113,6 +125,10 @@ pub fn labels(lang: Lang) -> Labels {
             copy: "Copy",
             paste: "Paste",
             select_all: "Select All",
+            view: "View",
+            zoom_in: "Zoom In",
+            zoom_out: "Zoom Out",
+            actual_size: "Actual Size",
             window: "Window",
             minimize: "Minimize",
             zoom: "Zoom",
@@ -148,6 +164,19 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
             &PredefinedMenuItem::copy(app, Some(l.copy))?,
             &PredefinedMenuItem::paste(app, Some(l.paste))?,
             &PredefinedMenuItem::select_all(app, Some(l.select_all))?,
+        ],
+    )?;
+
+    // ⌘= is what US keyboards type for ⌘+; the main window also catches ⌘+
+    // itself, because on German keyboards "=" needs Shift.
+    let view = Submenu::with_items(
+        app,
+        l.view,
+        true,
+        &[
+            &MenuItem::with_id(app, ZOOM_IN_ID, l.zoom_in, true, Some("CmdOrCtrl+="))?,
+            &MenuItem::with_id(app, ZOOM_OUT_ID, l.zoom_out, true, Some("CmdOrCtrl+-"))?,
+            &MenuItem::with_id(app, ZOOM_RESET_ID, l.actual_size, true, Some("CmdOrCtrl+0"))?,
         ],
     )?;
 
@@ -215,10 +244,10 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
     )?;
 
     #[cfg(target_os = "macos")]
-    return Menu::with_items(app, &[&first, &file, &edit, &window]);
+    return Menu::with_items(app, &[&first, &file, &edit, &view, &window]);
 
     #[cfg(not(target_os = "macos"))]
-    Menu::with_items(app, &[&first, &edit, &window])
+    Menu::with_items(app, &[&first, &edit, &view, &window])
 }
 
 #[cfg(test)]
@@ -244,6 +273,18 @@ mod tests {
         }
         assert_eq!(labels(Lang::De).quit, "Wortlaut beenden");
         assert_eq!(labels(Lang::En).about, "About Wortlaut");
+    }
+
+    #[test]
+    fn zoom_ids_carry_the_action() {
+        for (id, action) in [
+            (ZOOM_IN_ID, "in"),
+            (ZOOM_OUT_ID, "out"),
+            (ZOOM_RESET_ID, "reset"),
+        ] {
+            assert_eq!(id.strip_prefix("zoom:"), Some(action));
+        }
+        assert_eq!(labels(Lang::De).actual_size, "Originalgröße");
     }
 
     #[test]

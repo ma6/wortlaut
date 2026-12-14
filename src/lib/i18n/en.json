@@ -133,6 +133,27 @@
       "cancel": "Keep Profile"
     }
   },
+  "appearance": {
+    "title": "Appearance",
+    "intro": "How an open transcript looks. The settings apply to all transcripts.",
+    "font": {
+      "label": "Transcript font",
+      "system": "System",
+      "serif": "Serif",
+      "rounded": "Rounded",
+      "mono": "Monospace",
+      "sample": "Um, so I actually found the checkout quite good. I just couldn't find the wish list.",
+      "hint": "Applies to the text in the editor. The form and the rest of the app keep the system font."
+    },
+    "zoom": {
+      "label": "Zoom",
+      "hint": "Scales the transcript text in the editor. Also with ⌘+, ⌘− and ⌘0.",
+      "in": "Zoom In",
+      "out": "Zoom Out",
+      "reset": "Reset",
+      "announce": "Zoom {percent}"
+    }
+  },
   "models": {
     "title": "Models",
     "intro": "Models are downloaded once and stay on your device. To transcribe, you need a speech recognition model and speaker separation.",

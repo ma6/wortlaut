@@ -3,6 +3,7 @@
   // are saved on their own; the .md file stays what counts.
   import { revealItemInDir } from "@tauri-apps/plugin-opener";
   import { i18n, t } from "$lib/i18n/index.svelte";
+  import { settings } from "$lib/settings.svelte";
   import { formatPercent } from "$lib/format";
   import { fileName, languageName } from "$lib/import/text";
   import { entryName } from "$lib/models/models";
@@ -182,6 +183,7 @@
   <section class="text" aria-labelledby="doc-text-title">
     <h2 id="doc-text-title">{t("editor.text")}</h2>
     {#key session}
+      <div style:zoom={settings.transcriptZoom}>
       <MarkdownEditor
         bind:this={text}
         markdown={session.initialBody}
@@ -189,6 +191,7 @@
         label={t("editor.text")}
         onchange={(md) => session.onBodyChange(md)}
       />
+      </div>
     {/key}
   </section>
 </article>

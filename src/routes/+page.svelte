@@ -3,7 +3,7 @@
   import { isTauri, invoke } from "@tauri-apps/api/core";
   import { listen } from "@tauri-apps/api/event";
   import { open as openDialog } from "@tauri-apps/plugin-dialog";
-  import { t } from "$lib/i18n/index.svelte";
+  import { i18n, t } from "$lib/i18n/index.svelte";
   import { announce } from "$lib/announcer.svelte";
   import ImportPanel from "$lib/components/ImportPanel.svelte";
   import SetupPanel from "$lib/components/SetupPanel.svelte";
@@ -17,6 +17,8 @@
   import { modelStore } from "$lib/models/store.svelte";
   import { settings, settingsMeta, setSetting } from "$lib/settings.svelte";
   import { setupNeeded } from "$lib/setup";
+  import { zoomActionForKey, zoomed, type ZoomAction } from "$lib/zoom";
+  import { formatPercent } from "$lib/format";
 
   onMount(() => {
     if (!isTauri()) return;
@@ -28,6 +30,7 @@
       listen("menu://open-about", () => {
         void invoke("open_about", { title: t("about.title") });
       }),
+      listen<ZoomAction>("menu://zoom", (event) => zoom(event.payload)),
       listen("menu://open", () => void chooseAny()),
       listen("menu://new-recording", () => void newRecording()),
       listen("menu://pseudonymise", () => openReview()),
@@ -35,6 +38,25 @@
     ];
     return () => cleanups.forEach((c) => void c.then((stop) => stop()));
   });
+
+  // Zoom of the transcript view (#39). The menu and the key handler can both
+  // see one keystroke on some layouts; a second action right after is dropped.
+  let lastZoom = 0;
+  function zoom(action: ZoomAction) {
+    const now = Date.now();
+    if (now - lastZoom < 80) return;
+    lastZoom = now;
+    const value = zoomed(settings.transcriptZoom, action);
+    void setSetting("transcriptZoom", value);
+    announce(t("appearance.zoom.announce", { percent: formatPercent(value, i18n.locale) }));
+  }
+
+  function onkeydown(event: KeyboardEvent) {
+    const action = zoomActionForKey(event);
+    if (!action) return;
+    event.preventDefault();
+    zoom(action);
+  }
 
   // Decided once per start, so the setup does not vanish when a download
   // finishes while the input languages are still being chosen.
@@ -142,6 +164,8 @@
     if (offerCopy && session?.path === path) openReview();
   }
 </script>
+
+<svelte:window {onkeydown} />
 
 <div class="app">
   <Sidebar

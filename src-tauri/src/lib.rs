@@ -13,7 +13,7 @@ const SETTINGS_WINDOW: &str = "settings";
 const ABOUT_WINDOW: &str = "about";
 
 /// Sections of the settings window, see routes/settings/+page.svelte.
-const SETTINGS_SECTIONS: [&str; 3] = ["profiles", "languages", "models"];
+const SETTINGS_SECTIONS: [&str; 4] = ["profiles", "languages", "models", "appearance"];
 
 /// Opens the settings window, or focuses it if it is already open; with
 /// `section`, at that section.
@@ -343,6 +343,8 @@ pub fn run() {
                 let _ = app.emit_to("main", "menu://open", ());
             } else if event.id() == menu::NEW_RECORDING_ID {
                 let _ = app.emit_to("main", "menu://new-recording", ());
+            } else if let Some(action) = event.id().as_ref().strip_prefix("zoom:") {
+                let _ = app.emit_to("main", "menu://zoom", action);
             } else if event.id() == menu::ABOUT_ID {
                 if app.emit_to("main", "menu://open-about", ()).is_err() {
                     let _ = show_about(app, None);
