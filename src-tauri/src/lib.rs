@@ -3,6 +3,7 @@ mod diarize;
 mod document;
 mod menu;
 mod models;
+mod names;
 mod transcribe;
 
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
@@ -101,6 +102,15 @@ async fn diarize(
 #[tauri::command]
 fn cancel_diarization(app: AppHandle) {
     diarize::cancel(&app);
+}
+
+/// People, organisations and places in the texts (#12). Emits `names://progress`.
+#[tauri::command]
+async fn find_entities(
+    app: AppHandle,
+    texts: Vec<String>,
+) -> Result<Vec<names::Entity>, names::NamesError> {
+    names::find_entities(&app, texts).await
 }
 
 /// Assigns the transcribed words to speakers and builds turns.
@@ -219,6 +229,7 @@ pub fn run() {
         .manage(transcribe::TranscribeState::default())
         .manage(diarize::DiarizeState::default())
         .manage(document::WatchState::default())
+        .manage(names::NamesState::default())
         .setup(|app| {
             // whisper.cpp logs a lot to stderr; keep it quiet.
             whisper_rs::install_logging_hooks();
@@ -261,6 +272,7 @@ pub fn run() {
             cancel_transcription,
             diarize,
             cancel_diarization,
+            find_entities,
             merge_transcript,
             write_transcript,
             read_transcript,

@@ -39,7 +39,10 @@
       "icons/icon.ico"
     ],
     "macOS": {
-      "minimumSystemVersion": "13.0"
+      "minimumSystemVersion": "13.0",
+      "frameworks": [
+        "vendor/onnxruntime/libonnxruntime.dylib"
+      ]
     },
     "externalBin": [
       "binaries/ffmpeg",

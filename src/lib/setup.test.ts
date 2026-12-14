@@ -26,6 +26,8 @@ describe("setupNeeded", () => {
   it("is needed while speech recognition or speaker separation is missing", () => {
     expect(setupNeeded(false, [entry("large-v3-turbo", "partial"), entry("diarization", "installed")])).toBe(true);
     expect(setupNeeded(false, [entry("large-v3-turbo", "installed"), entry("diarization", "downloading")])).toBe(true);
+    // The optional name recognition is no speech recognition model.
+    expect(setupNeeded(false, [entry("large-v3-turbo", "missing"), entry("diarization", "installed"), entry("names", "installed")])).toBe(true);
   });
 });
 

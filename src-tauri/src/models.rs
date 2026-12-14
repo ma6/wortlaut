@@ -22,6 +22,9 @@ pub enum ModelKind {
     Whisper,
     /// Part of speaker separation; all of these are needed together.
     Diarization,
+    /// Name recognition for pseudonymisation (#12), optional; all of these
+    /// are needed together.
+    Names,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -74,6 +77,27 @@ pub const CATALOG: &[ModelSpec] = &[
         url: "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx",
         sha256: "98daf9bcf1c8abf3db374fec4c27a5eda7c58705bb3f180d057b085a72a88bb5",
         size_bytes: 29_596_979,
+        license: "Apache-2.0",
+    },
+    // GLiNER multi v2.1 (Apache-2.0) as ONNX in half precision: the int8
+    // version loses most of its confidence (0.06 to 0.38 instead of 0.95 for
+    // clear names), fp16 keeps it at half the size of fp32.
+    ModelSpec {
+        id: "gliner-multi-v2.1",
+        kind: ModelKind::Names,
+        file_name: "gliner-multi-v2.1-fp16.onnx",
+        url: "https://huggingface.co/onnx-community/gliner_multi-v2.1/resolve/main/onnx/model_fp16.onnx",
+        sha256: "9cec3c771bfa7e886e029cd013326b13ad7d18f58fac33824f43c106fbdfe920",
+        size_bytes: 579_717_643,
+        license: "Apache-2.0",
+    },
+    ModelSpec {
+        id: "gliner-multi-v2.1-tokenizer",
+        kind: ModelKind::Names,
+        file_name: "gliner-multi-v2.1-tokenizer.json",
+        url: "https://huggingface.co/onnx-community/gliner_multi-v2.1/resolve/main/tokenizer.json",
+        sha256: "914bd3c8fb7b525af9e23b60d0ec7b1248ddb2b99014efd9c02ebeb022f8cab7",
+        size_bytes: 16_331_948,
         license: "Apache-2.0",
     },
 ];
@@ -408,6 +432,7 @@ mod tests {
         }
         assert!(CATALOG.iter().any(|m| m.kind == ModelKind::Whisper));
         assert!(CATALOG.iter().any(|m| m.kind == ModelKind::Diarization));
+        assert!(CATALOG.iter().any(|m| m.kind == ModelKind::Names));
     }
 
     #[test]

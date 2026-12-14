@@ -2,3 +2,7 @@
 # The sherpa-onnx archive is downloaded and verified by
 # scripts/fetch-sherpa-onnx.sh; the crate's build script must not fetch it.
 SHERPA_ONNX_ARCHIVE_DIR = { value = "vendor/sherpa-onnx", relative = true }
+# ort (#12) loads ONNX Runtime at run time from the dylib that
+# scripts/fetch-onnxruntime.sh puts here; pointing it at this folder keeps
+# its build script from downloading binaries.
+ORT_LIB_LOCATION = { value = "vendor/onnxruntime", relative = true }

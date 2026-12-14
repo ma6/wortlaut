@@ -103,12 +103,14 @@
     "name": {
       "large-v3-turbo": "Genau (large-v3-turbo)",
       "small": "Schnell (small)",
-      "diarization": "Sprechertrennung"
+      "diarization": "Sprechertrennung",
+      "names": "Namenserkennung"
     },
     "description": {
       "large-v3-turbo": "Beste Erkennung, auch bei Dialekt und Fachbegriffen.",
       "small": "Etwa dreimal so schnell, macht aber mehr Fehler.",
-      "diarization": "Erkennt, wer wann spricht. Besteht aus zwei kleinen Modellen."
+      "diarization": "Erkennt, wer wann spricht. Besteht aus zwei kleinen Modellen.",
+      "names": "Findet Personen, Firmen und Orte im Text, damit du sie beim Pseudonymisieren ersetzen kannst. Optional."
     },
     "size": "Größe: {size}",
     "status": {
@@ -141,7 +143,8 @@
       "unknown": "{name} ließ sich nicht laden. Versuch es noch einmal.",
       "alreadyDownloading": "{name} wird bereits geladen."
     },
-    "done": "{name} ist geladen."
+    "done": "{name} ist geladen.",
+    "optional": "Optional"
   },
   "transcribe": {
     "start": "Transkribieren",

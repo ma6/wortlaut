@@ -217,11 +217,14 @@ in **Settings → Models**.
 | whisper small | Speech recognition, “Fast” | 488 MB | MIT |
 | pyannote-segmentation-3.0 | Speaker separation: when someone speaks | 6 MB | MIT |
 | CAM++ VoxCeleb (3D-Speaker) | Speaker separation: who speaks | 30 MB | Apache-2.0 |
+| GLiNER multi v2.1 | Name recognition for pseudonymising, optional | 596 MB | Apache-2.0 |
 
 Built with [Tauri](https://tauri.app), [Svelte](https://svelte.dev),
 [whisper.cpp](https://github.com/ggml-org/whisper.cpp) (via
 [whisper-rs](https://codeberg.org/tazz4843/whisper-rs)),
-[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) and a slim LGPL build
+[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx),
+[ONNX Runtime](https://onnxruntime.ai) (via
+[gline-rs](https://github.com/fbilhaut/gline-rs)) and a slim LGPL build
 of [FFmpeg](https://ffmpeg.org) (notices in `src-tauri/licenses/ffmpeg/`).
 
 ## Build from source
@@ -233,6 +236,7 @@ and `cmake`. Then:
 npm install
 scripts/fetch-ffmpeg.sh       # once: builds ffmpeg and ffprobe
 scripts/fetch-sherpa-onnx.sh  # once: downloads sherpa-onnx (verified)
+scripts/fetch-onnxruntime.sh  # once: downloads ONNX Runtime (verified)
 npm run tauri dev             # starts the app
 ```
 

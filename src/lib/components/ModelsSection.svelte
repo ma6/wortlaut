@@ -5,7 +5,7 @@
   import { i18n, t } from "$lib/i18n/index.svelte";
   import { formatFileSize } from "$lib/format";
   import { modelStore } from "$lib/models/store.svelte";
-  import { entryName, statusText, type ModelEntry } from "$lib/models/models";
+  import { entryName, isWhisperEntry, statusText, type ModelEntry } from "$lib/models/models";
   import { settings, setSetting } from "$lib/settings.svelte";
 
   onMount(() => {
@@ -14,8 +14,9 @@
     return () => void stop.then((s) => s());
   });
 
-  const whisper = $derived(modelStore.entries.filter((e) => e.key !== "diarization"));
+  const whisper = $derived(modelStore.entries.filter(isWhisperEntry));
   const diarization = $derived(modelStore.entries.find((e) => e.key === "diarization"));
+  const names = $derived(modelStore.entries.find((e) => e.key === "names"));
 
   async function confirmDelete(entry: ModelEntry) {
     const name = entryName(entry.key, i18n.locale);
@@ -105,6 +106,13 @@
   {#if diarization}
     <div class="group">
       {@render row(diarization)}
+    </div>
+  {/if}
+
+  {#if names}
+    <div class="group">
+      <h3 class="group__title">{t("models.optional")}</h3>
+      {@render row(names)}
     </div>
   {/if}
 </section>

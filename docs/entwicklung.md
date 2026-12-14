@@ -21,6 +21,7 @@ Command Line Tools neu installieren. Vorübergehend hilft
 npm install
 scripts/fetch-ffmpeg.sh     # einmalig, baut ffmpeg/ffprobe (ca. 1 Minute)
 scripts/fetch-sherpa-onnx.sh  # einmalig, lädt sherpa-onnx (23 MB, geprüft)
+scripts/fetch-onnxruntime.sh  # einmalig, lädt ONNX Runtime (8 MB, geprüft)
 npm run tauri dev
 ```
 
@@ -55,6 +56,29 @@ lädt `scripts/fetch-sherpa-onnx.sh` es mit fester SHA-256 nach
 Neue Version: Crate-Version in `Cargo.toml` und `VERSION` im Skript gleich
 setzen, die SHA-256 aus dem GitHub-Release (Feld „digest“ des Archivs)
 eintragen, Skript ausführen.
+
+## ONNX Runtime und Namenserkennung
+
+Die Namenserkennung für die Pseudonymisierung (#12) läuft mit GLiNER multi
+v2.1 (Apache-2.0) über das Crate `gline-rs` (Apache-2.0) und `ort`.
+
+- **Laufzeit:** sherpa-onnx linkt onnxruntime statisch. Eine zweite,
+  gelinkte Kopie würde kollidieren, deshalb nutzt `ort` das Feature
+  `load-dynamic` und lädt `libonnxruntime.dylib` erst zur Laufzeit.
+  `scripts/fetch-onnxruntime.sh` lädt die Version, die `ort` 2.0.0-rc.9
+  erwartet (1.20.1), mit fester SHA-256 nach `src-tauri/vendor/onnxruntime/`.
+  In der App liegt sie unter `Contents/Frameworks` (`bundle.macOS.frameworks`).
+  `ORT_LIB_LOCATION` in `.cargo/config.toml` hält das Build-Skript von `ort`
+  davon ab, selbst Binaries zu laden.
+- **Modell:** fp16-Fassung (580 MB) plus `tokenizer.json`, geladen über die
+  Modellverwaltung (Art `names`, optional). Die int8-Fassung ist kleiner,
+  liefert aber für eindeutige Namen nur 0,06 bis 0,38 statt 0,95.
+- **Befehl** `find_entities(texts)` (`src-tauri/src/names.rs`): Labels
+  `person`, `organization`, `location`, Schwelle 0,5, in Gruppen zu 8 Texten
+  mit Fortschritt über `names://progress`. Das Modell bleibt nach dem ersten
+  Laden im Speicher. Etwa 75 ms pro Satz auf einem M2.
+- Test mit Modell:
+  `TT_GLINER=<Ordner mit model_fp16.onnx und tokenizer.json> cargo test --release -- --ignored finds_names_with_the_model`
 
 ## App-Icon
 

@@ -3,7 +3,7 @@
 import { formatFileSize, formatPercent } from "../format";
 import { t, type Locale } from "../i18n/index.svelte";
 
-export type ModelKind = "whisper" | "diarization";
+export type ModelKind = "whisper" | "diarization" | "names";
 
 export type ModelStatus =
   | { state: "missing" }
@@ -48,24 +48,36 @@ function received(status: ModelStatus, size: number): number {
   return status.receivedBytes;
 }
 
-/** Combines models into rows; the diarization models form one row. */
+/**
+ * Combines models into rows: one per whisper model, one for all speaker
+ * separation models and one for the name recognition (#12).
+ */
 export function toEntries(models: ModelInfo[]): ModelEntry[] {
   const entries: ModelEntry[] = models
     .filter((m) => m.kind === "whisper")
     .map((m) => ({ key: m.id, ids: [m.id], sizeBytes: m.sizeBytes, status: m.status }));
-
-  const parts = models.filter((m) => m.kind === "diarization");
-  if (parts.length > 0) {
-    const sizeBytes = parts.reduce((sum, m) => sum + m.sizeBytes, 0);
-    const got = parts.reduce((sum, m) => sum + received(m.status, m.sizeBytes), 0);
-    let status: ModelStatus;
-    if (parts.every((m) => m.status.state === "installed")) status = { state: "installed" };
-    else if (parts.some((m) => m.status.state === "downloading")) status = { state: "downloading", receivedBytes: got };
-    else if (got > 0) status = { state: "partial", receivedBytes: got };
-    else status = { state: "missing" };
-    entries.push({ key: "diarization", ids: parts.map((m) => m.id), sizeBytes, status });
+  for (const kind of ["diarization", "names"] as const) {
+    const entry = combined(kind, models.filter((m) => m.kind === kind));
+    if (entry) entries.push(entry);
   }
   return entries;
+}
+
+/** Rows of whisper models, as opposed to speaker separation and names. */
+export function isWhisperEntry(entry: ModelEntry): boolean {
+  return entry.key !== "diarization" && entry.key !== "names";
+}
+
+function combined(key: string, parts: ModelInfo[]): ModelEntry | null {
+  if (parts.length === 0) return null;
+  const sizeBytes = parts.reduce((sum, m) => sum + m.sizeBytes, 0);
+  const got = parts.reduce((sum, m) => sum + received(m.status, m.sizeBytes), 0);
+  let status: ModelStatus;
+  if (parts.every((m) => m.status.state === "installed")) status = { state: "installed" };
+  else if (parts.some((m) => m.status.state === "downloading")) status = { state: "downloading", receivedBytes: got };
+  else if (got > 0) status = { state: "partial", receivedBytes: got };
+  else status = { state: "missing" };
+  return { key, ids: parts.map((m) => m.id), sizeBytes, status };
 }
 
 export function entryName(key: string, locale: Locale): string {

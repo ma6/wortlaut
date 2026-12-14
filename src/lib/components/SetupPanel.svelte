@@ -4,7 +4,7 @@
   import { i18n, systemLocaleTag, t } from "$lib/i18n/index.svelte";
   import { formatFileSize } from "$lib/format";
   import { modelStore } from "$lib/models/store.svelte";
-  import { entryName, statusText, type ModelEntry } from "$lib/models/models";
+  import { entryName, isWhisperEntry, statusText, type ModelEntry } from "$lib/models/models";
   import { loadWhisperLanguages } from "$lib/languages";
   import { initialInputLanguages } from "$lib/setup";
   import { settings, settingsMeta, setSetting, type WhisperModel } from "$lib/settings.svelte";
@@ -12,7 +12,7 @@
 
   let { onfinish }: { onfinish: () => void } = $props();
 
-  const whisper = $derived(modelStore.entries.filter((e) => e.key !== "diarization"));
+  const whisper = $derived(modelStore.entries.filter(isWhisperEntry));
   const speakers = $derived(modelStore.entries.find((e) => e.key === "diarization"));
 
   // An already downloaded model is the natural choice.

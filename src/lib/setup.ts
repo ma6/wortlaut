@@ -1,6 +1,6 @@
 // First-launch setup (#33): when it is shown and how it pre-fills (pure, unit-tested).
 
-import type { ModelEntry } from "./models/models";
+import { isWhisperEntry, type ModelEntry } from "./models/models";
 
 /**
  * null while the model list is unknown. The setup is needed until it was
@@ -10,7 +10,7 @@ import type { ModelEntry } from "./models/models";
 export function setupNeeded(setupDone: boolean, entries: readonly ModelEntry[]): boolean | null {
   if (setupDone) return false;
   if (entries.length === 0) return null;
-  const whisperReady = entries.some((e) => e.key !== "diarization" && e.status.state === "installed");
+  const whisperReady = entries.some((e) => isWhisperEntry(e) && e.status.state === "installed");
   const speakersReady = entries.some((e) => e.key === "diarization" && e.status.state === "installed");
   return !(whisperReady && speakersReady);
 }
