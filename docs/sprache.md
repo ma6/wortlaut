@@ -89,6 +89,8 @@ auftauchen.
 | Tonspur | audio track | die Audiospur in einer Aufnahme |
 | Person | speaker | eine erkannte sprechende Person („Person 1“) |
 | Sprechende | speakers | alle Personen eines Transkripts |
+| Redebeitrag | turn | was eine Person sagt, bis jemand anderes spricht |
+| Sprechertrennung | speaker separation | erkennt, welche Person wann spricht (auch Name des Modells) |
 | Rolle | role | Moderation, Teilnehmende Person, Beobachtung |
 | Moderation | moderator | wer das Interview führt |
 | Teilnehmende Person | participant | wer interviewt wird |

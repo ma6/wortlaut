@@ -142,8 +142,9 @@ Svelte-UI (de/en)  ──Tauri-Commands/Events──►  Rust-Kern
   `hh:mm:ss`, Anteil als Bruch. Im Text und in der Oberfläche erscheinen sie
   formatiert je Sprache.
 
-  Aufeinanderfolgende Segmente desselben Sprechers werden zu einem Absatz
-  zusammengefasst. Die Redezeit wird aus der Diarisierung summiert; der Rest
+  Jedes Wort wird der Person mit der größten Überlappung zugeordnet (nicht
+  ganze Whisper-Segmente, die laufen über Sprecherwechsel hinweg);
+  aufeinanderfolgende Wörter derselben Person bilden einen Absatz. Die Redezeit wird aus der Diarisierung summiert; der Rest
   bis 100 % sind Pausen und Überlappungen.
 - **Zwischenstand:** Bis zum ersten Speichern liegt das Ergebnis als
   `.transcript.json` im App-Cache (mit Zeiten pro Wort). Danach wird sie

@@ -126,6 +126,10 @@ auf der CPU, etwa 14 Sekunden für 4 Minuten Ton auf einem M2.
   weil Whisper-Segmente über Sprecherwechsel hinweglaufen. Daraus entstehen
   Redebeiträge (`Turn`). Wer zuerst spricht, ist Person 1. Ein einzelnes
   kurzes Wort zwischen zwei Wörtern einer anderen Person wird ihr zugeschlagen.
+- Whisper-Wortzeiten reichen oft in die Pause davor, dadurch kamen Wechsel
+  ein bis zwei Wörter zu spät („… important. Do | you ever go …“). Ein
+  Wechsel höchstens drei Wörter nach einem Satzende rückt deshalb auf das
+  Satzende.
 - Test mit echten Modellen:
   `cd src-tauri && cargo test --release -- --ignored separates_speakers --nocapture`
 

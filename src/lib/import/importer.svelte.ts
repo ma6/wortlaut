@@ -9,7 +9,7 @@ import { i18n, t } from "../i18n/index.svelte";
 import { formatPercent } from "../format";
 import { errorMessage, extensionOf, toImportError } from "./text";
 import { toTranscribeError, transcribeErrorMessage } from "../transcribe/text";
-import type { Detection, Options, Transcript, TranscribeProgress } from "../transcribe/types";
+import type { Detection, Diarization, Merged, Options, Transcript, TranscribeProgress } from "../transcribe/types";
 import { setSetting, settings } from "../settings.svelte";
 import type { ImportError, PreparedAudio, ProbeResult, ProgressEvent, Source } from "./types";
 
@@ -26,8 +26,22 @@ export type ImportPhase =
   | { name: "chooseTrack"; path: string; probe: ProbeResult }
   | { name: "converting"; path: string; probe: ProbeResult; track: number; ratio: number | null }
   | ({ name: "ready"; error: string | null } & Prepared)
-  | ({ name: "transcribing"; options: Options; ratio: number; startedAt: number } & Prepared)
-  | ({ name: "transcribed"; transcript: Transcript; elapsedSeconds: number } & Prepared)
+  | ({
+      name: "transcribing";
+      options: Options;
+      ratio: number;
+      startedAt: number;
+      /** Speaker separation: null if it does not run, 1 when done. */
+      speakersRatio: number | null;
+    } & Prepared)
+  | ({
+      name: "transcribed";
+      transcript: Transcript;
+      merged: Merged;
+      /** Speaker separation was wanted but failed. */
+      speakersFailed: boolean;
+      elapsedSeconds: number;
+    } & Prepared)
   | { name: "error"; path: string | null; error: ImportError };
 
 /** Language detection for the prepared recording, see detect_language in Rust. */
@@ -45,6 +59,8 @@ class Importer {
   detection = $state<DetectionState>({ state: "idle" });
   /** The input language chosen for this recording, or AUTO. */
   language = $state<string>(AUTO);
+  /** Number of people for speaker separation; null means unknown. */
+  speakers = $state<number | null>(2);
   private detecting: Promise<Detection | null> = Promise.resolve(null);
   private detectionRun = 0;
   extensions = $state<string[]>([]);
@@ -55,6 +71,7 @@ class Importer {
     const stops = await Promise.all([
       listen<ProgressEvent>("import://progress", (event) => this.onProgress(event.payload)),
       listen<TranscribeProgress>("transcribe://progress", (event) => this.onTranscribeProgress(event.payload)),
+      listen<TranscribeProgress>("diarize://progress", (event) => this.onSpeakersProgress(event.payload.ratio)),
     ]);
     return () => stops.forEach((stop) => stop());
   }
@@ -106,24 +123,64 @@ class Importer {
     this.phase = { name: "idle" };
   }
 
-  /** Transcribes with the given model and the chosen or detected language. */
-  async transcribe(model: string): Promise<void> {
+  /**
+   * Transcribes with the given model and the chosen or detected language.
+   * Speaker separation runs at the same time on the CPU when `separate` is set.
+   */
+  async transcribe(model: string, separate: boolean): Promise<void> {
     if (this.phase.name !== "ready") return;
     const prepared = this.prepared();
     if (!prepared) return;
     const startedAt = Date.now();
     const options: Options = { model, language: null };
-    this.phase = { name: "transcribing", ...prepared, options, ratio: 0, startedAt };
+    this.phase = {
+      name: "transcribing",
+      ...prepared,
+      options,
+      ratio: 0,
+      startedAt,
+      speakersRatio: separate ? 0 : null,
+    };
     this.lastAnnouncedTenth = 0;
     announce(t("transcribe.preparing"));
+
+    const diarizing: Promise<Diarization | "failed" | "cancelled" | null> = separate
+      ? invoke<Diarization>("diarize", { wavPath: prepared.audio.wavPath, speakers: this.speakers })
+          .then((d) => {
+            this.onSpeakersProgress(1);
+            return d;
+          })
+          .catch((error: unknown) =>
+            toTranscribeError(error).code === "cancelled" ? ("cancelled" as const) : ("failed" as const),
+          )
+      : Promise.resolve(null);
+
     try {
       // Detection and transcription share the model; let detection finish first.
       const detection = await this.detecting;
       options.language = this.language === AUTO ? (detection?.language ?? null) : this.language;
       const transcript = await invoke<Transcript>("transcribe", { wavPath: prepared.audio.wavPath, options });
-      this.phase = { name: "transcribed", ...prepared, transcript, elapsedSeconds: (Date.now() - startedAt) / 1000 };
+      if (this.phase.name === "transcribing" && this.phase.speakersRatio !== null && this.phase.speakersRatio < 1) {
+        announce(t("transcribe.speakers.waiting"));
+      }
+      const diarization = await diarizing;
+      // Cancelled while waiting for the speakers: the transcript is dropped too.
+      if (diarization === "cancelled") throw { code: "cancelled" };
+      const merged = await invoke<Merged>("merge_transcript", {
+        transcript,
+        diarization: diarization === "failed" ? null : diarization,
+      });
+      this.phase = {
+        name: "transcribed",
+        ...prepared,
+        transcript,
+        merged,
+        speakersFailed: diarization === "failed",
+        elapsedSeconds: (Date.now() - startedAt) / 1000,
+      };
       announce(t("transcribe.done.title"));
     } catch (error) {
+      void invoke("cancel_diarization");
       const e = toTranscribeError(error);
       if (e.code === "cancelled") {
         this.phase = { name: "ready", ...prepared, error: null };
@@ -174,7 +231,7 @@ class Importer {
   }
 
   async cancelTranscription(): Promise<void> {
-    await invoke("cancel_transcription");
+    await Promise.all([invoke("cancel_transcription"), invoke("cancel_diarization")]);
   }
 
   private prepared(): Prepared | null {
@@ -232,6 +289,11 @@ class Importer {
       this.lastAnnouncedTenth = tenth;
       announce(t("transcribe.running", { percent: formatPercent(progress.ratio, i18n.locale) }));
     }
+  }
+
+  private onSpeakersProgress(ratio: number): void {
+    if (this.phase.name !== "transcribing" || this.phase.speakersRatio === null) return;
+    this.phase = { ...this.phase, speakersRatio: Math.max(this.phase.speakersRatio, ratio) };
   }
 
   private fail(path: string | null, error: ImportError): void {

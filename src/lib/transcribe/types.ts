@@ -52,3 +52,37 @@ export interface Detection {
   /** Most likely language of all, maybe not an input language. */
   topOverall: LanguageProbability | null;
 }
+
+// Mirrors src-tauri/src/diarize.rs.
+
+export interface SpeakerSegment {
+  start: number;
+  end: number;
+  speaker: number;
+}
+
+export interface Diarization {
+  speakers: number;
+  segments: SpeakerSegment[];
+}
+
+export interface Turn {
+  /** 0-based in order of first appearance; null without speaker separation. */
+  speaker: number | null;
+  start: number;
+  end: number;
+  text: string;
+  words: Word[];
+}
+
+export interface SpeakerTime {
+  speaker: number;
+  seconds: number;
+}
+
+export interface Merged {
+  turns: Turn[];
+  speakers: SpeakerTime[];
+}
+
+export type DiarizeErrorCode = "modelsMissing" | "unreadableAudio" | "cancelled" | "failed";

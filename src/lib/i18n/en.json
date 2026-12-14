@@ -147,12 +147,13 @@
     "cancelled": "Transcription cancelled.",
     "done": {
       "title": "Transcription finished",
-      "text": "This is the recognised text, not yet assigned to people.",
+      "text": "This is the recognised text, separated by person.",
       "language": "Language",
       "duration": "Recording length",
       "took": "Time taken",
       "segments": "Recognised text",
-      "empty": "No speech was recognised in this recording."
+      "empty": "No speech was recognised in this recording.",
+      "textNoSpeakers": "This is the recognised text, not yet assigned to people."
     },
     "error": {
       "title": "Transcription failed",
@@ -170,6 +171,19 @@
       "later": "The language will be detected when transcribing.",
       "suggestion": "The recording sounds like {name}. {name} is not one of your input languages.",
       "add": "Add {name}"
+    },
+    "speakers": {
+      "label": "Number of people",
+      "unknown": "Unknown",
+      "hint": "Whoever speaks first becomes Person 1.",
+      "missing": "Detecting people needs the model “Speaker separation”. Without it, the text has no people.",
+      "running": "Detecting people… {percent}",
+      "waiting": "Detecting people…",
+      "done": "People detected",
+      "progressLabel": "People detection progress",
+      "person": "Person {number}",
+      "count": "People",
+      "failed": "The people could not be detected. The text is still complete."
     }
   }
 }

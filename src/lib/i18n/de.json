@@ -147,12 +147,13 @@
     "cancelled": "Transkription abgebrochen.",
     "done": {
       "title": "Transkription fertig",
-      "text": "Das ist der erkannte Text, noch ohne Zuordnung zu Personen.",
+      "text": "Das ist der erkannte Text, nach Personen getrennt.",
       "language": "Sprache",
       "duration": "Dauer der Aufnahme",
       "took": "Benötigte Zeit",
       "segments": "Erkannter Text",
-      "empty": "In dieser Aufnahme wurde keine Sprache erkannt."
+      "empty": "In dieser Aufnahme wurde keine Sprache erkannt.",
+      "textNoSpeakers": "Das ist der erkannte Text, noch ohne Zuordnung zu Personen."
     },
     "error": {
       "title": "Transkription fehlgeschlagen",
@@ -170,6 +171,19 @@
       "later": "Die Sprache wird beim Transkribieren erkannt.",
       "suggestion": "Die Aufnahme klingt nach {name}. {name} gehört nicht zu deinen Eingabesprachen.",
       "add": "{name} hinzufügen"
+    },
+    "speakers": {
+      "label": "Anzahl Personen",
+      "unknown": "Unbekannt",
+      "hint": "Wer zuerst spricht, wird Person 1.",
+      "missing": "Für die Erkennung der Personen fehlt das Modell „Sprechertrennung“. Ohne es entsteht der Text ohne Personen.",
+      "running": "Personen werden erkannt … {percent}",
+      "waiting": "Personen werden erkannt …",
+      "done": "Personen erkannt",
+      "progressLabel": "Fortschritt der Personenerkennung",
+      "person": "Person {number}",
+      "count": "Personen",
+      "failed": "Die Personen ließen sich nicht erkennen. Der Text ist trotzdem vollständig."
     }
   }
 }

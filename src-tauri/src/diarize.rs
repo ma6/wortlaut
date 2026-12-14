@@ -32,6 +32,8 @@ const NEAREST_SEGMENT_SECONDS: f64 = 1.0;
 /// A single word shorter than this between two words of another speaker
 /// takes their speaker.
 const FLICKER_SECONDS: f64 = 0.5;
+/// A change of speaker this many words after a sentence end moves back to it.
+const SNAP_WORDS: usize = 3;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -258,6 +260,7 @@ pub fn merge(transcript: &Transcript, diarization: Option<&Diarization>) -> Merg
         }
     }
     smooth(&words, &mut assigned);
+    snap_to_sentences(&words, &mut assigned);
 
     // Renumber: whoever speaks first is person 0; speakers without words follow.
     let mut order: Vec<u32> = Vec::new();
@@ -355,6 +358,30 @@ fn speaker_for(word: &Word, segments: &[SpeakerSegment]) -> Option<u32> {
         .filter(|(_, d)| *d <= NEAREST_SEGMENT_SECONDS)
         .min_by(|a, b| a.1.total_cmp(&b.1))
         .map(|(speaker, _)| speaker)
+}
+
+/// Whisper word times often start right after the previous word and reach
+/// back into the pause, so changes of speaker come a word or two late
+/// ("… it is important. Do | you ever go …"). A change up to SNAP_WORDS
+/// words after a sentence end moves back to that sentence end.
+fn snap_to_sentences(words: &[Word], assigned: &mut [Option<u32>]) {
+    let ends_sentence = |w: &Word| w.text.ends_with(['.', '?', '!', '…']);
+    for i in 1..assigned.len() {
+        if assigned[i] == assigned[i - 1] || ends_sentence(&words[i - 1]) {
+            continue;
+        }
+        let previous = assigned[i - 1];
+        let start = (1..=SNAP_WORDS)
+            .map_while(|k| {
+                i.checked_sub(k)
+                    .filter(|&j| j >= 1 && assigned[j] == previous)
+            })
+            .find(|&j| ends_sentence(&words[j - 1]));
+        if let Some(j) = start {
+            let next = assigned[i];
+            assigned[j..i].fill(next);
+        }
+    }
 }
 
 /// A single short word between two words of the same other speaker joins them.
@@ -466,6 +493,47 @@ mod tests {
         assert_eq!(m.turns.len(), 2);
         assert_eq!(m.turns[0].text, "Hallo äh");
         assert_eq!(m.turns[1].text, "ja");
+    }
+
+    #[test]
+    fn late_changes_move_back_to_the_sentence_end() {
+        let t = transcript(vec![
+            word("important.", 0.0, 1.0),
+            word("Do", 1.0, 1.8), // starts in the pause, mostly overlaps speaker A
+            word("you", 2.0, 2.2),
+            word("go?", 2.2, 2.6),
+            word("Yes.", 3.0, 3.4),
+            word("Now", 3.4, 4.2),
+            word("let's", 4.2, 4.5),
+            word("talk.", 4.6, 5.0),
+        ]);
+        let d = diarization(vec![
+            seg(0.0, 1.5, 0),
+            seg(1.9, 2.7, 1),
+            seg(2.9, 4.5, 0),
+            seg(4.55, 5.1, 1),
+        ]);
+        let m = merge(&t, Some(&d));
+        let texts: Vec<&str> = m.turns.iter().map(|t| t.text.as_str()).collect();
+        assert_eq!(
+            texts,
+            vec!["important.", "Do you go?", "Yes.", "Now let's talk."]
+        );
+    }
+
+    #[test]
+    fn changes_far_from_a_sentence_end_stay() {
+        let t = transcript(vec![
+            word("one.", 0.0, 0.5),
+            word("two", 0.5, 1.0),
+            word("three", 1.0, 1.5),
+            word("four", 1.5, 2.0),
+            word("five", 2.0, 2.5),
+            word("six", 2.6, 3.0),
+        ]);
+        let d = diarization(vec![seg(0.0, 2.5, 0), seg(2.55, 3.0, 1)]);
+        let m = merge(&t, Some(&d));
+        assert_eq!(m.turns[1].text, "six");
     }
 
     #[test]

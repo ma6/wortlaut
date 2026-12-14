@@ -4,7 +4,7 @@
   import { getCurrentWebview } from "@tauri-apps/api/webview";
   import { open as openDialog } from "@tauri-apps/plugin-dialog";
   import { i18n, t } from "$lib/i18n/index.svelte";
-  import { formatPercent, formatTimestamp } from "$lib/format";
+  import { formatNumber, formatPercent, formatTimestamp } from "$lib/format";
   import { AUTO, importer } from "$lib/import/importer.svelte";
   import { languageOptions } from "$lib/languages";
   import { suggestedLanguage } from "$lib/transcribe/text";
@@ -20,6 +20,10 @@
   const busy = $derived(phase.name === "probing" || phase.name === "converting" || phase.name === "transcribing");
   const model = $derived(settings.whisperModel);
   const modelReady = $derived(modelStore.isInstalled(model));
+  const speakerModelsReady = $derived(
+    modelStore.isInstalled("pyannote-segmentation-3.0") && modelStore.isInstalled("campplus-voxceleb"),
+  );
+  const speakerCounts = [2, 3, 4, 5, 6];
 
   // Ticks once a second while transcribing, for the elapsed time.
   let now = $state(Date.now());
@@ -66,7 +70,7 @@
   }
 
   function startTranscription() {
-    void importer.transcribe(model);
+    void importer.transcribe(model, speakerModelsReady);
   }
 
   // The chosen language stays selectable even if it was just removed in Settings.
@@ -201,6 +205,27 @@
           </div>
         {/if}
       </div>
+      <div class="field language">
+        <label class="field__label" for="speaker-count">{t("transcribe.speakers.label")}</label>
+        <select
+          id="speaker-count"
+          disabled={!speakerModelsReady}
+          aria-describedby="speaker-count-hint"
+          value={importer.speakers === null ? "unknown" : String(importer.speakers)}
+          onchange={(e) => {
+            const v = e.currentTarget.value;
+            importer.speakers = v === "unknown" ? null : Number(v);
+          }}
+        >
+          <option value="unknown">{t("transcribe.speakers.unknown")}</option>
+          {#each speakerCounts as n (n)}
+            <option value={String(n)}>{formatNumber(n, i18n.locale)}</option>
+          {/each}
+        </select>
+        <p id="speaker-count-hint" class="field__hint">
+          {speakerModelsReady ? t("transcribe.speakers.hint") : t("transcribe.speakers.missing")}
+        </p>
+      </div>
       {#if !modelReady}
         <p class="text-secondary">{t("transcribe.needsModel", { name: entryName(model, i18n.locale) })}</p>
       {/if}
@@ -230,6 +255,21 @@
         max="1"
         value={phase.ratio === 0 ? undefined : phase.ratio}
       ></progress>
+      {#if phase.speakersRatio !== null}
+        <p class="text-secondary hint">
+          {phase.speakersRatio >= 1
+            ? t("transcribe.speakers.done")
+            : phase.speakersRatio === 0
+              ? t("transcribe.speakers.waiting")
+              : t("transcribe.speakers.running", { percent: formatPercent(phase.speakersRatio, i18n.locale) })}
+        </p>
+        <progress
+          class="secondary-progress"
+          aria-label={t("transcribe.speakers.progressLabel")}
+          max="1"
+          value={phase.speakersRatio === 0 ? undefined : phase.speakersRatio}
+        ></progress>
+      {/if}
       <p class="text-secondary hint mono">
         {t("transcribe.elapsed", { time: formatTimestamp((now - phase.startedAt) / 1000) })}
       </p>
@@ -242,7 +282,9 @@
       <header class="result__header">
         <div>
           <h1 id="import-title">{t("transcribe.done.title")}</h1>
-          <p class="text-secondary">{t("transcribe.done.text")}</p>
+          <p class="text-secondary">
+            {phase.merged.speakers.length > 0 ? t("transcribe.done.text") : t("transcribe.done.textNoSpeakers")}
+          </p>
         </div>
         <button class="button" type="button" onclick={chooseFile}>{t("import.chooseAnother")}</button>
       </header>
@@ -253,6 +295,10 @@
           <dt>{t("transcribe.done.language")}</dt>
           <dd>{languageName(phase.transcript.language, i18n.locale)}</dd>
         {/if}
+        {#if phase.merged.speakers.length > 0}
+          <dt>{t("transcribe.speakers.count")}</dt>
+          <dd>{formatNumber(phase.merged.speakers.length, i18n.locale)}</dd>
+        {/if}
         <dt>{t("transcribe.done.duration")}</dt>
         <dd class="mono">{formatTimestamp(phase.transcript.durationSeconds)}</dd>
         <dt>{t("transcribe.model")}</dt>
@@ -261,14 +307,22 @@
         <dd class="mono">{formatTimestamp(phase.elapsedSeconds)}</dd>
       </dl>
       <h2 class="visually-hidden">{t("transcribe.done.segments")}</h2>
-      {#if phase.transcript.segments.length === 0}
+      {#if phase.speakersFailed}
+        <p class="text-secondary" role="status">{t("transcribe.speakers.failed")}</p>
+      {/if}
+      {#if phase.merged.turns.length === 0}
         <p class="text-secondary">{t("transcribe.done.empty")}</p>
       {:else}
-        <ol class="segments selectable" lang={phase.transcript.language ?? undefined}>
-          {#each phase.transcript.segments as segment, i (i)}
+        <ol class="turns selectable" lang={phase.transcript.language ?? undefined}>
+          {#each phase.merged.turns as turn, i (i)}
             <li>
-              <span class="mono text-secondary">{formatTimestamp(segment.start)}</span>
-              <span>{segment.text}</span>
+              <p class="turn__head">
+                {#if turn.speaker !== null}
+                  <strong lang={i18n.locale}>{t("transcribe.speakers.person", { number: turn.speaker + 1 })}</strong>
+                {/if}
+                <span class="mono text-secondary">{formatTimestamp(turn.start)}</span>
+              </p>
+              <p>{turn.text}</p>
             </li>
           {/each}
         </ol>
@@ -400,19 +454,28 @@
     justify-self: start;
   }
 
-  .segments {
+  .turns {
     display: grid;
-    gap: var(--space-2);
+    gap: var(--space-4);
     margin: 0;
     padding: 0;
     list-style: none;
-    max-width: 72ch;
+    max-width: var(--measure);
   }
 
-  .segments li {
+  .turns li {
     display: grid;
-    grid-template-columns: auto 1fr;
-    gap: var(--space-3);
+    gap: var(--space-1);
+  }
+
+  .turn__head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+  }
+
+  .secondary-progress {
+    width: min(16rem, 60vw);
   }
 
   .drop {
