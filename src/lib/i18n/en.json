@@ -81,6 +81,15 @@
     "glossary": {
       "label": "Glossary",
       "hint": "Technical terms, product names and other names to spell right. One per line."
+    },
+    "aids": {
+      "label": "Reading aids",
+      "uncertain": "Mark uncertain words",
+      "uncertainBelow": "Probability below",
+      "pauses": "Insert pauses",
+      "pausesFrom": "from",
+      "seconds": "seconds",
+      "hint": "Uncertain words appear as ==word==, pauses as [Pause 6 s]. That way you quickly see what to check."
     }
   },
   "models": {

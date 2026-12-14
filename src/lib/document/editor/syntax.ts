@@ -41,12 +41,22 @@ function transform(node: MdNode): void {
   });
 }
 
+/**
+ * Timestamps and pauses are written as they were. `peek` tells the text
+ * before them that no "[" follows; otherwise a line break right before one
+ * would be written as a space (a line starting with "[" could begin a link
+ * definition, which ours never do).
+ */
+const bracketed = Object.assign((node: MdNode) => `[${node.value ?? ""}]`, { peek: () => "_" });
+
 export const remarkTranscript = $remark("remarkTranscript", () =>
   function (this: unknown) {
     const data = (this as { data: () => { toMarkdownExtensions?: unknown[] } }).data();
     data.toMarkdownExtensions ??= [];
     data.toMarkdownExtensions.push({
       handlers: {
+        timestamp: bracketed,
+        pause: bracketed,
         uncertain(
           node: MdNode,
           _parent: unknown,
@@ -83,9 +93,9 @@ export const timestampSchema = $nodeSchema("timestamp", () => ({
   },
   toMarkdown: {
     match: (node) => node.type.name === "timestamp",
-    // An html node is written verbatim, so the brackets are not escaped.
+    // Our own handler writes it verbatim, so the brackets are not escaped.
     runner: (state, node) => {
-      state.addNode("html", undefined, `[${node.attrs.value}]`);
+      state.addNode("timestamp", undefined, node.attrs.value as string);
     },
   },
 }));
@@ -113,7 +123,7 @@ export const pauseSchema = $nodeSchema("pause", () => ({
   toMarkdown: {
     match: (node) => node.type.name === "pause",
     runner: (state, node) => {
-      state.addNode("html", undefined, `[${node.attrs.value}]`);
+      state.addNode("pause", undefined, node.attrs.value as string);
     },
   },
 }));

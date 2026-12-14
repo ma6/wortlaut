@@ -66,6 +66,10 @@ Installing with Homebrew is planned.
    - **Glossary:** technical terms, product names and other names, one per
      line. Wortlaut passes them to the speech recognition so it spells them
      right.
+   - **Reading aids:** words the recognition was unsure about are marked
+     `==like this==` (probability below 50 % by default), silences of 3
+     seconds or more appear as `[Pause 6 s]`. You can change both
+     thresholds or turn them off.
 
    Then click **Transcribe**.
 4. **Add the interview details.** Under **Interview**, enter the study, the
@@ -127,6 +131,9 @@ transcription:
   glossary:
     - Checkout
     - Wunschliste
+  reading_aids:
+    uncertain_below: 0.5
+    pauses_from: 3
   diarization: sherpa-onnx (pyannote-segmentation-3.0, campplus-voxceleb)
   app: Wortlaut 0.1.0
   created: "2026-12-14T17:30:00+01:00"
@@ -136,7 +143,7 @@ transcription:
 Erzähl mal, wie du normalerweise einkaufst.
 
 **Łucja Wiśniewska** [00:00:11]
-Also meistens schaue ich zuerst in die Wunschliste.
+Also meistens [Pause 4 s] schaue ich zuerst in die ==Wunschliste==.
 ```
 
 - The block between `---` lines is YAML front matter with facts about the
@@ -150,7 +157,10 @@ Also meistens schaue ich zuerst in die Wunschliste.
 - `talk_time` is how long a person spoke, `talk_share` the same as a
   fraction of the recording (0.3 = 30 %). The rest is pauses and overlap.
 - `transcription` says how the transcript was made: `mode` is `verbatim`
-  or `smoothed`, `glossary` lists the terms you gave.
+  or `smoothed`, `glossary` lists the terms you gave, `reading_aids` the
+  thresholds for uncertain words and pauses (left out when turned off).
+- `==word==` marks a word the recognition was unsure about; Obsidian and
+  many editors show it highlighted. `[Pause 4 s]` is a silence.
 - `role` is `moderator`, `participant` or `observer`, and is left out if you
   don't set one.
 - Each paragraph starts with the person and the time it begins (`hh:mm:ss`).

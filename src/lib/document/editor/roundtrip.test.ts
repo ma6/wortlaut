@@ -6,6 +6,7 @@ import { getMarkdown } from "@milkdown/kit/utils";
 import named from "../../export/__snapshots__/named.md?raw";
 import unnamed from "../../export/__snapshots__/unnamed.md?raw";
 import plain from "../../export/__snapshots__/plain.md?raw";
+import aids from "../../export/__snapshots__/aids.md?raw";
 import { splitDocument } from "../frontmatter";
 import { transcriptSyntax } from "./syntax";
 import { renameSpeakerInDoc } from "./rename";
@@ -32,6 +33,7 @@ const bodies = {
   named: splitDocument(named).body,
   unnamed: splitDocument(unnamed).body,
   plain: splitDocument(plain).body,
+  aids: splitDocument(aids).body,
   special: [
     "",
     "**Søren \\*Kühn\\*** [00:00:03]",

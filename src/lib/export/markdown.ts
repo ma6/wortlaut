@@ -6,7 +6,7 @@ import { formatTimestamp } from "../format";
 import type { Locale } from "../i18n/index.svelte";
 import type { Merged, Transcript, Turn } from "../transcribe/types";
 import type { TranscriptionOptions } from "../options";
-import { removeFillers, type Token } from "./fillers";
+import { renderTurnText } from "./turntext";
 import type { Interview } from "./interview";
 import { displayName, speakers, type Person } from "./people";
 
@@ -64,11 +64,16 @@ export function renderMarkdown(input: ExportInput): string {
       talk_share: Math.round(s.talkShare * 100) / 100,
     }));
   }
-  const { mode, glossary } = input.options;
+  const { mode, glossary, uncertainBelow, pausesFrom } = input.options;
+  const readingAids = {
+    ...(uncertainBelow !== null ? { uncertain_below: uncertainBelow } : {}),
+    ...(pausesFrom !== null ? { pauses_from: pausesFrom } : {}),
+  };
   front.transcription = {
     model: transcript.model,
     mode,
     ...(glossary.length > 0 ? { glossary: [...glossary] } : {}),
+    ...(Object.keys(readingAids).length > 0 ? { reading_aids: readingAids } : {}),
     ...(withSpeakers ? { diarization: DIARIZATION } : {}),
     app: `Wortlaut ${input.appVersion}`,
     created: input.created,
@@ -80,23 +85,20 @@ export function renderMarkdown(input: ExportInput): string {
 
   const names = new Map(people.map((p) => [p.speaker, boldSafe(displayName(p, locale))]));
   const body = merged.turns
-    .map((turn) => {
+    .map((turn, i) => {
       const stamp = `[${formatTimestamp(turn.start)}]`;
       const head =
         turn.speaker === null ? stamp : `**${names.get(turn.speaker) ?? `Person ${turn.speaker + 1}`}** ${stamp}`;
-      return `${head}\n${turnText(turn, input.options, transcript.language)}`;
+      const previousEnd = i > 0 ? merged.turns[i - 1].end : null;
+      return `${head}\n${turnText(turn, input.options, transcript.language, previousEnd)}`;
     })
     .join("\n\n");
 
   return `---\n${yaml}---\n\n${body}\n`;
 }
 
-/** The words of a turn as text, without fillers in smoothed mode. */
-function turnText(turn: Turn, options: TranscriptionOptions, language: string | null): string {
-  let tokens: Token[] = turn.words.length > 0 ? turn.words : turn.text.trim().split(/\s+/).map((text) => ({ text }));
-  if (options.mode === "smoothed") tokens = removeFillers(tokens, language);
-  return tokens
-    .map((t) => t.text)
-    .join(" ")
-    .trim();
+/** Words of the turn with timing; turns from tests may only have text. */
+function turnText(turn: Turn, options: TranscriptionOptions, language: string | null, previousEnd: number | null) {
+  const words = turn.words.length > 0 ? turn.words : turn.text.trim().split(/\s+/).map((text) => ({ text }));
+  return renderTurnText(words, options, language, previousEnd);
 }

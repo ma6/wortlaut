@@ -81,6 +81,15 @@
     "glossary": {
       "label": "Glossar",
       "hint": "Fachbegriffe, Produkt- und Eigennamen, die richtig geschrieben werden sollen. Einer pro Zeile."
+    },
+    "aids": {
+      "label": "Lesehilfen",
+      "uncertain": "Unsichere Stellen markieren",
+      "uncertainBelow": "Wahrscheinlichkeit unter",
+      "pauses": "Pausen einfügen",
+      "pausesFrom": "ab",
+      "seconds": "Sekunden",
+      "hint": "Unsichere Wörter erscheinen als ==Wort==, Pausen als [Pause 6 s]. So findest du schnell, was du prüfen solltest."
     }
   },
   "models": {

@@ -118,6 +118,9 @@ auftauchen.
 | Geglättet | smoothed | Modus: Füllwörter werden beim Speichern entfernt |
 | Füllwort | filler word | „äh“, „ähm“, „uh“, „um“ und Ähnliches |
 | Weitere Optionen | more options | aufklappbarer Bereich vor dem Transkribieren |
+| Lesehilfen | reading aids | unsichere Stellen und Pausen im Text |
+| Unsichere Stelle | uncertain word | Wort, bei dem die Erkennung unsicher war, im Text `==Wort==` |
+| Pause | pause | Stille ab einer Schwelle, im Text `[Pause 6 s]` |
 | Modell | model | das Spracherkennungsmodell (z. B. large-v3-turbo) |
 | Eingabesprache | input language | die Sprache, die in der Aufnahme gesprochen wird |
 | Erkannte Sprache | detected language | die Eingabesprache, die die App selbst bestimmt hat |

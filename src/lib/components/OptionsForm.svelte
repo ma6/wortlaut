@@ -2,7 +2,7 @@
   // The options of one transcription: mode, glossary … Used before
   // transcribing and, with #13, to edit profiles.
   import { t } from "$lib/i18n/index.svelte";
-  import { MODES, parseGlossary, type TranscriptionOptions } from "$lib/options";
+  import { DEFAULT_OPTIONS, MODES, parseGlossary, type TranscriptionOptions } from "$lib/options";
 
   interface Props {
     options: TranscriptionOptions;
@@ -12,6 +12,12 @@
   }
 
   let { options, id, onchange }: Props = $props();
+
+  /** A number from the field, or the old value while it is not one. */
+  function number(value: string, min: number, max: number, fallback: number): number {
+    const n = Number(value.replace(",", "."));
+    return Number.isFinite(n) && n >= min && n <= max ? n : fallback;
+  }
 </script>
 
 <div class="options">
@@ -46,6 +52,62 @@
     ></textarea>
     <p class="field__hint" id="{id}-glossary-hint">{t("options.glossary.hint")}</p>
   </div>
+
+  <fieldset class="field">
+    <legend class="field__label">{t("options.aids.label")}</legend>
+    <div class="aid">
+      <label>
+        <input
+          type="checkbox"
+          checked={options.uncertainBelow !== null}
+          onchange={(e) =>
+            onchange({ uncertainBelow: e.currentTarget.checked ? DEFAULT_OPTIONS.uncertainBelow : null })}
+        />
+        {t("options.aids.uncertain")}
+      </label>
+      {#if options.uncertainBelow !== null}
+        {@const below = options.uncertainBelow}
+        <label class="amount">
+          {t("options.aids.uncertainBelow")}
+          <input
+            type="number"
+            min="5"
+            max="95"
+            step="5"
+            value={Math.round(below * 100)}
+            onchange={(e) => onchange({ uncertainBelow: number(e.currentTarget.value, 5, 95, below * 100) / 100 })}
+          />
+          %
+        </label>
+      {/if}
+    </div>
+    <div class="aid">
+      <label>
+        <input
+          type="checkbox"
+          checked={options.pausesFrom !== null}
+          onchange={(e) => onchange({ pausesFrom: e.currentTarget.checked ? DEFAULT_OPTIONS.pausesFrom : null })}
+        />
+        {t("options.aids.pauses")}
+      </label>
+      {#if options.pausesFrom !== null}
+        {@const from = options.pausesFrom}
+        <label class="amount">
+          {t("options.aids.pausesFrom")}
+          <input
+            type="number"
+            min="1"
+            max="60"
+            step="1"
+            value={from}
+            onchange={(e) => onchange({ pausesFrom: Math.round(number(e.currentTarget.value, 1, 60, from)) })}
+          />
+          {t("options.aids.seconds")}
+        </label>
+      {/if}
+    </div>
+    <p class="field__hint">{t("options.aids.hint")}</p>
+  </fieldset>
 </div>
 
 <style>
@@ -53,6 +115,24 @@
     display: grid;
     gap: var(--space-4);
     text-align: left;
+  }
+
+  .aid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+  }
+
+  .amount {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--text-secondary);
+  }
+
+  .amount input {
+    width: 4.5em;
   }
 
   textarea {

@@ -129,6 +129,14 @@ dauert das einige Minuten.
   „Geglättet“ entfernt Füllwörter erst beim Export
   (`src/lib/export/fillers.ts`, Listen je Sprache); der Zwischenstand behält
   sie.
+- **Lesehilfen (#11):** `src/lib/export/turntext.ts` setzt jeden
+  Redebeitrag aus seinen Wörtern zusammen. Wörter unter der Schwelle
+  (Standard 0,5) werden `==Wort==`, Nachbarn teilen sich eine Markierung,
+  Satzzeichen bleiben außen. Lücken ab der Schwelle (Standard 3 s) werden
+  `[Pause 6 s]`; eine Pause vor einem Sprecherwechsel steht am Anfang des
+  nächsten Beitrags. Die Lücken werden vor dem Entfernen der Füllwörter
+  gemessen, damit ein gestrichenes „ähm“ keine Pause wird. Im Front-Matter
+  steht `reading_aids` mit den Schwellen.
 - Das geladene Modell bleibt im Speicher, bis ein anderes gebraucht wird.
 - Spracherkennung (`detect_language`): Whisper selbst hört nur die ersten
   30 Sekunden. Die App nimmt stattdessen bis zu fünf 30-Sekunden-Fenster bei
@@ -229,9 +237,12 @@ Die `.md` ist immer die maßgebliche Fassung.
   zurückgeschrieben. Milkdown läuft mit `preserveSourceCtx`: Jeder Block,
   der nicht bearbeitet wurde, bleibt Byte für Byte gleich.
 - **Eigene Syntax** (`src/lib/document/editor/syntax.ts`): Zeitstempel
-  `[00:12:34]` und Pausen `[Pause 6 s]` sind eigene Inline-Knoten, die als
-  `html` geschrieben werden. Sonst würde remark die Klammern maskieren
-  (`\[`). `==unsicher==` ist eine Markierung. Die Round-trip-Tests in
+  `[00:12:34]` und Pausen `[Pause 6 s]` sind eigene Inline-Knoten mit
+  eigenem remark-Handler, der sie wörtlich schreibt. Sonst würde remark die
+  Klammern maskieren (`\[`). Der Handler hat ein `peek`, damit ein
+  Zeilenumbruch direkt davor nicht zum Leerzeichen wird (remark hält eine
+  Zeile, die mit `[` beginnt, sonst für eine mögliche Linkdefinition).
+  `==unsicher==` ist eine Markierung. Die Round-trip-Tests in
   `roundtrip.test.ts` laufen mit `happy-dom`.
 - **Umbenennen** ändert das Front-Matter und alle Kopfzeilen
   `**Name** [hh:mm:ss]` als ein Schritt (`rename.ts`), also mit

@@ -116,4 +116,27 @@ describe("speakers", () => {
     const verbatim = renderMarkdown(input(defaultPeople(fillers), { merged: fillers }));
     expect(verbatim).toContain("Ähm, also ich hab, äh, keine Ahnung.");
   });
+
+  it("marks uncertain words and pauses from the words", async () => {
+    const w = (text: string, start: number, end: number, probability = 0.9) => ({ text, start, end, probability });
+    const aids: Merged = {
+      turns: [
+        { speaker: 0, start: 3, end: 6, text: "", words: [w("Erzähl", 3, 3.5), w("mal.", 3.5, 4), w("Und?", 4.2, 6, 0.3)] },
+        {
+          speaker: 1,
+          start: 11,
+          end: 20,
+          text: "",
+          words: [w("Also", 11, 12), w("die", 16.5, 17, 0.2), w("Wunschliste.", 17, 18, 0.4)],
+        },
+      ],
+      speakers: merged.speakers,
+    };
+    const md = renderMarkdown(input(defaultPeople(aids), { merged: aids }));
+    await expect(md).toMatchFileSnapshot("__snapshots__/aids.md");
+    const off = { ...DEFAULT_OPTIONS, uncertainBelow: null, pausesFrom: null };
+    const plainText = renderMarkdown(input(defaultPeople(aids), { merged: aids, options: off }));
+    expect(plainText).toContain("\nAlso die Wunschliste.\n");
+    expect(plainText).not.toContain("reading_aids");
+  });
 });
