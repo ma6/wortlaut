@@ -1,5 +1,6 @@
 // Transcript syntax for Milkdown: timestamps `[00:12:34]`, pauses
-// `[Pause 6 s]` and uncertain words `==word==`. Without these, remark would
+// `[Pause 6 s]`, uncertain words `==word==` and other bracketed notes such
+// as placeholders from pseudonymising (`[Firma]`, #12). Without these, remark would
 // escape the brackets (`\[00:12:34]`) when a block is written again.
 
 import { $markSchema, $nodeSchema, $remark } from "@milkdown/kit/utils";
@@ -11,7 +12,7 @@ interface MdNode {
   [key: string]: unknown;
 }
 
-const TOKENS = /\[(\d{2}:\d{2}:\d{2})\]|\[([Pp]ause [^\]\n]+)\]|==([^=\n]+)==/g;
+const TOKENS = /\[(\d{2}:\d{2}:\d{2})\]|\[([Pp]ause [^\]\n]+)\]|==([^=\n]+)==|\[([^\]\n[]{1,60})\](?![([:])/g;
 
 /** Splits one text value into text, timestamp, pause and uncertain nodes. */
 export function splitText(value: string): MdNode[] {
@@ -22,6 +23,7 @@ export function splitText(value: string): MdNode[] {
     if (at > last) out.push({ type: "text", value: value.slice(last, at) });
     if (m[1]) out.push({ type: "timestamp", value: m[1] });
     else if (m[2]) out.push({ type: "pause", value: m[2] });
+    else if (m[4]) out.push({ type: "note", value: m[4] });
     else out.push({ type: "uncertain", children: [{ type: "text", value: m[3] }] });
     last = at + m[0].length;
   }
@@ -57,6 +59,7 @@ export const remarkTranscript = $remark("remarkTranscript", () =>
       handlers: {
         timestamp: bracketed,
         pause: bracketed,
+        note: bracketed,
         uncertain(
           node: MdNode,
           _parent: unknown,
@@ -128,6 +131,34 @@ export const pauseSchema = $nodeSchema("pause", () => ({
   },
 }));
 
+/** `[Firma]`, `[lacht]`: a note or placeholder in brackets, kept as written. */
+export const noteSchema = $nodeSchema("note", () => ({
+  group: "inline",
+  inline: true,
+  atom: true,
+  selectable: true,
+  attrs: { value: { default: "", validate: "string" } },
+  toDOM: (node) => ["span", { class: "note", "data-type": "note" }, `[${node.attrs.value}]`],
+  parseDOM: [
+    {
+      tag: 'span[data-type="note"]',
+      getAttrs: (dom) => ({ value: (dom as HTMLElement).textContent?.replace(/^\[|\]$/g, "") ?? "" }),
+    },
+  ],
+  parseMarkdown: {
+    match: (node) => node.type === "note",
+    runner: (state, node, type) => {
+      state.addNode(type, { value: node.value as string });
+    },
+  },
+  toMarkdown: {
+    match: (node) => node.type.name === "note",
+    runner: (state, node) => {
+      state.addNode("note", undefined, node.attrs.value as string);
+    },
+  },
+}));
+
 /** `==word==`: a word the recognition was unsure about (#11). */
 export const uncertainSchema = $markSchema("uncertain", () => ({
   parseDOM: [{ tag: "mark" }],
@@ -148,4 +179,4 @@ export const uncertainSchema = $markSchema("uncertain", () => ({
   },
 }));
 
-export const transcriptSyntax = [remarkTranscript, timestampSchema, pauseSchema, uncertainSchema].flat();
+export const transcriptSyntax = [remarkTranscript, timestampSchema, pauseSchema, noteSchema, uncertainSchema].flat();

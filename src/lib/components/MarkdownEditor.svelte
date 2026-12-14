@@ -122,6 +122,10 @@
     color: var(--text-secondary);
   }
 
+  .editor :global(.note) {
+    color: var(--text-secondary);
+  }
+
   .editor :global(.ProseMirror-selectednode) {
     outline: var(--border-width) solid var(--accent);
     border-radius: var(--radius-sm);

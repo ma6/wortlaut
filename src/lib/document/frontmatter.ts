@@ -33,6 +33,7 @@ export interface Speaker {
 /** Top-level keys in the order the export writes them (#9). */
 export const KEY_ORDER = [
   "title",
+  "pseudonymized",
   "study",
   "participant",
   "moderator",
@@ -42,7 +43,14 @@ export const KEY_ORDER = [
   "language",
   "speakers",
   "transcription",
+  "pseudonyms",
 ] as const;
+
+/** A term to replace when pseudonymising (#12), kept in the original. */
+export interface OwnTerm {
+  term: string;
+  placeholder: string;
+}
 
 /** The interview details, editable in the editor (#9). */
 export type InterviewKey = keyof Interview;
@@ -115,17 +123,22 @@ export class FrontMatter {
    * Sets a top-level field; empty text removes it. A new key goes where the
    * export would put it, unknown keys stay where they are.
    */
-  setField(key: (typeof KEY_ORDER)[number], value: string | null): void {
-    const text = value?.trim() ?? "";
-    if (text === "") {
+  setField(key: (typeof KEY_ORDER)[number], value: string | boolean | OwnTerm[] | null): void {
+    const text = typeof value === "string" ? value.trim() : value;
+    if (text === "" || text === null || (Array.isArray(text) && text.length === 0)) {
       if (this.doc.has(key)) {
         this.doc.delete(key);
         this.changed = true;
       }
       return;
     }
-    if (this.doc.has(key)) {
+    if (this.doc.has(key) && !Array.isArray(text)) {
       this.set([key], text);
+      return;
+    }
+    if (this.doc.has(key)) {
+      this.doc.set(key, this.doc.createNode(text));
+      this.changed = true;
       return;
     }
     if (!isMap(this.doc.contents)) this.doc.contents = this.doc.createNode({});
@@ -133,10 +146,42 @@ export class FrontMatter {
     if (!isMap(map)) return;
     const later = new Set<string>(KEY_ORDER.slice(KEY_ORDER.indexOf(key) + 1));
     const at = map.items.findIndex((pair) => later.has(String((pair.key as { value?: unknown })?.value ?? pair.key)));
-    const pair = this.doc.createPair(key, text);
+    const pair = this.doc.createPair(key, Array.isArray(text) ? this.doc.createNode(text) : text);
     if (at === -1) map.items.push(pair);
     else map.items.splice(at, 0, pair);
     this.changed = true;
+  }
+
+  /** Own terms for pseudonymising (#12); broken entries are skipped. */
+  pseudonyms(): OwnTerm[] {
+    const value = this.doc.toJS()?.pseudonyms;
+    if (!Array.isArray(value)) return [];
+    return value.flatMap((v: unknown) => {
+      const { term, placeholder } = (v ?? {}) as Record<string, unknown>;
+      return typeof term === "string" && term.trim() && typeof placeholder === "string"
+        ? [{ term: term.trim(), placeholder: placeholder.trim() }]
+        : [];
+    });
+  }
+
+  /** Any value by path, e.g. ["transcription", "glossary"]. */
+  get(path: unknown[]): unknown {
+    const node = this.doc.getIn(path, true);
+    return node && typeof node === "object" && "toJSON" in node
+      ? (node as { toJSON: () => unknown }).toJSON()
+      : this.doc.getIn(path);
+  }
+
+  setIn(path: unknown[], value: unknown): void {
+    this.doc.setIn(path, typeof value === "object" && value !== null ? this.doc.createNode(value) : value);
+    this.changed = true;
+  }
+
+  deleteIn(path: unknown[]): void {
+    if (this.doc.hasIn(path)) {
+      this.doc.deleteIn(path);
+      this.changed = true;
+    }
   }
 
   setRole(index: number, role: Role | null): void {

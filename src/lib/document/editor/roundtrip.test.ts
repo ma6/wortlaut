@@ -42,6 +42,9 @@ const bodies = {
     "**Łucja Wiśniewska** [01:02:03]",
     "Also #1 ist _wichtig_, 2 > 1, und `code` bleibt.",
     "",
+    "**P07** [01:02:04]",
+    "Ich arbeite bei [Firma] mit [Person A]. [lacht] Ein [Link](https://example.org) bleibt.",
+    "",
   ].join("\n"),
 };
 

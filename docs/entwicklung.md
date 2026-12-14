@@ -272,6 +272,31 @@ im Editor aus dem Text (`turns.ts` liest die Kopfzeilen
 - Angezeigt unter leeren Namensfeldern (`NameHint.svelte`), im Editor nur
   bei „Person n“. Übernommen wird erst per Klick.
 
+## Pseudonymisierung
+
+`src/lib/pseudonym/pseudonym.ts` (rein, getestet) macht aus einem
+Transkript eine pseudonymisierte Kopie (#12). Das Original wird nur
+gelesen; nur eigene Begriffe werden dort unter `pseudonyms:` gespeichert.
+
+- **Pseudonym pro Person:** die ID der teilnehmenden Person, sonst die
+  Rolle in der Sprache der App, bei mehrfacher Rolle nummeriert
+  („Moderation 1“, „Moderation 2“), ohne Rolle „Person n“.
+- **Begriffe** (`buildTerms`): Namen der Personen mit Vor- und Nachnamen
+  allein (ohne „von“, „de“ …), Namen aus der Vorstellung (#34), eigene
+  Begriffe, dann Funde des Modells (Personen „Person A, B …“,
+  Organisationen, Orte). Schon abgedeckte Funde fallen weg.
+- **Fundstellen** (`findOccurrences`): ganze Wörter, längere Schreibweisen
+  zuerst, Genitiv („Sørens“, „Søren's“) gehört zum Treffer. Kopfzeilen
+  `**Name** [hh:mm:ss]` werden nicht als Fundstelle geführt, sondern als
+  Ganzes ersetzt.
+- **Kopie** (`pseudonymise`): Platzhalter in eckigen Klammern im Text,
+  ohne Klammern in Kopfzeilen und `speakers`. `source` und `pseudonyms`
+  entfallen, `moderator` wird zum Pseudonym, ein Titel mit Namen oder dem
+  Dateinamen wird „Interview P07“, Glossareinträge mit Namen fallen weg,
+  dazu kommt `pseudonymized: true`.
+- Der Editor bewahrt `[Firma]` und andere Anmerkungen in Klammern als
+  eigenen Knoten (`note` in `syntax.ts`), damit remark sie nicht maskiert.
+
 ## Editor
 
 Gespeicherte Transkripte öffnet `TranscriptEditor.svelte`: Metadaten als
