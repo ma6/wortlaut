@@ -1,0 +1,100 @@
+# Sprache und Texte
+
+Alle Texte der App (Oberfläche, Menü, Fehlermeldungen und Export) folgen dem
+[Writing-Guide von Dessau](https://dessau.ma6.me/libs/dessau/reference/writing.html).
+Diese Datei fasst die Regeln für dieses Projekt zusammen und legt fest, was
+Dessau dem Produkt überlässt (Ebene 3: Produkt-Stimme).
+
+Die Texte liegen in [`src/lib/i18n/de.json`](../src/lib/i18n/de.json) und
+[`src/lib/i18n/en.json`](../src/lib/i18n/en.json). Die Texte des nativen Menüs
+stehen in [`src-tauri/src/menu.rs`](../src-tauri/src/menu.rs).
+
+## Produkt-Stimme (Festlegungen für dieses Projekt)
+
+- **Anrede:** „Du“, kollegial. Auf Englisch knapp und direkt mit „you“.
+  Die Anrede wird nie gemischt.
+- **Ton:** ruhig und sachlich. Keine Ausrufezeichen, keine Alarmwörter,
+  kein „leider“, keine Schuldzuweisung.
+- **Sprachen:** Deutsch und Englisch. Jeder Text existiert in beiden
+  Dateien, ein Test prüft das.
+
+## Regeln aus Dessau, kurz
+
+1. Klar statt originell: ein Gedanke pro Satz, aktiv, konkret.
+2. Nur so viel Text, wie die Entscheidung braucht.
+3. Ein Begriff pro Konzept (siehe Glossar unten), keine Synonyme zur
+   Abwechslung.
+4. Beschreiben, was die Person tut oder erlebt, nicht was das System tut.
+   „Dein Transkript ist gespeichert“, nicht „Das System hat … persistiert“.
+5. Sagen, was als Nächstes zu tun ist, besonders bei Fehlern und leeren
+   Zuständen.
+6. Keine Großbuchstaben als Gestaltungsmittel.
+7. Geschlechtergerecht: neutrale Begriffe („Nutzende“, „Teilnehmende
+   Person“, „wer eine Datei öffnet …“). Kein generisches Maskulinum.
+   Gendersternchen nur als Notlösung. Englisch: singular „they“.
+
+## Elemente
+
+| Element | Regel | Beispiel |
+|---|---|---|
+| Button | Verb, das die Handlung nennt. Kein „OK“, „Ja“, „Bestätigen“. | „Transkript speichern“ |
+| Button mit Folgeschritt | endet mit „…“ | „Einstellungen …“, „Datei auswählen …“ |
+| Beschriftung | Nomen, keine Frage, nie nur Platzhalter | „Sprache der Oberfläche“ |
+| Pflichtfeld | in Worten markieren: „(erforderlich)“ | |
+| Hinweis | Regel oder Format vorher nennen, nicht die Beschriftung wiederholen | „Gilt für alle Fenster und das Menü.“ |
+| Fehler | erst was nicht geht, dann was zu tun ist; sagen, ob Eingaben erhalten bleiben | „Diese Datei enthält keine Tonspur. Wähle eine Audio- oder Videodatei mit Ton.“ |
+| Laden | sagen, was passiert, und in der Live-Region ansagen | „Tonspur wird umgewandelt …“ |
+| Leerer Zustand | Zweck erklären und erste Handlung anbieten | „Noch kein Transkript …“ |
+| Löschen | kein „Sind Sie sicher?“; Umfang und Folge nennen; Abbrechen sagt, was stattdessen passiert | „Profil ‚Onboarding‘ löschen“ / „Profil behalten“ |
+| Erfolg | bestätigen, was passiert ist und wo das Ergebnis liegt | „Transkript gespeichert in Interviews/P07.md“ |
+
+## Zahlen, Zeiten, Größen
+
+Immer über [`src/lib/format.ts`](../src/lib/format.ts), nie von Hand:
+
+- Zahlen und Prozente mit den Trennzeichen der Sprache.
+- Zwischen Zahl und Einheit steht ein schmales geschütztes Leerzeichen
+  (U+202F). Nicht „aufräumen“.
+- 24-Stunden-Zeit in beiden Sprachen.
+- Zeitstempel im Transkript immer als `hh:mm:ss`.
+- Im Front-Matter des Exports stehen maschinenlesbare Werte (ISO-Datum,
+  Anteil als Bruch), nicht formatierte.
+
+## Barrierefreiheit in Texten
+
+- Linktext sagt, wohin der Link führt. Nie „hier klicken“.
+- Der zugängliche Name enthält die sichtbare Beschriftung.
+- Steuerelemente nur mit Symbol brauchen einen zugänglichen Namen.
+- Jeder Status hat ein Wort, nie nur eine Farbe oder einen Punkt.
+- Keine Verweise auf Positionen („der Kasten rechts“).
+- Fachbegriffe beim ersten Auftreten erklären.
+
+## Beispieldaten
+
+Erfundene Namen mit Umlauten und Sonderzeichen, etwa „Søren Kühn“ oder
+„Łucja Wiśniewska“. Nie echte Personen, auch nicht in Tests, Screenshots oder
+Commit-Nachrichten. Kein Lorem ipsum.
+
+## Glossar
+
+Ein Begriff pro Konzept. Neue Begriffe hier eintragen, bevor sie in der App
+auftauchen.
+
+| Deutsch | Englisch | Bedeutung |
+|---|---|---|
+| Transkript | transcript | das Ergebnis: Text mit Personen und Zeitstempeln |
+| Aufnahme | recording | die Audio- oder Videodatei, die transkribiert wird |
+| Tonspur | audio track | die Audiospur in einer Aufnahme |
+| Person | speaker | eine erkannte sprechende Person („Person 1“) |
+| Sprechende | speakers | alle Personen eines Transkripts |
+| Rolle | role | Moderation, Teilnehmende Person, Beobachtung |
+| Moderation | moderator | wer das Interview führt |
+| Teilnehmende Person | participant | wer interviewt wird |
+| Beobachtung | observer | wer zuhört, ohne zu führen |
+| Studie | study | Projekt, zu dem Interviews gehören |
+| Profil | profile | gespeicherte Sammlung von Optionen |
+| Glossar | glossary | Fachbegriffe, die die Erkennung verbessern |
+| Modell | model | das Spracherkennungsmodell (z. B. large-v3-turbo) |
+| Eingabesprache | input language | die Sprache, die in der Aufnahme gesprochen wird |
+| Sprache der Oberfläche | interface language | die Sprache der App selbst |
+| Darstellung | appearance | hell, dunkel oder wie das System |

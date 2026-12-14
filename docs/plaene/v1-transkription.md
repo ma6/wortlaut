@@ -312,6 +312,10 @@ Für später, als eigene Tickets ohne Umsetzung jetzt:
   Der Mehraufwand ist klein, solange v1 plattformneutral bleibt (siehe
   Regel unten). Der eigentliche Aufwand ist das Testen in einer Linux-VM.
 - **#22 Intel-Support.**
+- **#23 Installation über Homebrew:** eigener Tap `ma6/homebrew-tap` mit
+  Cask, gespeist aus GitHub-Releases (manueller Release-Workflow). Ohne
+  Notarisierung fragt macOS beim ersten Start nach; für die offizielle
+  Homebrew-Sammlung wäre Notarisierung nötig.
 
 **Regel für v1, damit Windows und Linux billig bleiben:** keine
 Mac-exklusiven APIs ohne Ersatz. Vibrancy, Menüleiste und Benachrichtigungen
