@@ -60,7 +60,16 @@ eintragen, Skript ausführen.
 
 Die Modelle werden nicht mit der App ausgeliefert, sondern in den
 Einstellungen geladen, nach `<App-Daten>/models/`, unter macOS
-`~/Library/Application Support/me.ma6.text-transcription/models/`.
+`~/Library/Application Support/me.ma6.wortlaut/models/`.
+
+Bis #28 hieß die App „text-transcription“ und speicherte unter
+`me.ma6.text-transcription`. Auf einem Rechner, auf dem sie damals lief,
+einmal umziehen, damit Modelle und Einstellungen erhalten bleiben:
+
+```sh
+mv ~/Library/Application\ Support/me.ma6.text-transcription \
+   ~/Library/Application\ Support/me.ma6.wortlaut
+```
 
 - Katalog mit URL, Größe, SHA-256 und Lizenz: `src-tauri/src/models.rs`
   (`CATALOG`). Ein neues Modell braucht alle vier Angaben; ein Test prüft

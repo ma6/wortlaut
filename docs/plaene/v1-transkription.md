@@ -402,7 +402,7 @@ MIT ist mit allen verwendeten Teilen vereinbar. Geprüft:
   - `cargo-about` erzeugt `THIRD_PARTY_NOTICES.md`.
 
   Läuft lokal per `scripts/check-licenses.sh`, kein CI nötig.
-- **In der App:** „Über text-transcription“ zeigt die eigene MIT-Lizenz
+- **In der App:** „Über Wortlaut“ zeigt die eigene MIT-Lizenz
   und die Drittlizenzen.
 - **Copyright-Zeile in `LICENSE`:** der Name aus dem GitHub-Profil
   (`gh api user`); fehlt er dort, frage ich nach.
@@ -445,9 +445,9 @@ Kein Deploy-Workflow. Gebaut wird lokal als `.dmg`. Ein GitHub-Release-Workflow
 
 ## Entscheidungen zu den früheren offenen Fragen
 
-1. **App-Name:** vorerst der Arbeitstitel „text-transcription“. Der Name
-   steht nur in `tauri.conf.json`, ein späteres Umbenennen ist ein
-   kleines Ticket.
+1. **App-Name:** „Wortlaut“ (#28), in allen Sprachen gleich. Bundle-Identifier
+   `me.ma6.wortlaut`. Bis dahin hieß die App mit Arbeitstitel
+   „text-transcription“.
 2. **Signieren:** kein Developer-Account. Die App wird nur ad hoc signiert
    (`codesign -s -`, das macht Tauri automatisch), damit macOS sie auf Apple
    Silicon nicht als „beschädigt“ meldet. Beim ersten Start: Rechtsklick →

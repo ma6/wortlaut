@@ -1,4 +1,4 @@
-# text-transcription
+# Wortlaut
 
 Desktop-App (Tauri 2 + Svelte + Rust), die UX-Interviews lokal transkribiert
 und als Markdown ablegt. Fokus macOS (Apple Silicon); Windows und Linux sind

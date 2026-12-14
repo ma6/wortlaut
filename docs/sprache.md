@@ -82,6 +82,7 @@ auftauchen.
 
 | Deutsch | Englisch | Bedeutung |
 |---|---|---|
+| Wortlaut | Wortlaut | Name der App, in allen Sprachen gleich, wird nicht übersetzt |
 | Transkript | transcript | das Ergebnis: Text mit Personen und Zeitstempeln |
 | Transkription | transcription | der Vorgang, der aus einer Aufnahme Text macht; Verb „transkribieren“ |
 | Erkannter Text | recognised text | der Text direkt nach der Transkription, noch ohne Personen |

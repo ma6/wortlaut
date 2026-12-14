@@ -1,4 +1,4 @@
-# text-transcription
+# Wortlaut
 
 Desktop-App, die Audio- und Videoaufnahmen von Interviews lokal transkribiert
 und als Markdown ablegt, mit Sprechertrennung und benennbaren Personen.
