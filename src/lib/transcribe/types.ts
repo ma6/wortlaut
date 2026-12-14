@@ -5,6 +5,8 @@ export interface Options {
   model: string;
   /** ISO 639-1 code; null detects the language. */
   language: string | null;
+  /** Filler words and glossary for whisper (#10), see prompt.ts. */
+  prompt: string | null;
 }
 
 export interface Word {

@@ -11,6 +11,7 @@
   import { detectPlatform } from "$lib/platform";
   import PeopleList from "./PeopleList.svelte";
   import InterviewForm from "./InterviewForm.svelte";
+  import OptionsForm from "./OptionsForm.svelte";
   import { languageOptions } from "$lib/languages";
   import { suggestedLanguage } from "$lib/transcribe/text";
   import { errorMessage, extensionOf, fileName, formatList, languageName, trackLabel } from "$lib/import/text";
@@ -251,6 +252,14 @@
           {speakerModelsReady ? t("transcribe.speakers.hint") : t("transcribe.speakers.missing")}
         </p>
       </div>
+      <details class="more-options">
+        <summary>{t("options.title")}</summary>
+        <OptionsForm
+          id="import-options"
+          options={importer.options}
+          onchange={(change) => (importer.options = { ...importer.options, ...change })}
+        />
+      </details>
       {#if !modelReady}
         <p class="text-secondary">{t("transcribe.needsModel", { name: entryName(model, i18n.locale) })}</p>
       {/if}
@@ -408,6 +417,16 @@
     flex: 1;
     display: grid;
     min-height: 0;
+  }
+
+  .more-options {
+    width: min(24rem, 80vw);
+    text-align: left;
+  }
+
+  .more-options summary {
+    cursor: default;
+    margin-bottom: var(--space-3);
   }
 
   .center {

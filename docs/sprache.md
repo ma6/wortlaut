@@ -114,6 +114,10 @@ auftauchen.
 | Öffnen | open | Menü „Ablage“: Aufnahme oder Transkript öffnen |
 | Profil | profile | gespeicherte Sammlung von Optionen |
 | Glossar | glossary | Fachbegriffe, die die Erkennung verbessern |
+| Wörtlich | verbatim | Modus: Füllwörter bleiben im Transkript |
+| Geglättet | smoothed | Modus: Füllwörter werden beim Speichern entfernt |
+| Füllwort | filler word | „äh“, „ähm“, „uh“, „um“ und Ähnliches |
+| Weitere Optionen | more options | aufklappbarer Bereich vor dem Transkribieren |
 | Modell | model | das Spracherkennungsmodell (z. B. large-v3-turbo) |
 | Eingabesprache | input language | die Sprache, die in der Aufnahme gesprochen wird |
 | Erkannte Sprache | detected language | die Eingabesprache, die die App selbst bestimmt hat |

@@ -27,6 +27,17 @@ pub struct Options {
     /// ISO 639-1 code like "de"; None detects the language.
     #[serde(default)]
     pub language: Option<String>,
+    /// Text whisper takes as what was said before (#10): filler words for
+    /// the verbatim mode and the glossary. Built in src/lib/transcribe/prompt.ts.
+    #[serde(default)]
+    pub prompt: Option<String>,
+}
+
+/// The prompt as whisper takes it: without NUL bytes, None if empty.
+pub fn clean_prompt(prompt: Option<&str>) -> Option<String> {
+    let text: String = prompt?.chars().filter(|c| *c != '\0').collect();
+    let text = text.trim();
+    (!text.is_empty()).then(|| text.to_string())
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -369,6 +380,9 @@ pub fn run(
     params.set_n_threads(thread_count());
     params.set_language(Some(options.language.as_deref().unwrap_or("auto")));
     params.set_token_timestamps(true);
+    if let Some(prompt) = clean_prompt(options.prompt.as_deref()) {
+        params.set_initial_prompt(&prompt);
+    }
     params.set_print_special(false);
     params.set_print_progress(false);
     params.set_print_realtime(false);
@@ -702,6 +716,7 @@ mod tests {
             let options = Options {
                 model: model.clone(),
                 language: None,
+                prompt: None,
             };
             let t = run(
                 &ctx,
@@ -774,10 +789,21 @@ mod tests {
         let options = Options {
             model,
             language: Some("de".into()),
+            prompt: None,
         };
         assert_eq!(
             run(&ctx, &samples, &options, cancel, |_| {}),
             Err(TranscribeError::Cancelled)
+        );
+    }
+
+    #[test]
+    fn cleans_the_prompt() {
+        assert_eq!(clean_prompt(None), None);
+        assert_eq!(clean_prompt(Some("  ")), None);
+        assert_eq!(
+            clean_prompt(Some(" Ähm, Checkout\0 ")).as_deref(),
+            Some("Ähm, Checkout")
         );
     }
 }

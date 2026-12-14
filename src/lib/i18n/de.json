@@ -69,6 +69,20 @@
       "multipleFiles": "Leg eine einzelne Datei ab. Mehrere Dateien auf einmal werden noch nicht unterstützt."
     }
   },
+  "options": {
+    "title": "Weitere Optionen",
+    "mode": {
+      "label": "Füllwörter",
+      "verbatim": "Wörtlich",
+      "smoothed": "Geglättet",
+      "verbatimHint": "„Äh“, „ähm“ und Ähnliches bleiben im Transkript.",
+      "smoothedHint": "„Äh“, „ähm“ und Ähnliches werden beim Speichern entfernt. Wörter mit Bedeutung bleiben."
+    },
+    "glossary": {
+      "label": "Glossar",
+      "hint": "Fachbegriffe, Produkt- und Eigennamen, die richtig geschrieben werden sollen. Einer pro Zeile."
+    }
+  },
   "models": {
     "title": "Modelle",
     "intro": "Die Modelle werden einmal geladen und bleiben auf deinem Gerät. Zum Transkribieren brauchst du ein Modell für die Spracherkennung und die Sprechertrennung.",

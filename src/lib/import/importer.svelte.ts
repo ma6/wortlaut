@@ -11,6 +11,8 @@ import { i18n, t } from "../i18n/index.svelte";
 import { formatPercent, isoWithOffset } from "../format";
 import { fileStem, renderMarkdown } from "../export/markdown";
 import { defaultPeople, type Person, type Role } from "../export/people";
+import { DEFAULT_OPTIONS, type TranscriptionOptions } from "../options";
+import { buildPrompt } from "../transcribe/prompt";
 import { EMPTY_INTERVIEW, recordingDate, type Interview } from "../export/interview";
 import { errorMessage, extensionOf, fileName, toImportError } from "./text";
 import { toTranscribeError, transcribeErrorMessage } from "../transcribe/text";
@@ -47,6 +49,8 @@ export type ImportPhase =
       speakersFailed: boolean;
       elapsedSeconds: number;
       people: Person[];
+      /** The options this transcript was made with. */
+      choices: TranscriptionOptions;
       /** Study, participant ID, moderator, recording date (#9). */
       interview: Interview;
       /** Interim state in the app cache until the first save, see document.rs. */
@@ -78,6 +82,8 @@ class Importer {
   language = $state<string>(AUTO);
   /** Number of people for speaker separation; null means unknown. */
   speakers = $state<number | null>(2);
+  /** Mode, glossary … for the next transcription. */
+  options = $state<TranscriptionOptions>(structuredClone(DEFAULT_OPTIONS));
   private detecting: Promise<Detection | null> = Promise.resolve(null);
   private detectionRun = 0;
   extensions = $state<string[]>([]);
@@ -150,7 +156,8 @@ class Importer {
     const prepared = this.prepared();
     if (!prepared) return;
     const startedAt = Date.now();
-    const options: Options = { model, language: null };
+    const choices = $state.snapshot(this.options) as TranscriptionOptions;
+    const options: Options = { model, language: null, prompt: null };
     this.phase = {
       name: "transcribing",
       ...prepared,
@@ -177,6 +184,7 @@ class Importer {
       // Detection and transcription share the model; let detection finish first.
       const detection = await this.detecting;
       options.language = this.language === AUTO ? (detection?.language ?? null) : this.language;
+      options.prompt = buildPrompt(choices.mode, choices.glossary, options.language);
       const transcript = await invoke<Transcript>("transcribe", { wavPath: prepared.audio.wavPath, options });
       if (this.phase.name === "transcribing" && this.phase.speakersRatio !== null && this.phase.speakersRatio < 1) {
         announce(t("transcribe.speakers.waiting"));
@@ -196,6 +204,7 @@ class Importer {
         speakersFailed: diarization === "failed",
         elapsedSeconds: (Date.now() - startedAt) / 1000,
         people: defaultPeople(merged),
+        choices,
         interview: {
           ...EMPTY_INTERVIEW,
           recorded: recordingDate(prepared.probe.creationTime, prepared.probe.modifiedMs),
@@ -290,6 +299,7 @@ class Importer {
       merged: p.merged,
       people: p.people,
       interview: p.interview,
+      options: p.choices,
       sourcePath: p.path,
       appVersion: await getVersion(),
       created: isoWithOffset(new Date()),
@@ -348,7 +358,14 @@ class Importer {
   private async saveInterim(): Promise<void> {
     const p = this.phase;
     if (p.name !== "transcribed" || !p.interimId) return;
-    const json = JSON.stringify({ sourcePath: p.path, transcript: p.transcript, merged: p.merged, people: p.people, interview: p.interview });
+    const json = JSON.stringify({
+      sourcePath: p.path,
+      transcript: p.transcript,
+      merged: p.merged,
+      people: p.people,
+      interview: p.interview,
+      choices: p.choices,
+    });
     await invoke("save_interim", { id: p.interimId, json }).catch(() => {});
   }
 

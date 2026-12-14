@@ -69,6 +69,20 @@
       "multipleFiles": "Drop a single file. Several files at once are not supported yet."
     }
   },
+  "options": {
+    "title": "More options",
+    "mode": {
+      "label": "Filler words",
+      "verbatim": "Verbatim",
+      "smoothed": "Smoothed",
+      "verbatimHint": "“Uh”, “um” and the like stay in the transcript.",
+      "smoothedHint": "“Uh”, “um” and the like are removed when saving. Words with meaning stay."
+    },
+    "glossary": {
+      "label": "Glossary",
+      "hint": "Technical terms, product names and other names to spell right. One per line."
+    }
+  },
   "models": {
     "title": "Models",
     "intro": "Models are downloaded once and stay on your device. To transcribe, you need a speech recognition model and speaker separation.",
