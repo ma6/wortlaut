@@ -77,6 +77,23 @@ async fn transcribe(
     transcribe::transcribe(&app, wav_path, options).await
 }
 
+/// Detects the spoken language from samples spread over the recording.
+#[tauri::command]
+async fn detect_language(
+    app: AppHandle,
+    wav_path: std::path::PathBuf,
+    model: String,
+    allowed: Vec<String>,
+) -> Result<transcribe::Detection, transcribe::TranscribeError> {
+    transcribe::detect_language(&app, wav_path, model, allowed).await
+}
+
+/// All language codes whisper can recognise.
+#[tauri::command]
+fn whisper_languages() -> Vec<&'static str> {
+    transcribe::whisper_languages()
+}
+
 #[tauri::command]
 fn cancel_transcription(app: AppHandle) {
     transcribe::cancel(&app);
@@ -165,6 +182,8 @@ pub fn run() {
             discard_audio,
             transcribe,
             cancel_transcription,
+            detect_language,
+            whisper_languages,
             supported_extensions,
             system_locale,
             list_models,

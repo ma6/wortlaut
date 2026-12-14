@@ -95,18 +95,26 @@ pub struct TranscribeState {
     context: Mutex<Option<(String, Arc<WhisperContext>)>>,
 }
 
+fn installed_model_path<R: Runtime>(
+    app: &AppHandle<R>,
+    model: &str,
+) -> Result<PathBuf, TranscribeError> {
+    let spec = models::spec(model)
+        .filter(|s| s.kind == ModelKind::Whisper)
+        .ok_or_else(|| TranscribeError::ModelMissing(model.to_string()))?;
+    let path = models::model_path(app, spec)?;
+    if models::status_on_disk(&path, spec) != ModelStatus::Installed {
+        return Err(TranscribeError::ModelMissing(model.to_string()));
+    }
+    Ok(path)
+}
+
 pub async fn transcribe<R: Runtime>(
     app: &AppHandle<R>,
     wav_path: PathBuf,
     options: Options,
 ) -> Result<Transcript, TranscribeError> {
-    let spec = models::spec(&options.model)
-        .filter(|s| s.kind == ModelKind::Whisper)
-        .ok_or_else(|| TranscribeError::ModelMissing(options.model.clone()))?;
-    let model_path = models::model_path(app, spec)?;
-    if models::status_on_disk(&model_path, spec) != ModelStatus::Installed {
-        return Err(TranscribeError::ModelMissing(options.model.clone()));
-    }
+    let model_path = installed_model_path(app, &options.model)?;
 
     let cancel = Arc::new(AtomicBool::new(false));
     {
@@ -136,6 +144,152 @@ pub async fn transcribe<R: Runtime>(
         .expect("lock")
         .take();
     result
+}
+
+// --- Language detection ----------------------------------------------------
+
+/// All language codes whisper knows, e.g. "en", "de", "yue".
+pub fn whisper_languages() -> Vec<&'static str> {
+    (0..=whisper_rs::get_lang_max_id())
+        .filter_map(whisper_rs::get_lang_str)
+        .collect()
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct LanguageProbability {
+    pub code: String,
+    pub probability: f32,
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Detection {
+    /// Most likely language among the allowed ones.
+    pub language: Option<String>,
+    /// The allowed languages, most likely first.
+    pub probabilities: Vec<LanguageProbability>,
+    /// Most likely language of all, allowed or not.
+    pub top_overall: Option<LanguageProbability>,
+}
+
+const WINDOW_SECONDS: usize = 30;
+const MAX_WINDOWS: usize = 5;
+/// Windows quieter than this (RMS, about -40 dBFS) are mostly silence.
+const SILENCE_RMS: f32 = 0.01;
+
+/// Detects the language from up to five 30-second windows spread over the
+/// recording, instead of only the first 30 seconds as whisper does.
+pub async fn detect_language<R: Runtime>(
+    app: &AppHandle<R>,
+    wav_path: PathBuf,
+    model: String,
+    allowed: Vec<String>,
+) -> Result<Detection, TranscribeError> {
+    let model_path = installed_model_path(app, &model)?;
+    let worker_app = app.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let ctx = cached_context(&worker_app, &model, &model_path)?;
+        let samples = read_wav(&wav_path)?;
+        detect(&ctx, &samples, &allowed)
+    })
+    .await
+    .unwrap_or_else(|e| Err(TranscribeError::Failed(e.to_string())))
+}
+
+pub fn detect(
+    ctx: &WhisperContext,
+    samples: &[f32],
+    allowed: &[String],
+) -> Result<Detection, TranscribeError> {
+    let failed = |e: whisper_rs::WhisperError| TranscribeError::Failed(e.to_string());
+    let mut state = ctx.create_state().map_err(failed)?;
+    let threads = thread_count() as usize;
+
+    let windows = sample_windows(samples.len(), SAMPLE_RATE as usize);
+    let mut voiced: Vec<&[f32]> = windows
+        .iter()
+        .map(|r| &samples[r.clone()])
+        .filter(|w| rms(w) >= SILENCE_RMS)
+        .collect();
+    if voiced.is_empty() {
+        // All quiet: use the loudest window rather than nothing.
+        if let Some(loudest) = windows
+            .iter()
+            .map(|r| &samples[r.clone()])
+            .max_by(|a, b| rms(a).total_cmp(&rms(b)))
+        {
+            voiced.push(loudest);
+        }
+    }
+
+    let mut per_window = Vec::new();
+    for window in voiced {
+        state.pcm_to_mel(window, threads).map_err(failed)?;
+        let (_, probs) = state.lang_detect(0, threads).map_err(failed)?;
+        per_window.push(probs);
+    }
+    Ok(combine(&per_window, allowed))
+}
+
+/// Sample ranges of up to five windows, centred at 10, 30, 50, 70 and 90 %.
+/// Short recordings get fewer windows, at least one.
+pub fn sample_windows(len: usize, rate: usize) -> Vec<std::ops::Range<usize>> {
+    let window = WINDOW_SECONDS * rate;
+    if len <= window {
+        return if len == 0 { vec![] } else { vec![0..len] };
+    }
+    let n = (len / window).clamp(1, MAX_WINDOWS);
+    (0..n)
+        .map(|i| {
+            let centre = len * (2 * i + 1) / (2 * n);
+            let start = centre.saturating_sub(window / 2).min(len - window);
+            start..start + window
+        })
+        .collect()
+}
+
+fn rms(samples: &[f32]) -> f32 {
+    if samples.is_empty() {
+        return 0.0;
+    }
+    (samples.iter().map(|s| s * s).sum::<f32>() / samples.len() as f32).sqrt()
+}
+
+/// Averages the per-window probabilities (indexed by whisper language id) and
+/// picks the most likely allowed language.
+pub fn combine(per_window: &[Vec<f32>], allowed: &[String]) -> Detection {
+    let ids = per_window.iter().map(Vec::len).max().unwrap_or(0);
+    let mut mean = vec![0.0f32; ids];
+    for probs in per_window {
+        for (m, p) in mean.iter_mut().zip(probs) {
+            *m += p / per_window.len() as f32;
+        }
+    }
+    let named: Vec<LanguageProbability> = mean
+        .iter()
+        .enumerate()
+        .filter_map(|(id, &p)| {
+            whisper_rs::get_lang_str(id as i32).map(|code| LanguageProbability {
+                code: code.to_string(),
+                probability: p,
+            })
+        })
+        .collect();
+    let by_probability =
+        |a: &LanguageProbability, b: &LanguageProbability| b.probability.total_cmp(&a.probability);
+
+    let top_overall = named.iter().min_by(|a, b| by_probability(a, b)).cloned();
+    let mut probabilities: Vec<LanguageProbability> = named
+        .into_iter()
+        .filter(|l| allowed.contains(&l.code))
+        .collect();
+    probabilities.sort_by(by_probability);
+    Detection {
+        language: probabilities.first().map(|l| l.code.clone()),
+        probabilities,
+        top_overall,
+    }
 }
 
 pub fn cancel<R: Runtime>(app: &AppHandle<R>) {
@@ -427,6 +581,73 @@ mod tests {
     }
 
     #[test]
+    fn knows_whisper_languages() {
+        let langs = whisper_languages();
+        assert!(langs.len() >= 99, "{}", langs.len());
+        assert!(langs.contains(&"de") && langs.contains(&"en"));
+        assert_eq!(langs[0], "en");
+    }
+
+    #[test]
+    fn spreads_windows_over_the_recording() {
+        let rate = 10; // 10 samples per second keeps the numbers readable
+        assert!(sample_windows(0, rate).is_empty());
+        assert_eq!(sample_windows(200, rate), vec![0..200]); // 20 s
+        assert_eq!(sample_windows(300, rate), vec![0..300]); // exactly 30 s
+        // 70 s: two windows, centred at 17.5 s and 52.5 s.
+        assert_eq!(sample_windows(700, rate), vec![25..325, 375..675]);
+        // 50 min: five windows centred at 10, 30, 50, 70, 90 %.
+        let w = sample_windows(30_000, rate);
+        assert_eq!(w.len(), 5);
+        assert_eq!(w[0], 2_850..3_150);
+        assert_eq!(w[4], 26_850..27_150);
+        assert!(w.iter().all(|r| r.end <= 30_000 && r.len() == 300));
+    }
+
+    fn probs(pairs: &[(&str, f32)]) -> Vec<f32> {
+        let mut v = vec![0.0; whisper_rs::get_lang_max_id() as usize + 1];
+        for (code, p) in pairs {
+            let id = (0..v.len() as i32)
+                .find(|&i| whisper_rs::get_lang_str(i) == Some(code))
+                .unwrap();
+            v[id as usize] = *p;
+        }
+        v
+    }
+
+    #[test]
+    fn majority_over_windows_wins() {
+        // First window sounds English (small talk), the rest German.
+        let windows = vec![
+            probs(&[("en", 0.9), ("de", 0.1)]),
+            probs(&[("de", 0.95), ("en", 0.05)]),
+            probs(&[("de", 0.9), ("en", 0.1)]),
+        ];
+        let d = combine(&windows, &["de".into(), "en".into()]);
+        assert_eq!(d.language.as_deref(), Some("de"));
+        assert_eq!(d.probabilities.len(), 2);
+        assert_eq!(d.probabilities[0].code, "de");
+        assert_eq!(d.top_overall.unwrap().code, "de");
+    }
+
+    #[test]
+    fn only_allowed_languages_are_chosen() {
+        let windows = vec![probs(&[("es", 0.7), ("en", 0.2), ("de", 0.1)])];
+        let d = combine(&windows, &["de".into(), "en".into()]);
+        assert_eq!(d.language.as_deref(), Some("en"));
+        let top = d.top_overall.unwrap();
+        assert_eq!(top.code, "es");
+        assert!((top.probability - 0.7).abs() < 1e-6);
+    }
+
+    #[test]
+    fn nothing_to_combine() {
+        let d = combine(&[], &["de".into()]);
+        assert_eq!(d.language, None);
+        assert_eq!(d.top_overall, None);
+    }
+
+    #[test]
     fn errors_serialize_as_codes() {
         let json = serde_json::to_string(&TranscribeError::ModelMissing("small".into())).unwrap();
         assert_eq!(json, r#"{"code":"modelMissing","detail":"small"}"#);
@@ -506,6 +727,42 @@ mod tests {
             assert!(words.windows(2).all(|w| w[0].start <= w[1].start + 0.5));
             assert!(words.iter().all(|w| (0.0..=1.0).contains(&w.probability)));
         }
+
+        // Detection: German behind 40 s of English small talk is still German.
+        let de = read_wav(&root.join("de-interview-excerpt.wav")).unwrap();
+        let en = read_wav(&root.join("en-interview-excerpt.wav")).unwrap();
+        let allowed = vec!["de".to_string(), "en".to_string()];
+        let started = std::time::Instant::now();
+        assert_eq!(
+            detect(&ctx, &de, &allowed).unwrap().language.as_deref(),
+            Some("de")
+        );
+        println!("detect: {:.1} s", started.elapsed().as_secs_f64());
+        assert_eq!(
+            detect(&ctx, &en, &allowed).unwrap().language.as_deref(),
+            Some("en")
+        );
+        let mut mixed = en[..40 * SAMPLE_RATE as usize].to_vec();
+        mixed.extend_from_slice(&de);
+        let first_only = combine(
+            &[{
+                let mut state = ctx.create_state().unwrap();
+                state
+                    .pcm_to_mel(&mixed[..30 * SAMPLE_RATE as usize], 4)
+                    .unwrap();
+                state.lang_detect(0, 4).unwrap().1
+            }],
+            &allowed,
+        );
+        assert_eq!(
+            first_only.language.as_deref(),
+            Some("en"),
+            "whisper alone would say English"
+        );
+        assert_eq!(
+            detect(&ctx, &mixed, &allowed).unwrap().language.as_deref(),
+            Some("de")
+        );
 
         // Cancelling stops the run and reports `cancelled`.
         let samples = read_wav(&root.join("de-interview-excerpt.wav")).unwrap();

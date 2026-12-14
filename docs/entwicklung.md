@@ -76,6 +76,13 @@ dauert das einige Minuten.
 - `Options` sammelt alle Einstellungen einer Transkription; neue Optionen
   kommen dort hinzu.
 - Das geladene Modell bleibt im Speicher, bis ein anderes gebraucht wird.
+- Spracherkennung (`detect_language`): Whisper selbst hört nur die ersten
+  30 Sekunden. Die App nimmt stattdessen bis zu fünf 30-Sekunden-Fenster bei
+  10, 30, 50, 70 und 90 % der Aufnahme, überspringt Fenster mit fast nur
+  Stille, mittelt die Wahrscheinlichkeiten und wählt nur unter den
+  Eingabesprachen aus den Einstellungen. Mit turbo dauert das auf einem M2
+  etwa 8 Sekunden. Der Integrationstest prüft, dass Deutsch hinter 40 Sekunden
+  englischem Smalltalk als Deutsch erkannt wird.
 - Abbrechen setzt ein Flag, das whisper.cpp regelmäßig abfragt.
   `set_abort_callback_safe` aus whisper-rs 0.16 ist fehlerhaft und wird nicht
   benutzt.
