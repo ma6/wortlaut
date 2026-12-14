@@ -145,9 +145,39 @@ Svelte-UI (de/en)  ──Tauri-Commands/Events──►  Rust-Kern
   Aufeinanderfolgende Segmente desselben Sprechers werden zu einem Absatz
   zusammengefasst. Die Redezeit wird aus der Diarisierung summiert; der Rest
   bis 100 % sind Pausen und Überlappungen.
-- **Zwischenstand:** Das Ergebnis wird als `<name>.transcript.json` neben der
-  Markdown-Datei gespeichert. So kann man es erneut öffnen und umbenennen,
-  ohne neu zu transkribieren.
+- **Zwischenstand:** Bis zum ersten Speichern liegt das Ergebnis als
+  `.transcript.json` im App-Cache (mit Zeiten pro Wort). Danach wird sie
+  gelöscht, und die `.md` ist die einzige maßgebliche Fassung.
+
+## Bearbeiten in der App (#24, ergänzt am 2026-12-14)
+
+Die `.md` ist immer führend, auch wenn sie parallel in einem anderen Editor
+(Obsidian, VS Code …) geändert wird. JSON als führende Fassung wurde
+verworfen: Änderungen aus fremden Editoren gingen sonst verloren, und es
+gäbe zwei Wahrheiten.
+
+- **Editor:** Milkdown (`@milkdown/kit`, MIT), ohne Werkzeugleiste.
+  Formatieren über Tastenkürzel und Markdown-Eingaberegeln.
+- **Eigene Syntax** als remark-/Milkdown-Erweiterungen: Zeitstempel
+  `[00:12:34]` (später klickbar, #25), `==unsicher==`, `[Pause 6 s]`.
+- **Front-Matter** wird abgetrennt (`yaml`, ISC) und als Formular über dem
+  Text gezeigt. Reihenfolge, Kommentare und unbekannte Schlüssel bleiben
+  erhalten. Umbenennen einer Person ändert auch die `**Name**`-Zeilen.
+- **Treue:** Öffnen schreibt nie. Unser Exportformat übersteht Laden und
+  Speichern byte-genau. Fremdes Markdown darf nach einer Änderung leicht
+  normalisiert werden.
+- **Speichern:** automatisch 800 ms nach der letzten Änderung, atomar, mit
+  Prüfsumme gegen Konflikte (`src-tauri/src/document.rs`).
+- **Änderung von außen** (Watcher über `notify`): ohne eigene offene
+  Änderungen still neu laden. Mit offenen Änderungen gibt es einen
+  Konflikthinweis mit den Buttons „Fassung aus der Datei übernehmen“ und
+  „Meine Fassung behalten“. Für gelöschte oder verschobene Dateien gibt es
+  einen Hinweis.
+- **Öffnen:** „Öffnen …“ (⌘O) für beliebige `.md`, und die Seitenleiste
+  zeigt die zuletzt geöffneten Transkripte.
+- **Untertitel (#15):** Direkt nach der Transkription entstehen sie aus
+  dem Zwischenstand mit Zeiten pro Wort. Aus einer bearbeiteten `.md`
+  entstehen sie mit geschätzten Zeiten pro Satz.
 
 ## Design und Sprache (Dessau)
 
@@ -246,7 +276,9 @@ Commits `[#N] type(scope): …`, direkt auf `main`.
 6. **#7 Sprechertrennung:** sherpa-onnx, Sprecherzahl optional, Zuordnung der
    Segmente zu Sprechern.
 7. **#8 Sprechende benennen + Markdown-Export:** Namensfelder, Rollen, Hörproben,
-   Vorschau, Redeanteil, Speichern als `.md` und `.transcript.json`.
+   Vorschau, Redeanteil, Speichern als `.md` (ab dann führend).
+   **#24 Transkripte in der App bearbeiten:** folgt direkt auf #8, siehe
+   „Bearbeiten in der App“.
 8. **#9 Interview-Metadaten + Modellinfo im Kopf:** Felder für Studie,
    ID der teilnehmenden Person, Moderation und Aufnahmedatum (vorbelegt),
    dazu der Block `transcription:` im Front-Matter.
@@ -268,7 +300,8 @@ Commits `[#N] type(scope): …`, direkt auf `main`.
 14. **#15 Zusatzformate (direkt nach v1):** Export als SRT, WebVTT und TXT.
     Gebaut als weitere Exporter auf derselben Segmentstruktur wie Markdown
     und im Speichern-Dialog wählbar. Die gewählten Formate werden Teil des
-    Profils.
+    Profils. Untertitel aus einer bearbeiteten `.md` bekommen geschätzte
+    Zeiten pro Satz.
 15. **#16 Stapelverarbeitung (nach v1):** mehrere Dateien in eine Warteschlange,
     nacheinander mit einem Profil. Mit Status pro Datei, Abbrechen und
     automatischem Speichern neben der Quelle oder in einem Zielordner.
@@ -312,6 +345,8 @@ Für später, als eigene Tickets ohne Umsetzung jetzt:
   Der Mehraufwand ist klein, solange v1 plattformneutral bleibt (siehe
   Regel unten). Der eigentliche Aufwand ist das Testen in einer Linux-VM.
 - **#22 Intel-Support.**
+- **#25 Aufnahme ab Zeitstempel anhören** (nach v1): Klick auf einen
+  Zeitstempel im Editor spielt die Aufnahme ab dieser Stelle.
 - **#23 Installation über Homebrew:** eigener Tap `ma6/homebrew-tap` mit
   Cask, gespeist aus GitHub-Releases (manueller Release-Workflow). Ohne
   Notarisierung fragt macOS beim ersten Start nach; für die offizielle
@@ -383,8 +418,8 @@ MIT ist mit allen verwendeten Teilen vereinbar. Geprüft:
   verändert das Profil nicht, „Standard“ ist nicht löschbar).
 - **End-to-End** mit `cargo tauri dev` und den YouTube-Ausschnitten aus
   `testdata/` (2 Sprecher, Deutsch und Englisch). Geprüft wird:
-  Sprecher getrennt, Namen umbenannt, `.md` korrekt, erneutes Öffnen über
-  `.transcript.json`.
+  Sprecher getrennt, Namen umbenannt, `.md` korrekt, erneutes Öffnen und
+  Bearbeiten der `.md` (auch parallel in einem anderen Editor).
 - **UI** in beiden Sprachen sowie hell und dunkel einmal durchklicken. Dabei
   wird auch das Umschalten im laufenden Betrieb über die Systemeinstellungen
   und über den App-Schalter geprüft. Kontrast wird stichprobenartig mit dem
