@@ -3,6 +3,7 @@
   import { isTauri, invoke } from "@tauri-apps/api/core";
   import { listen } from "@tauri-apps/api/event";
   import { t } from "$lib/i18n/index.svelte";
+  import ImportPanel from "$lib/components/ImportPanel.svelte";
 
   onMount(() => {
     if (!isTauri()) return;
@@ -25,10 +26,7 @@
 
   <main class="content">
     <div class="titlebar" data-tauri-drag-region></div>
-    <section class="empty" aria-labelledby="empty-title">
-      <h1 id="empty-title">{t("main.empty.title")}</h1>
-      <p class="text-secondary">{t("main.empty.text")}</p>
-    </section>
+    <ImportPanel />
   </main>
 </div>
 
@@ -69,19 +67,5 @@
     flex-direction: column;
     background: var(--surface);
     min-width: 0;
-  }
-
-  .empty {
-    flex: 1;
-    display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: var(--space-3);
-    padding: var(--space-6);
-    text-align: center;
-  }
-
-  .empty p {
-    max-width: 44ch;
   }
 </style>

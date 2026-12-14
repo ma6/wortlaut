@@ -28,5 +28,47 @@
       "de": "Deutsch",
       "en": "English"
     }
+  },
+  "import": {
+    "choose": "Choose file…",
+    "chooseAnother": "Choose another file…",
+    "dropHint": "Or drag an audio or video file into this window.",
+    "formats": "Supported formats: {formats}",
+    "filterName": "Audio and video",
+    "dropOverlay": "Drop file here",
+    "probing": "Checking recording…",
+    "converting": "Converting audio track…",
+    "convertingPercent": "Converting audio track… {percent}",
+    "progressLabel": "Conversion progress",
+    "cancel": "Cancel conversion",
+    "cancelled": "Conversion cancelled. You can choose a file again.",
+    "chooseTrack": {
+      "legend": "Audio track",
+      "hint": "This recording has {count} audio tracks. Choose the one with the interview.",
+      "use": "Use audio track"
+    },
+    "track": {
+      "name": "Track {number}",
+      "mono": "Mono",
+      "stereo": "Stereo",
+      "channels": "{count} channels"
+    },
+    "ready": {
+      "title": "Audio track ready",
+      "text": "The audio track is converted and ready for transcription.",
+      "duration": "Duration",
+      "file": "File"
+    },
+    "error": {
+      "title": "This file can’t be used",
+      "notFound": "This file could not be found. It may have been moved. Choose it again.",
+      "unsupportedType": "This file format is not supported. Choose a file in one of these formats: {formats}.",
+      "unreadable": "This file can’t be read as audio or video. It may be damaged. Try a different file.",
+      "noAudio": "This file has no audio track. Choose an audio or video file with sound.",
+      "noSuchTrack": "This audio track no longer exists in the file. Choose the file again.",
+      "conversionFailed": "The audio track could not be converted. Try again or choose a different file.",
+      "internal": "The file could not be opened. Try again.",
+      "multipleFiles": "Drop a single file. Several files at once are not supported yet."
+    }
   }
 }

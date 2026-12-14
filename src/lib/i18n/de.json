@@ -28,5 +28,47 @@
       "de": "Deutsch",
       "en": "English"
     }
+  },
+  "import": {
+    "choose": "Datei auswählen …",
+    "chooseAnother": "Andere Datei auswählen …",
+    "dropHint": "Oder zieh eine Audio- oder Videodatei in dieses Fenster.",
+    "formats": "Unterstützte Formate: {formats}",
+    "filterName": "Audio und Video",
+    "dropOverlay": "Datei hier ablegen",
+    "probing": "Aufnahme wird geprüft …",
+    "converting": "Tonspur wird umgewandelt …",
+    "convertingPercent": "Tonspur wird umgewandelt … {percent}",
+    "progressLabel": "Fortschritt der Umwandlung",
+    "cancel": "Umwandlung abbrechen",
+    "cancelled": "Umwandlung abgebrochen. Du kannst eine Datei neu auswählen.",
+    "chooseTrack": {
+      "legend": "Tonspur",
+      "hint": "Diese Aufnahme hat {count} Tonspuren. Wähle die mit dem Interview.",
+      "use": "Tonspur verwenden"
+    },
+    "track": {
+      "name": "Spur {number}",
+      "mono": "Mono",
+      "stereo": "Stereo",
+      "channels": "{count} Kanäle"
+    },
+    "ready": {
+      "title": "Tonspur bereit",
+      "text": "Die Tonspur ist umgewandelt und bereit für die Transkription.",
+      "duration": "Dauer",
+      "file": "Datei"
+    },
+    "error": {
+      "title": "Datei lässt sich nicht verwenden",
+      "notFound": "Diese Datei wurde nicht gefunden. Vielleicht wurde sie verschoben. Wähle sie erneut aus.",
+      "unsupportedType": "Dieses Dateiformat wird nicht unterstützt. Wähle eine Datei in einem dieser Formate: {formats}.",
+      "unreadable": "Diese Datei lässt sich nicht als Audio oder Video lesen. Sie ist vielleicht beschädigt. Versuch es mit einer anderen Datei.",
+      "noAudio": "Diese Datei enthält keine Tonspur. Wähle eine Audio- oder Videodatei mit Ton.",
+      "noSuchTrack": "Diese Tonspur gibt es in der Datei nicht mehr. Wähle die Datei erneut aus.",
+      "conversionFailed": "Die Tonspur ließ sich nicht umwandeln. Versuch es noch einmal oder wähle eine andere Datei.",
+      "internal": "Die Datei ließ sich nicht öffnen. Versuch es noch einmal.",
+      "multipleFiles": "Leg eine einzelne Datei ab. Mehrere Dateien auf einmal werden noch nicht unterstützt."
+    }
   }
 }
