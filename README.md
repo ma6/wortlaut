@@ -303,10 +303,9 @@ structure are in [docs/entwicklung.md](docs/entwicklung.md) (in German).
 
 ## Contributing
 
-The project documentation is in German. Every change starts with an issue;
-the process and commit format are in [docs/workflow.md](docs/workflow.md),
-the rules for texts in the app in [docs/sprache.md](docs/sprache.md). New
-dependencies must pass `scripts/check-licenses.sh`.
+Please don't, and use it freely anyway: there is no support and pull
+requests are not accepted. Why, and what to know when you fork it, is in
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
 
