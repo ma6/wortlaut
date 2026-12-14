@@ -16,10 +16,10 @@ your Mac, use a local model.
 
 ## Status
 
-Wortlaut is in development, and there is no ready-made download yet. Until
-then you can [build it yourself](#build-from-source). What is missing for
-the first version is in the [issues](https://github.com/ma6/wortlaut/issues)
-and in the [plan for v1](docs/plaene/v1-transkription.md) (in German).
+Version 0.1.0 is out: download it from
+[Releases](https://github.com/ma6/wortlaut/releases/latest). The repository
+is private for now, so the download works only if you have access to it.
+What comes next is in the [issues](https://github.com/ma6/wortlaut/issues).
 
 ## Requirements
 
@@ -31,9 +31,9 @@ Windows, Linux and Intel Macs are planned.
 
 ## Install
 
-1. Get the `.dmg`: [build it yourself](#build-from-source) or ask someone
-   who did. Later it will be on
-   [Releases](https://github.com/ma6/wortlaut/releases).
+1. Download `Wortlaut_<version>_aarch64.dmg` from
+   [Releases](https://github.com/ma6/wortlaut/releases/latest), or
+   [build it yourself](#build-from-source).
 2. Open the `.dmg` and drag Wortlaut into your Applications folder.
 3. Wortlaut is not notarised by Apple, so macOS blocks it the first time you
    open it. Click **Done** in the warning, then open **System Settings →

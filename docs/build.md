@@ -89,5 +89,25 @@ xattr -w com.apple.quarantine "0081;$(printf %x $(date +%s));Safari;" /Applicati
 
 ## Ausliefern
 
-Es gibt keinen Deploy-Workflow. Die `.dmg` entsteht lokal; ein
-Release-Workflow (GitHub Releases, Notarisierung) wäre ein eigenes Ticket.
+Releases gibt es auf GitHub (Repo privat: nur mit Zugriff sichtbar). Es
+gibt keinen automatischen Workflow; eine Release entsteht von Hand und nur
+nach ausdrücklicher Zustimmung:
+
+1. Version gleich halten in `src-tauri/tauri.conf.json`,
+   `src-tauri/Cargo.toml` und `package.json`.
+2. Bauen (siehe oben) und die `.dmg` testen, auch mit Quarantäne-Flag.
+3. Tag auf genau den gebauten Commit und pushen:
+   ```sh
+   git tag -a vX.Y.Z <commit> -m "Wortlaut X.Y.Z"
+   git push origin vX.Y.Z
+   ```
+4. Release mit der `.dmg` und ihrer SHA-256 in den Notes (englisch):
+   ```sh
+   shasum -a 256 src-tauri/target/release/bundle/dmg/Wortlaut_X.Y.Z_aarch64.dmg
+   gh release create vX.Y.Z src-tauri/target/release/bundle/dmg/Wortlaut_X.Y.Z_aarch64.dmg \
+     --title "Wortlaut X.Y.Z" --notes-file notes.md --verify-tag
+   ```
+5. Prüfen: `gh release download vX.Y.Z` und die SHA-256 vergleichen.
+
+Notarisierung bräuchte einen Apple-Developer-Account und wäre ein eigenes
+Ticket.
