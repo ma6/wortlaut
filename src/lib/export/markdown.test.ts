@@ -1,0 +1,102 @@
+import { describe, expect, it } from "vitest";
+import { parse } from "yaml";
+import { defaultPeople, speakers, type Person } from "./people";
+import { renderMarkdown, type ExportInput } from "./markdown";
+import type { Merged, Transcript, Turn } from "../transcribe/types";
+
+function turn(speaker: number | null, start: number, text: string): Turn {
+  return { speaker, start, end: start + 2, text, words: [] };
+}
+
+const transcript: Transcript = {
+  model: "large-v3-turbo",
+  language: "de",
+  durationSeconds: 2832, // 00:47:12
+  segments: [],
+};
+
+const merged: Merged = {
+  turns: [
+    turn(0, 3, "Erzähl mal, wie du deine Einkäufe planst."),
+    turn(1, 11, "Also meistens ich geh dann in die Wunschliste."),
+    turn(0, 20.4, "Und dann?"),
+  ],
+  speakers: [
+    { speaker: 0, seconds: 845 },
+    { speaker: 1, seconds: 1900 },
+  ],
+};
+
+function input(people: Person[], overrides: Partial<ExportInput> = {}): ExportInput {
+  return {
+    transcript,
+    merged,
+    people,
+    sourcePath: "/Users/me/Interviews/interview-p07.mp4",
+    appVersion: "0.1.0",
+    created: "2026-12-14T17:30:00+01:00",
+    locale: "de",
+    ...overrides,
+  };
+}
+
+describe("renderMarkdown", () => {
+  it("writes names, roles and speaking time", async () => {
+    const people: Person[] = [
+      { speaker: 0, name: "Søren Kühn", role: "moderator" },
+      { speaker: 1, name: "Łucja Wiśniewska", role: "participant" },
+    ];
+    await expect(renderMarkdown(input(people))).toMatchFileSnapshot("__snapshots__/named.md");
+  });
+
+  it("calls unnamed people Person n", async () => {
+    await expect(renderMarkdown(input(defaultPeople(merged)))).toMatchFileSnapshot("__snapshots__/unnamed.md");
+  });
+
+  it("writes plain paragraphs without speaker separation", async () => {
+    const plain: Merged = { turns: [turn(null, 0, "Hallo zusammen."), turn(null, 4.2, "Wir fangen an.")], speakers: [] };
+    const md = renderMarkdown(input([], { merged: plain, transcript: { ...transcript, language: null } }));
+    await expect(md).toMatchFileSnapshot("__snapshots__/plain.md");
+  });
+
+  it("keeps awkward names intact in YAML and bold text", () => {
+    const people: Person[] = [
+      { speaker: 0, name: 'Dr. "Q": #1 *Chef*', role: "moderator" },
+      { speaker: 1, name: "no", role: null },
+    ];
+    const md = renderMarkdown(input(people));
+    const front = parse(md.split("---\n")[1]);
+    expect(front.speakers[0].name).toBe('Dr. "Q": #1 *Chef*');
+    expect(front.speakers[1].name).toBe("no");
+    expect(front.speakers[1].role).toBeUndefined();
+    expect(front.duration).toBe("00:47:12");
+    expect(md).toContain("**Dr. \"Q\": #1 \\*Chef\\*** [00:00:03]");
+    expect(md.endsWith("Und dann?\n")).toBe(true);
+  });
+});
+
+describe("speakers", () => {
+  it("merges people with the same name and adds up their time", () => {
+    const people: Person[] = [
+      { speaker: 0, name: "Anna", role: "moderator" },
+      { speaker: 1, name: "Ben", role: "participant" },
+      { speaker: 2, name: " Anna ", role: "observer" },
+    ];
+    const three: Merged = {
+      turns: [],
+      speakers: [
+        { speaker: 0, seconds: 30 },
+        { speaker: 1, seconds: 50 },
+        { speaker: 2, seconds: 10 },
+      ],
+    };
+    expect(speakers(people, three, 100, "de")).toEqual([
+      { name: "Anna", role: "moderator", talkSeconds: 40, talkShare: 0.4 },
+      { name: "Ben", role: "participant", talkSeconds: 50, talkShare: 0.5 },
+    ]);
+  });
+
+  it("presets the first person as moderator", () => {
+    expect(defaultPeople(merged).map((p) => p.role)).toEqual(["moderator", "participant"]);
+  });
+});
