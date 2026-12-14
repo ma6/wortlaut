@@ -1,5 +1,6 @@
 mod audio;
 mod menu;
+mod models;
 
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 
@@ -27,8 +28,8 @@ fn show_settings(app: &AppHandle, title: Option<&str>) -> tauri::Result<()> {
     }
     WebviewWindowBuilder::new(app, SETTINGS_WINDOW, WebviewUrl::App("settings".into()))
         .title(title.unwrap_or("Settings"))
-        .inner_size(560.0, 420.0)
-        .min_inner_size(480.0, 360.0)
+        .inner_size(640.0, 720.0)
+        .min_inner_size(520.0, 420.0)
         .resizable(true)
         .minimizable(false)
         .maximizable(false)
@@ -59,6 +60,27 @@ fn cancel_import(app: AppHandle) {
     audio::cancel(&app);
 }
 
+#[tauri::command]
+fn list_models(app: AppHandle) -> Result<Vec<models::ModelInfo>, models::ModelError> {
+    models::list(&app)
+}
+
+/// Downloads (or resumes) a model. Emits `models://progress`.
+#[tauri::command]
+async fn download_model(app: AppHandle, id: String) -> Result<(), models::ModelError> {
+    models::download(&app, &id).await
+}
+
+#[tauri::command]
+fn cancel_model_download(app: AppHandle, id: String) {
+    models::cancel(&app, &id);
+}
+
+#[tauri::command]
+fn delete_model(app: AppHandle, id: String) -> Result<(), models::ModelError> {
+    models::delete(&app, &id)
+}
+
 /// The operating system's language (BCP 47), e.g. "de-DE". The webview's
 /// navigator.language follows the app bundle's localizations instead.
 #[tauri::command]
@@ -81,6 +103,7 @@ pub fn run() {
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
         .manage(audio::ImportState::default())
+        .manage(models::ModelState::default())
         .setup(|app| {
             // Start with the system language; the frontend switches it to the
             // stored preference once it has loaded.
@@ -112,7 +135,11 @@ pub fn run() {
             prepare_audio,
             cancel_import,
             supported_extensions,
-            system_locale
+            system_locale,
+            list_models,
+            download_model,
+            cancel_model_download,
+            delete_model
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

@@ -35,6 +35,29 @@ nach `src-tauri/licenses/ffmpeg/`.
 Neue ffmpeg-Version: `VERSION` und `SHA256` im Skript anpassen, die Signatur
 (`.asc`) mit dem FFmpeg-Release-Key prüfen, dann `scripts/fetch-ffmpeg.sh --force`.
 
+## Modelle
+
+Die Modelle werden nicht mit der App ausgeliefert, sondern in den
+Einstellungen geladen, nach `<App-Daten>/models/`, unter macOS
+`~/Library/Application Support/me.ma6.text-transcription/models/`.
+
+- Katalog mit URL, Größe, SHA-256 und Lizenz: `src-tauri/src/models.rs`
+  (`CATALOG`). Ein neues Modell braucht alle vier Angaben; ein Test prüft
+  den Katalog.
+- Downloads landen zuerst in `<datei>.part`, werden fortgesetzt (HTTP-Range)
+  und erst nach geprüfter Prüfsumme umbenannt. Eine vorhandene Datei mit
+  richtiger Größe gilt als installiert.
+- Vor dem Download prüft die App den freien Speicherplatz.
+- Netztest: `cd src-tauri && cargo test -- --ignored` lädt das kleinste
+  Modell (6 MB), bricht ab, setzt fort und prüft die Prüfsumme.
+
+| Modell | Zweck | Größe | Lizenz |
+|---|---|---|---|
+| large-v3-turbo | Spracherkennung, genau (Standard) | 1,6 GB | MIT |
+| small | Spracherkennung, schnell | 488 MB | MIT |
+| pyannote-segmentation-3.0 | Sprechertrennung: wer spricht wann | 6 MB | MIT |
+| 3D-Speaker CAM++ (VoxCeleb) | Sprechertrennung: Stimmen unterscheiden | 30 MB | Apache-2.0 |
+
 ## Testdaten
 
 ```sh
@@ -72,12 +95,14 @@ src/                     Oberfläche (SvelteKit, nur Client, kein SSR)
   lib/platform.ts        Plattform-Erkennung und Verhaltensunterschiede
   lib/styles/            tokens.css, base.css, platform/<os>.css
   lib/import/            Datei öffnen: Zustände, Texte, Typen
-  lib/components/        Svelte-Komponenten (ImportPanel)
+  lib/models/            Modell-Liste, Status-Texte
+  lib/components/        Svelte-Komponenten (ImportPanel, ModelsSection)
 static/theme-init.js     setzt Theme und Plattform vor dem ersten Zeichnen
 src-tauri/               Rust-Kern
   src/lib.rs             Fenster, Plugins, Befehle
   src/menu.rs            natives Menü, übersetzt
   src/audio.rs           ffprobe/ffmpeg-Sidecars: prüfen, nach WAV umwandeln
+  src/models.rs          Modellkatalog, Download mit Prüfsumme und Fortsetzen
   binaries/              ffmpeg/ffprobe pro Target-Triple (nicht eingecheckt)
   tauri.conf.json        gemeinsame Konfiguration
   tauri.macos.conf.json  macOS: Overlay-Titelleiste, Transparenz für Vibrancy
