@@ -124,6 +124,18 @@ describe("pseudonymise", () => {
     expect(original).toBe(copy);
   });
 
+  it("ignores pronouns and lowercase words the model takes for people", () => {
+    const { terms } = prepare([
+      { text: "ich", label: "person" },
+      { text: "Ich", label: "person" },
+      { text: "du", label: "person" },
+      { text: "berlin", label: "location" },
+      { text: "Lufthansa", label: "organization" },
+    ]);
+    const fromModel = terms.filter((t) => t.source === "model").map((t) => t.label);
+    expect(fromModel).toEqual(["Lufthansa"]);
+  });
+
   it("does not touch the turn heads through occurrences", () => {
     const { occurrences, front } = prepare();
     for (const o of occurrences) expect(front.body.slice(o.start - 2, o.start)).not.toBe("**");

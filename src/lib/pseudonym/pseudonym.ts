@@ -167,7 +167,7 @@ export function buildTerms(input: TermInput): Term[] {
 
   for (const entity of input.entities) {
     const text = entity.text.replace(/\s+/g, " ").trim();
-    if (text.length < 2 || covered(terms, text)) continue;
+    if (text.length < 2 || covered(terms, text) || !looksLikeName(text)) continue;
     const label = (["person", "organization", "location"] as const).find((l) => l === entity.label);
     if (!label) continue;
     terms.push({
@@ -181,6 +181,19 @@ export function buildTerms(input: TermInput): Term[] {
     });
   }
   return terms;
+}
+
+/** Pronouns the model sometimes takes for people ("ich", "du", "Sie"). */
+const PRONOUNS = new Set(
+  (
+    "ich du er sie es wir ihr mich dich ihn uns euch mir dir ihm ihnen man jemand " +
+    "i you he she it we they me him her us them someone"
+  ).split(" "),
+);
+
+/** Names, companies and places have a capital letter and are not pronouns. */
+function looksLikeName(text: string): boolean {
+  return /\p{Lu}/u.test(text) && !PRONOUNS.has(text.toLowerCase());
 }
 
 /**
