@@ -217,5 +217,21 @@
       "confirm": "Transkript verwerfen",
       "cancel": "Transkript behalten"
     }
+  },
+  "setup": {
+    "title": "Wortlaut einrichten",
+    "intro": "Zwei Dinge, dann kannst du transkribieren. Beides kannst du später in den Einstellungen ändern.",
+    "models": {
+      "title": "Modelle laden",
+      "intro": "Die Modelle erkennen Sprache und Personen. Du lädst sie einmal, danach arbeitet Wortlaut ohne Internet.",
+      "choice": "Spracherkennung",
+      "recommended": "Empfohlen",
+      "speakers": "Dazu kommt die Sprechertrennung ({size}).",
+      "download": "Modelle laden ({size})",
+      "ready": "Die Modelle sind geladen."
+    },
+    "finish": "Einrichtung abschließen",
+    "finishDownloading": "Die Modelle laden im Hintergrund weiter.",
+    "finishMissing": "Ohne Modelle kannst du noch nicht transkribieren. Du kannst sie später in den Einstellungen laden."
   }
 }

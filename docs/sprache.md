@@ -105,6 +105,7 @@ auftauchen.
 | Teilnehmende Person | participant | wer interviewt wird |
 | Beobachtung | observer | wer zuhört, ohne zu führen |
 | Studie | study | Projekt, zu dem Interviews gehören |
+| Einrichtung | setup | was beim ersten Start passiert: Modelle laden, Eingabesprachen wählen |
 | Profil | profile | gespeicherte Sammlung von Optionen |
 | Glossar | glossary | Fachbegriffe, die die Erkennung verbessern |
 | Modell | model | das Spracherkennungsmodell (z. B. large-v3-turbo) |

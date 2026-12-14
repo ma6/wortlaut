@@ -42,7 +42,6 @@
     if (!isTauri()) return;
     const cleanups: Promise<() => void>[] = [
       importer.init(),
-      modelStore.init(),
       getCurrentWebview().onDragDropEvent((event) => {
         const p = event.payload;
         if (p.type === "enter" || p.type === "over") dragging = !busy;

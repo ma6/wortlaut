@@ -11,6 +11,8 @@ export interface Settings {
   whisperModel: WhisperModel;
   /** Languages spoken in the recordings (whisper codes), at least one. */
   inputLanguages: string[];
+  /** The first-launch setup was finished or not needed (#33). */
+  setupDone: boolean;
 }
 
 const oneOf =
@@ -31,6 +33,7 @@ export function isLanguageList(value: unknown): value is string[] {
 const validators: { [K in keyof Settings]: (value: unknown) => value is Settings[K] } = {
   whisperModel: oneOf<WhisperModel>(["large-v3-turbo", "small"]),
   inputLanguages: isLanguageList,
+  setupDone: (value: unknown): value is boolean => typeof value === "boolean",
 };
 
 /** Former settings; language and appearance now follow the system (#30). */
@@ -39,9 +42,13 @@ const REMOVED = ["appearance", "uiLanguage"] as const;
 export const DEFAULT_SETTINGS: Settings = {
   whisperModel: "large-v3-turbo",
   inputLanguages: ["de", "en"],
+  setupDone: false,
 };
 
 export const settings = $state<Settings>(structuredClone(DEFAULT_SETTINGS));
+
+/** Whether the store was read, and which keys it held at that point. */
+export const settingsMeta = $state({ loaded: !isTauri(), storedKeys: [] as (keyof Settings)[] });
 
 const store = isTauri() ? new LazyStore("settings.json") : null;
 
@@ -61,10 +68,15 @@ export async function loadSettings(): Promise<void> {
   if (!store || loaded) return;
   loaded = true;
   await dropRemoved(store);
+  const storedKeys: (keyof Settings)[] = [];
   for (const key of Object.keys(validators) as (keyof Settings)[]) {
-    apply(key, await store.get(key));
-    await store.onKeyChange(key, (value) => apply(key, value));
+    const value = await store.get(key);
+    if (isValid(key, value)) storedKeys.push(key);
+    apply(key, value);
+    await store.onKeyChange(key, (v) => apply(key, v));
   }
+  settingsMeta.storedKeys = storedKeys;
+  settingsMeta.loaded = true;
 }
 
 async function dropRemoved(s: LazyStore): Promise<void> {

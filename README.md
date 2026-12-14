@@ -44,23 +44,28 @@ Installing with Homebrew is planned.
 
 ## Getting started
 
-1. **Download the models.** Open **Settings** (⌘,) and go to **Models**.
-   Download **Accurate (large-v3-turbo)** and **Speaker separation**. This
-   happens once; after that, Wortlaut works offline.
-2. **Choose your input languages.** Under **Input languages**, keep only the
-   languages your interviews are in. Wortlaut picks among these when it
-   detects the language, so fewer languages mean fewer mistakes.
-3. **Open a recording.** Click **Choose file…** or drag the file into the
+1. **Set up Wortlaut.** On first launch, Wortlaut asks you to:
+   - **Download the models.** **Accurate (large-v3-turbo)** is recommended;
+     **Speaker separation** comes with it. This happens once; after that,
+     Wortlaut works offline.
+   - **Choose your input languages.** Keep only the languages your
+     interviews are in. Wortlaut picks among these when it detects the
+     language, so fewer languages mean fewer mistakes. Your system language
+     and English are suggested.
+
+   Then click **Finish setup**. You can change both later in **Settings**
+   (⌘,).
+2. **Open a recording.** Click **Choose file…** or drag the file into the
    window. If a video has several audio tracks, choose the one with the
    interview.
-4. **Check the settings for this recording.** **Input language** is
+3. **Check the settings for this recording.** **Input language** is
    detected automatically; you can change it. Set **Number of people** if
    you know it, otherwise leave it at **Unknown**. Then click
    **Transcribe**.
-5. **Name the people.** Under **People**, play a **Voice sample** to hear
+4. **Name the people.** Under **People**, play a **Voice sample** to hear
    who is who. Give each person a name and a role (**Moderator**,
    **Participant** or **Observer**). The preview shows the names right away.
-6. **Save.** Click **Save transcript…**. Wortlaut suggests a `.md` file
+5. **Save.** Click **Save transcript…**. Wortlaut suggests a `.md` file
    next to the recording. From then on, that file is your transcript.
 
 Supported formats: mp4, mov, m4v, mkv, webm, avi, m4a, mp3, wav, aac, flac,

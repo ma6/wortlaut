@@ -217,5 +217,21 @@
       "confirm": "Discard transcript",
       "cancel": "Keep transcript"
     }
+  },
+  "setup": {
+    "title": "Set up Wortlaut",
+    "intro": "Two things, then you can transcribe. You can change both later in Settings.",
+    "models": {
+      "title": "Download the models",
+      "intro": "The models recognise speech and people. You download them once; after that, Wortlaut works offline.",
+      "choice": "Speech recognition",
+      "recommended": "Recommended",
+      "speakers": "Speaker separation ({size}) is downloaded as well.",
+      "download": "Download models ({size})",
+      "ready": "The models are downloaded."
+    },
+    "finish": "Finish setup",
+    "finishDownloading": "The models keep downloading in the background.",
+    "finishMissing": "Without the models you can’t transcribe yet. You can download them later in Settings."
   }
 }

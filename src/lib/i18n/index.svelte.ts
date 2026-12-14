@@ -35,6 +35,11 @@ export function setSystemLocaleTag(tag: string): void {
   }
 }
 
+/** The raw OS language tag, e.g. "fr-CA"; null before Rust reported it. */
+export function systemLocaleTag(): string | null {
+  return systemTag;
+}
+
 export function systemLocale(): Locale {
   return toLocale(systemTag ?? (typeof navigator === "undefined" ? undefined : navigator.language));
 }

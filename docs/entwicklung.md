@@ -163,6 +163,20 @@ auf der CPU, etwa 14 Sekunden für 4 Minuten Ton auf einem M2.
 - Test mit echten Modellen:
   `cd src-tauri && cargo test --release -- --ignored separates_speakers --nocapture`
 
+## Einrichtung beim ersten Start
+
+`SetupPanel.svelte` erscheint im Hauptfenster statt des leeren Zustands,
+solange `setupDone` in `settings.json` fehlt **und** ein
+Spracherkennungsmodell oder die Sprechertrennung fehlt (`setupNeeded` in
+`src/lib/setup.ts`). Entschieden wird einmal pro Start: Ist alles da, setzt
+die App `setupDone` still. Die Eingabesprachen werden mit Systemsprache plus
+Englisch vorbelegt (`initialInputLanguages`), aber nur, wenn sie nie
+gespeichert wurden.
+
+Zum Testen: App beenden, `setupDone` (und für die Vorbelegung
+`inputLanguages`) aus `settings.json` löschen, die beiden kleinen
+Sprechertrennungs-Modelle aus `models/` beiseitelegen, App starten.
+
 ## Personen und Export
 
 Nach der Transkription vergibst du Namen und Rollen (`PeopleList.svelte`).
