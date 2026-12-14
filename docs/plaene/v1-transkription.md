@@ -294,7 +294,11 @@ Commits `[#N] type(scope): …`, direkt auf `main`.
 10. **#11 Lesehilfen:** Markierung unsicherer Stellen und Pausen, beide Schwellen
     einstellbar und abschaltbar.
 11. **#12 Pseudonymisierung:** Schalter pro Datei; Export nur mit Rolle und ID,
-    ohne Quell-Dateinamen.
+    ohne Quell-Dateinamen. Auch im Interviewtext: Namen aus Vorstellung und
+    Anrede werden durch dieselbe Rolle/ID ersetzt, weitere Begriffe (Personen,
+    Firmen, Orte) mit eigenem Platzhalter. Vor dem Export eine Prüfliste
+    aller Fundstellen; die Originalfassung bleibt unverändert. Die
+    Namenserkennung teilt sich die Grundlage mit #34.
 12. **#13 Options-Profile:** benannte Profile, ein Standardprofil, Auswahl und
     Überschreiben pro Transkription, Verwaltung in den Einstellungen.
     Die Tickets #5–#12 legen ihre Optionen schon in einer gemeinsamen
