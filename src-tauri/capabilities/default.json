@@ -15,6 +15,8 @@
     "os:default",
     "store:default",
     "dialog:allow-open",
-    "dialog:allow-ask"
+    "dialog:allow-ask",
+    "dialog:allow-save",
+    "opener:allow-reveal-item-in-dir"
   ]
 }

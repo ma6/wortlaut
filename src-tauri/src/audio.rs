@@ -394,6 +394,11 @@ pub fn discard<R: Runtime>(app: &AppHandle<R>, path: &Path) -> Result<(), Import
     }
 }
 
+/// Whether the path is a converted WAV in the audio cache.
+pub fn is_cached_audio<R: Runtime>(app: &AppHandle<R>, path: &Path) -> bool {
+    cache_dir(app).is_ok_and(|dir| is_inside(&dir, path))
+}
+
 /// Empties the audio cache, called at start-up.
 pub fn clear_cache<R: Runtime>(app: &AppHandle<R>) {
     if let Ok(dir) = cache_dir(app) {

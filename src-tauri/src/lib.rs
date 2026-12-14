@@ -1,5 +1,6 @@
 mod audio;
 mod diarize;
+mod document;
 mod menu;
 mod models;
 mod transcribe;
@@ -119,6 +120,42 @@ fn merge_transcript(
     diarize::merge(&transcript, diarization.as_ref())
 }
 
+/// Saves a transcript atomically; returns the SHA-256 of the written file.
+#[tauri::command]
+fn write_transcript(
+    path: std::path::PathBuf,
+    content: String,
+    expected_hash: Option<String>,
+) -> Result<String, document::DocumentError> {
+    document::write_transcript(&path, &content, expected_hash.as_deref())
+}
+
+#[tauri::command]
+fn save_interim(app: AppHandle, id: String, json: String) -> Result<(), document::DocumentError> {
+    document::save_interim(&app, &id, &json)
+}
+
+#[tauri::command]
+fn discard_interim(app: AppHandle, id: String) -> Result<(), document::DocumentError> {
+    document::discard_interim(&app, &id)
+}
+
+/// A short WAV of one speaker, sent as raw bytes.
+#[tauri::command]
+async fn speaker_sample(
+    app: AppHandle,
+    wav_path: std::path::PathBuf,
+    start: f64,
+    end: f64,
+) -> Result<tauri::ipc::Response, document::DocumentError> {
+    let bytes = tauri::async_runtime::spawn_blocking(move || {
+        document::speaker_sample(&app, &wav_path, start, end)
+    })
+    .await
+    .map_err(|e| document::DocumentError::Io(e.to_string()))??;
+    Ok(tauri::ipc::Response::new(bytes))
+}
+
 #[tauri::command]
 fn cancel_transcription(app: AppHandle) {
     transcribe::cancel(&app);
@@ -211,6 +248,10 @@ pub fn run() {
             diarize,
             cancel_diarization,
             merge_transcript,
+            write_transcript,
+            save_interim,
+            discard_interim,
+            speaker_sample,
             detect_language,
             whisper_languages,
             supported_extensions,
