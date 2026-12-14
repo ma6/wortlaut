@@ -220,7 +220,7 @@ src/                     Oberfläche (SvelteKit, nur Client, kein SSR)
   lib/i18n/              Texte de/en, t()
   lib/format.ts          Zahlen, Größen, Zeiten je Sprache
   lib/settings.svelte.ts Einstellungen (tauri-plugin-store, fensterübergreifend)
-  lib/theme.ts           hell/dunkel inkl. nativem Fenster-Theme
+  lib/theme.ts           hell/dunkel nach dem System
   lib/platform.ts        Plattform-Erkennung und Verhaltensunterschiede
   lib/styles/            tokens.css, base.css, platform/<os>.css
   lib/import/            Datei öffnen: Zustände, Texte, Typen
@@ -259,6 +259,15 @@ src-tauri/               Rust-Kern
 ## Einstellungen
 
 Gespeichert in `settings.json` im App-Datenordner (über
-`tauri-plugin-store`). Werte, die vor dem ersten Zeichnen gebraucht werden
-(Darstellung, Sprache), spiegelt die App zusätzlich in `localStorage`, weil
-`theme-init.js` synchron laufen muss.
+`tauri-plugin-store`): Eingabesprachen und Modell.
+
+Sprache und hell/dunkel sind keine Einstellungen, sie folgen dem System
+(#30). Hell/dunkel liest `theme.ts` aus `prefers-color-scheme` und folgt
+Änderungen sofort. Während des Wechsels sind Übergänge abgeschaltet
+(`data-theme-switching`), sonst bleiben Buttons in Fenstern im Hintergrund
+sekundenlang in der alten Farbe. Die Sprache meldet Rust (`system_locale`), weil
+`navigator.language` im Webview der App-Bundle-Sprache folgt; das Menü baut
+Rust beim Start in derselben Sprache. Für das erste Zeichnen spiegelt die
+App den Wert als `systemLocale` in `localStorage`, weil `theme-init.js`
+synchron laufen muss. Die früheren Werte `appearance` und `uiLanguage`
+löscht `loadSettings` beim Start.

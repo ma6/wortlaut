@@ -87,6 +87,13 @@ p {
   border-radius: var(--radius-sm);
 }
 
+/* No colour transitions while light/dark switches (see theme.ts). */
+[data-theme-switching] *,
+[data-theme-switching] *::before,
+[data-theme-switching] *::after {
+  transition: none !important;
+}
+
 /* Buttons */
 .button {
   display: inline-flex;

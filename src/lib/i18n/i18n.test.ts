@@ -32,7 +32,7 @@ describe("i18n", () => {
   });
 
   it("interpolates placeholders and falls back to the key", () => {
-    expect(t("settings.language.system", { language: "Deutsch" }, "de")).toBe("System (Deutsch)");
+    expect(t("people.sampleOf", { name: "Søren Kühn" }, "de")).toBe("Hörprobe, Søren Kühn");
     expect(t("does.not.exist", undefined, "de")).toBe("does.not.exist");
   });
 });

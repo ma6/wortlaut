@@ -14,21 +14,6 @@
   },
   "settings": {
     "title": "Einstellungen",
-    "appearance": {
-      "label": "Darstellung",
-      "hint": "„System“ folgt der Darstellung deines Betriebssystems.",
-      "system": "System",
-      "light": "Hell",
-      "dark": "Dunkel"
-    },
-    "language": {
-      "label": "Sprache der Oberfläche",
-      "hint": "Gilt für alle Fenster und das Menü.",
-      "system": "System ({language})",
-      "de": "Deutsch",
-      "en": "English"
-    },
-    "general": "Allgemein",
     "inputLanguages": {
       "title": "Eingabesprachen",
       "intro": "Die Sprachen, die in deinen Aufnahmen gesprochen werden. Die App wählt bei der Erkennung nur unter diesen Sprachen. Weniger Sprachen machen die Erkennung sicherer.",

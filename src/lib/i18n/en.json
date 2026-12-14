@@ -14,21 +14,6 @@
   },
   "settings": {
     "title": "Settings",
-    "appearance": {
-      "label": "Appearance",
-      "hint": "“System” follows your operating system’s appearance.",
-      "system": "System",
-      "light": "Light",
-      "dark": "Dark"
-    },
-    "language": {
-      "label": "Interface language",
-      "hint": "Applies to all windows and the menu.",
-      "system": "System ({language})",
-      "de": "Deutsch",
-      "en": "English"
-    },
-    "general": "General",
     "inputLanguages": {
       "title": "Input languages",
       "intro": "The languages spoken in your recordings. When detecting the language, the app only chooses among these. Fewer languages make detection more reliable.",

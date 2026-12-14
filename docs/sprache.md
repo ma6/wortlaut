@@ -39,9 +39,9 @@ stehen in [`src-tauri/src/menu.rs`](../src-tauri/src/menu.rs).
 |---|---|---|
 | Button | Verb, das die Handlung nennt. Kein „OK“, „Ja“, „Bestätigen“. | „Transkript speichern“ |
 | Button mit Folgeschritt | endet mit „…“ | „Einstellungen …“, „Datei auswählen …“ |
-| Beschriftung | Nomen, keine Frage, nie nur Platzhalter | „Sprache der Oberfläche“ |
+| Beschriftung | Nomen, keine Frage, nie nur Platzhalter | „Eingabesprache“ |
 | Pflichtfeld | in Worten markieren: „(erforderlich)“ | |
-| Hinweis | Regel oder Format vorher nennen, nicht die Beschriftung wiederholen | „Gilt für alle Fenster und das Menü.“ |
+| Hinweis | Regel oder Format vorher nennen, nicht die Beschriftung wiederholen | „Wer zuerst spricht, wird Person 1.“ |
 | Fehler | erst was nicht geht, dann was zu tun ist; sagen, ob Eingaben erhalten bleiben | „Diese Datei enthält keine Tonspur. Wähle eine Audio- oder Videodatei mit Ton.“ |
 | Laden | sagen, was passiert, und in der Live-Region ansagen | „Tonspur wird umgewandelt …“ |
 | Leerer Zustand | Zweck erklären und erste Handlung anbieten | „Noch kein Transkript …“ |
@@ -106,5 +106,4 @@ auftauchen.
 | Eingabesprache | input language | die Sprache, die in der Aufnahme gesprochen wird |
 | Erkannte Sprache | detected language | die Eingabesprache, die die App selbst bestimmt hat |
 | Automatisch erkennen | detect automatically | die App bestimmt die Eingabesprache aus Stichproben der Aufnahme |
-| Sprache der Oberfläche | interface language | die Sprache der App selbst |
-| Darstellung | appearance | hell, dunkel oder wie das System |
+| Sprache der Oberfläche | interface language | die Sprache der App selbst; folgt dem System |

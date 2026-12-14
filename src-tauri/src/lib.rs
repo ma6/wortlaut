@@ -9,14 +9,6 @@ use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 
 const SETTINGS_WINDOW: &str = "settings";
 
-/// Rebuilds the native menu in the given UI language ("de", "en", …).
-#[tauri::command]
-fn set_menu_language(app: AppHandle, lang: String) -> Result<(), String> {
-    let menu = menu::build(&app, menu::Lang::parse(&lang)).map_err(|e| e.to_string())?;
-    app.set_menu(menu).map_err(|e| e.to_string())?;
-    Ok(())
-}
-
 /// Opens the settings window, or focuses it if it is already open.
 #[tauri::command]
 fn open_settings(app: AppHandle, title: Option<String>) -> Result<(), String> {
@@ -213,8 +205,7 @@ pub fn run() {
             // Converted audio from an earlier session is never reused.
             audio::clear_cache(app.handle());
 
-            // Start with the system language; the frontend switches it to the
-            // stored preference once it has loaded.
+            // The menu, like the UI, follows the system language (#30).
             let lang = sys_locale_lang();
             app.set_menu(menu::build(app.handle(), menu::Lang::parse(&lang))?)?;
 
@@ -237,7 +228,6 @@ pub fn run() {
             }
         })
         .invoke_handler(tauri::generate_handler![
-            set_menu_language,
             open_settings,
             probe_file,
             prepare_audio,

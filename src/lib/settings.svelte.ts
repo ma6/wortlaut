@@ -4,13 +4,9 @@
 import { isTauri } from "@tauri-apps/api/core";
 import { LazyStore } from "@tauri-apps/plugin-store";
 
-export type Appearance = "system" | "light" | "dark";
-export type UiLanguage = "system" | "de" | "en";
 export type WhisperModel = "large-v3-turbo" | "small";
 
 export interface Settings {
-  appearance: Appearance;
-  uiLanguage: UiLanguage;
   /** Default model until profiles (#13) take over. */
   whisperModel: WhisperModel;
   /** Languages spoken in the recordings (whisper codes), at least one. */
@@ -33,18 +29,14 @@ export function isLanguageList(value: unknown): value is string[] {
 }
 
 const validators: { [K in keyof Settings]: (value: unknown) => value is Settings[K] } = {
-  appearance: oneOf<Appearance>(["system", "light", "dark"]),
-  uiLanguage: oneOf<UiLanguage>(["system", "de", "en"]),
   whisperModel: oneOf<WhisperModel>(["large-v3-turbo", "small"]),
   inputLanguages: isLanguageList,
 };
 
-/** Values theme-init.js reads before the first paint. */
-const MIRRORED: readonly (keyof Settings)[] = ["appearance", "uiLanguage"];
+/** Former settings; language and appearance now follow the system (#30). */
+const REMOVED = ["appearance", "uiLanguage"] as const;
 
 export const DEFAULT_SETTINGS: Settings = {
-  appearance: "system",
-  uiLanguage: "system",
   whisperModel: "large-v3-turbo",
   inputLanguages: ["de", "en"],
 };
@@ -57,23 +49,9 @@ function isValid<K extends keyof Settings>(key: K, value: unknown): value is Set
   return validators[key](value);
 }
 
-/**
- * Values theme-init.js needs before the first paint are mirrored into
- * localStorage, because the store can only be read asynchronously.
- */
-function mirror<K extends keyof Settings>(key: K, value: Settings[K]) {
-  if (!MIRRORED.includes(key)) return;
-  try {
-    localStorage.setItem(key, String(value));
-  } catch {
-    // Private mode or storage disabled: only the first paint is affected.
-  }
-}
-
 function apply<K extends keyof Settings>(key: K, value: unknown) {
   if (isValid(key, value)) {
     settings[key] = value;
-    mirror(key, value);
   }
 }
 
@@ -82,10 +60,24 @@ let loaded = false;
 export async function loadSettings(): Promise<void> {
   if (!store || loaded) return;
   loaded = true;
+  await dropRemoved(store);
   for (const key of Object.keys(validators) as (keyof Settings)[]) {
     apply(key, await store.get(key));
     await store.onKeyChange(key, (value) => apply(key, value));
   }
+}
+
+async function dropRemoved(s: LazyStore): Promise<void> {
+  let changed = false;
+  for (const key of REMOVED) {
+    if (await s.delete(key)) changed = true;
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      // storage disabled: nothing to remove
+    }
+  }
+  if (changed) await s.save();
 }
 
 export async function setSetting<K extends keyof Settings>(key: K, value: Settings[K]): Promise<void> {
