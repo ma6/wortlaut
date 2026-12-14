@@ -2,7 +2,7 @@
 
 import { t, type Locale } from "../i18n/index.svelte";
 import { entryName } from "../models/models";
-import type { TranscribeError, TranscribeErrorCode } from "./types";
+import type { Detection, TranscribeError, TranscribeErrorCode } from "./types";
 
 const KNOWN_CODES: readonly TranscribeErrorCode[] = [
   "modelMissing",
@@ -23,4 +23,14 @@ export function toTranscribeError(error: unknown): TranscribeError {
 
 export function transcribeErrorMessage(error: TranscribeError, model: string, locale: Locale): string {
   return t(`transcribe.error.${error.code}`, { name: entryName(model, locale) }, locale);
+}
+
+/** Above this, a language outside the input languages is worth suggesting. */
+export const SUGGEST_THRESHOLD = 0.5;
+
+/** A language the recording clearly sounds like but that is not an input language. */
+export function suggestedLanguage(detection: Detection, inputLanguages: readonly string[]): string | null {
+  const top = detection.topOverall;
+  if (!top || inputLanguages.includes(top.code) || top.probability <= SUGGEST_THRESHOLD) return null;
+  return top.code;
 }

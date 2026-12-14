@@ -161,6 +161,15 @@
       "alreadyRunning": "Es läuft schon eine Transkription. Warte, bis sie fertig ist, oder brich sie ab.",
       "cancelled": "Transkription abgebrochen.",
       "failed": "Die Transkription ist fehlgeschlagen. Versuch es noch einmal."
+    },
+    "language": {
+      "label": "Eingabesprache",
+      "auto": "Automatisch erkennen",
+      "detecting": "Sprache wird erkannt …",
+      "detected": "Erkannt: {name}",
+      "later": "Die Sprache wird beim Transkribieren erkannt.",
+      "suggestion": "Die Aufnahme klingt nach {name}. {name} gehört nicht zu deinen Eingabesprachen.",
+      "add": "{name} hinzufügen"
     }
   }
 }

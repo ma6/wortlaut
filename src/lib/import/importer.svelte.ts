@@ -9,7 +9,8 @@ import { i18n, t } from "../i18n/index.svelte";
 import { formatPercent } from "../format";
 import { errorMessage, extensionOf, toImportError } from "./text";
 import { toTranscribeError, transcribeErrorMessage } from "../transcribe/text";
-import type { Options, Transcript, TranscribeProgress } from "../transcribe/types";
+import type { Detection, Options, Transcript, TranscribeProgress } from "../transcribe/types";
+import { setSetting, settings } from "../settings.svelte";
 import type { ImportError, PreparedAudio, ProbeResult, ProgressEvent, Source } from "./types";
 
 interface Prepared {
@@ -29,8 +30,23 @@ export type ImportPhase =
   | ({ name: "transcribed"; transcript: Transcript; elapsedSeconds: number } & Prepared)
   | { name: "error"; path: string | null; error: ImportError };
 
+/** Language detection for the prepared recording, see detect_language in Rust. */
+export type DetectionState =
+  | { state: "idle" }
+  | { state: "detecting" }
+  | { state: "detected"; detection: Detection }
+  | { state: "failed" };
+
+/** "auto" uses the detected language. */
+export const AUTO = "auto";
+
 class Importer {
   phase = $state<ImportPhase>({ name: "idle" });
+  detection = $state<DetectionState>({ state: "idle" });
+  /** The input language chosen for this recording, or AUTO. */
+  language = $state<string>(AUTO);
+  private detecting: Promise<Detection | null> = Promise.resolve(null);
+  private detectionRun = 0;
   extensions = $state<string[]>([]);
   private lastAnnouncedTenth = -1;
 
@@ -90,15 +106,20 @@ class Importer {
     this.phase = { name: "idle" };
   }
 
-  async transcribe(options: Options): Promise<void> {
+  /** Transcribes with the given model and the chosen or detected language. */
+  async transcribe(model: string): Promise<void> {
     if (this.phase.name !== "ready") return;
     const prepared = this.prepared();
     if (!prepared) return;
     const startedAt = Date.now();
+    const options: Options = { model, language: null };
     this.phase = { name: "transcribing", ...prepared, options, ratio: 0, startedAt };
     this.lastAnnouncedTenth = 0;
     announce(t("transcribe.preparing"));
     try {
+      // Detection and transcription share the model; let detection finish first.
+      const detection = await this.detecting;
+      options.language = this.language === AUTO ? (detection?.language ?? null) : this.language;
       const transcript = await invoke<Transcript>("transcribe", { wavPath: prepared.audio.wavPath, options });
       this.phase = { name: "transcribed", ...prepared, transcript, elapsedSeconds: (Date.now() - startedAt) / 1000 };
       announce(t("transcribe.done.title"));
@@ -115,6 +136,43 @@ class Importer {
     }
   }
 
+  /** Adds a language the recording seems to be in and uses it. */
+  async addAndUseLanguage(code: string): Promise<void> {
+    if (!settings.inputLanguages.includes(code)) {
+      await setSetting("inputLanguages", [...settings.inputLanguages, code]);
+    }
+    this.language = code;
+  }
+
+  private startDetection(audio: PreparedAudio): void {
+    const run = ++this.detectionRun;
+    this.language = AUTO;
+    this.detection = { state: "detecting" };
+    announce(t("transcribe.language.detecting"));
+    this.detecting = invoke<Detection>("detect_language", {
+      wavPath: audio.wavPath,
+      model: settings.whisperModel,
+      allowed: [...settings.inputLanguages],
+    })
+      .then((detection) => {
+        if (run !== this.detectionRun) return null;
+        this.detection = { state: "detected", detection };
+        if (this.language === AUTO && detection.language) this.language = detection.language;
+        return detection;
+      })
+      .catch(() => {
+        if (run === this.detectionRun) this.detection = { state: "failed" };
+        return null;
+      });
+  }
+
+  private resetDetection(): void {
+    this.detectionRun++;
+    this.detection = { state: "idle" };
+    this.language = AUTO;
+    this.detecting = Promise.resolve(null);
+  }
+
   async cancelTranscription(): Promise<void> {
     await invoke("cancel_transcription");
   }
@@ -127,6 +185,7 @@ class Importer {
 
   /** The converted WAV is only needed for this recording; drop it with it. */
   private discardAudio(): void {
+    this.resetDetection();
     const prepared = this.prepared();
     if (prepared) void invoke("discard_audio", { path: prepared.audio.wavPath }).catch(() => {});
   }
@@ -139,6 +198,7 @@ class Importer {
     try {
       const audio = await invoke<PreparedAudio>("prepare_audio", { source });
       this.phase = { name: "ready", path, probe, source, audio, error: null };
+      this.startDetection(audio);
       announce(t("import.ready.title"));
     } catch (error) {
       const importError = toImportError(error);

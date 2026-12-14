@@ -99,5 +99,6 @@ auftauchen.
 | Modell | model | das Spracherkennungsmodell (z. B. large-v3-turbo) |
 | Eingabesprache | input language | die Sprache, die in der Aufnahme gesprochen wird |
 | Erkannte Sprache | detected language | die Eingabesprache, die die App selbst bestimmt hat |
+| Automatisch erkennen | detect automatically | die App bestimmt die Eingabesprache aus Stichproben der Aufnahme |
 | Sprache der Oberfläche | interface language | die Sprache der App selbst |
 | Darstellung | appearance | hell, dunkel oder wie das System |

@@ -39,3 +39,16 @@ export interface TranscribeError {
 export interface TranscribeProgress {
   ratio: number;
 }
+
+export interface LanguageProbability {
+  code: string;
+  probability: number;
+}
+
+export interface Detection {
+  /** Most likely language among the input languages. */
+  language: string | null;
+  probabilities: LanguageProbability[];
+  /** Most likely language of all, maybe not an input language. */
+  topOverall: LanguageProbability | null;
+}

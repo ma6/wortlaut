@@ -161,6 +161,15 @@
       "alreadyRunning": "A transcription is already running. Wait until it finishes or cancel it.",
       "cancelled": "Transcription cancelled.",
       "failed": "The transcription failed. Try again."
+    },
+    "language": {
+      "label": "Input language",
+      "auto": "Detect automatically",
+      "detecting": "Detecting language…",
+      "detected": "Detected: {name}",
+      "later": "The language will be detected when transcribing.",
+      "suggestion": "The recording sounds like {name}. {name} is not one of your input languages.",
+      "add": "Add {name}"
     }
   }
 }

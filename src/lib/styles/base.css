@@ -191,3 +191,30 @@ select {
   outline: var(--focus-width) solid var(--focus-ring);
   outline-offset: 1px;
 }
+
+/* Determinate progress bars in the accent colour; indeterminate ones keep the
+   native animation. */
+progress[value] {
+  appearance: none;
+  height: 6px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--separator);
+  overflow: hidden;
+}
+
+progress[value]::-webkit-progress-bar {
+  background: var(--separator);
+  border-radius: 3px;
+}
+
+progress[value]::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 3px;
+  transition: width var(--duration-base) var(--easing);
+}
+
+progress[value]::-moz-progress-bar {
+  background: var(--accent);
+  border-radius: 3px;
+}

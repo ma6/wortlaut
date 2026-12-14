@@ -5,7 +5,9 @@
   import { open as openDialog } from "@tauri-apps/plugin-dialog";
   import { i18n, t } from "$lib/i18n/index.svelte";
   import { formatPercent, formatTimestamp } from "$lib/format";
-  import { importer } from "$lib/import/importer.svelte";
+  import { AUTO, importer } from "$lib/import/importer.svelte";
+  import { languageOptions } from "$lib/languages";
+  import { suggestedLanguage } from "$lib/transcribe/text";
   import { errorMessage, fileName, formatList, languageName, trackLabel } from "$lib/import/text";
   import { modelStore } from "$lib/models/store.svelte";
   import { entryName } from "$lib/models/models";
@@ -64,8 +66,20 @@
   }
 
   function startTranscription() {
-    void importer.transcribe({ model, language: null });
+    void importer.transcribe(model);
   }
+
+  // The chosen language stays selectable even if it was just removed in Settings.
+  const languageChoices = $derived(
+    languageOptions(
+      importer.language === AUTO || settings.inputLanguages.includes(importer.language)
+        ? settings.inputLanguages
+        : [...settings.inputLanguages, importer.language],
+      i18n.locale,
+    ),
+  );
+  const detected = $derived(importer.detection.state === "detected" ? importer.detection.detection : null);
+  const suggestion = $derived(detected ? suggestedLanguage(detected, settings.inputLanguages) : null);
 </script>
 
 <section class="import" aria-labelledby="import-title" aria-busy={busy}>
@@ -160,6 +174,33 @@
         <dt>{t("transcribe.model")}</dt>
         <dd>{entryName(model, i18n.locale)}</dd>
       </dl>
+      <div class="field language">
+        <label class="field__label" for="input-language">{t("transcribe.language.label")}</label>
+        <select id="input-language" bind:value={importer.language} aria-describedby="input-language-hint">
+          <option value={AUTO}>{t("transcribe.language.auto")}</option>
+          {#each languageChoices as language (language.code)}
+            <option value={language.code}>{language.name}</option>
+          {/each}
+        </select>
+        <p id="input-language-hint" class="field__hint" aria-live="polite">
+          {#if importer.detection.state === "detecting"}
+            {t("transcribe.language.detecting")}
+          {:else if detected?.language}
+            {t("transcribe.language.detected", { name: languageName(detected.language, i18n.locale) })}
+          {:else}
+            {t("transcribe.language.later")}
+          {/if}
+        </p>
+        {#if suggestion}
+          {@const name = languageName(suggestion, i18n.locale)}
+          <div class="suggestion">
+            <p>{t("transcribe.language.suggestion", { name })}</p>
+            <button class="button" type="button" onclick={() => importer.addAndUseLanguage(suggestion)}>
+              {t("transcribe.language.add", { name })}
+            </button>
+          </div>
+        {/if}
+      </div>
       {#if !modelReady}
         <p class="text-secondary">{t("transcribe.needsModel", { name: entryName(model, i18n.locale) })}</p>
       {/if}
@@ -318,6 +359,25 @@
 
   .facts dt {
     color: var(--text-secondary);
+  }
+
+  .language {
+    width: min(24rem, 80vw);
+    text-align: left;
+  }
+
+  .language select {
+    width: 100%;
+  }
+
+  .suggestion {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: start;
+    margin-top: var(--space-2);
+    padding: var(--space-3);
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--accent) 10%, var(--surface));
   }
 
   .result {
