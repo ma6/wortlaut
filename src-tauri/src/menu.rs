@@ -5,7 +5,7 @@
 //! and Quit into the File menu instead, so the menu follows each platform's
 //! convention.
 
-use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
+use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::{AppHandle, Runtime};
 
 pub const SETTINGS_ID: &str = "settings";
@@ -18,6 +18,8 @@ pub const ABOUT_ID: &str = "about";
 pub const ZOOM_IN_ID: &str = "zoom:in";
 pub const ZOOM_OUT_ID: &str = "zoom:out";
 pub const ZOOM_RESET_ID: &str = "zoom:reset";
+/// Shows or hides the details sidebar next to the transcript (#41).
+pub const DETAILS_ID: &str = "details";
 
 /// Supported UI languages. Anything else falls back to English.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -62,6 +64,7 @@ pub struct Labels {
     pub zoom_in: &'static str,
     pub zoom_out: &'static str,
     pub actual_size: &'static str,
+    pub show_details: &'static str,
     pub window: &'static str,
     pub minimize: &'static str,
     pub zoom: &'static str,
@@ -101,6 +104,7 @@ pub fn labels(lang: Lang) -> Labels {
             zoom_in: "Vergrößern",
             zoom_out: "Verkleinern",
             actual_size: "Originalgröße",
+            show_details: "Angaben einblenden",
             window: "Fenster",
             minimize: "Im Dock ablegen",
             zoom: "Zoomen",
@@ -129,6 +133,7 @@ pub fn labels(lang: Lang) -> Labels {
             zoom_in: "Zoom In",
             zoom_out: "Zoom Out",
             actual_size: "Actual Size",
+            show_details: "Show Details",
             window: "Window",
             minimize: "Minimize",
             zoom: "Zoom",
@@ -177,6 +182,10 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
             &MenuItem::with_id(app, ZOOM_IN_ID, l.zoom_in, true, Some("CmdOrCtrl+="))?,
             &MenuItem::with_id(app, ZOOM_OUT_ID, l.zoom_out, true, Some("CmdOrCtrl+-"))?,
             &MenuItem::with_id(app, ZOOM_RESET_ID, l.actual_size, true, Some("CmdOrCtrl+0"))?,
+            &PredefinedMenuItem::separator(app)?,
+            // No shortcut: ⌘⌥I opens the Web Inspector in development builds.
+            // The check mark follows the setting, see `set_details_checked`.
+            &CheckMenuItem::with_id(app, DETAILS_ID, l.show_details, true, true, None::<&str>)?,
         ],
     )?;
 
@@ -285,6 +294,7 @@ mod tests {
             assert_eq!(id.strip_prefix("zoom:"), Some(action));
         }
         assert_eq!(labels(Lang::De).actual_size, "Originalgröße");
+        assert_eq!(labels(Lang::De).show_details, "Angaben einblenden");
     }
 
     #[test]

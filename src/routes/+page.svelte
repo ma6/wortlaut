@@ -32,11 +32,18 @@
       }),
       listen<ZoomAction>("menu://zoom", (event) => zoom(event.payload)),
       listen("menu://open", () => void chooseAny()),
+      listen("menu://details", () => void setSetting("detailsOpen", !settings.detailsOpen)),
       listen("menu://new-recording", () => void newRecording()),
       listen("menu://pseudonymise", () => openReview()),
       modelStore.init(),
     ];
     return () => cleanups.forEach((c) => void c.then((stop) => stop()));
+  });
+
+  // The check mark of View > Show Details follows the setting (#41).
+  $effect(() => {
+    const checked = settings.detailsOpen;
+    if (isTauri() && settingsMeta.loaded) void invoke("set_details_checked", { checked });
   });
 
   // Zoom of the transcript view (#39). The menu and the key handler can both
@@ -190,7 +197,7 @@
       </div>
       {#if session}
         <!-- Hidden, not removed, so the text keeps its state and undo history. -->
-        <div class="scroll" class:pane--hidden={view !== "editor"}>
+        <div class="pane" class:pane--hidden={view !== "editor"}>
           {#key session}
             <TranscriptEditor {session} onpseudonymise={openReview} />
           {/key}

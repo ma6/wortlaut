@@ -107,7 +107,7 @@
     min-height: 12rem;
     outline: none;
     white-space: pre-wrap;
-    line-height: 1.55;
+    line-height: var(--line-height-reading);
     font-family: var(--transcript-font, var(--font-ui));
   }
 

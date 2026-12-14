@@ -122,8 +122,11 @@ Saved transcripts open in Wortlaut's editor: click one under
 
 - Correct the text directly. Formatting works with shortcuts and Markdown
   (`**bold**`, `*italic*`); there is no toolbar.
-- Change the title, names and roles at the top. A new name changes every
-  paragraph of that person.
+- The text is on the left. **Details** on the right hold the title, the
+  recording, the interview and the people; each side scrolls on its own.
+  Hide or show them with the **Details** button or **View → Show Details**.
+- Change the title, names and roles in the details. A new name changes
+  every paragraph of that person.
 - Changes are saved automatically, a moment after you stop typing.
   Opening a file never changes it.
 - You can edit the same file in another editor at the same time. Wortlaut

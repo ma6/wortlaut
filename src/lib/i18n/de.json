@@ -427,6 +427,10 @@
       "notAllowed": "{name} lässt sich nicht als Transkript öffnen. Wähle eine Markdown-Datei (.md) mit Text.",
       "read": "{name} lässt sich nicht lesen. Versuch es noch einmal.",
       "save": "Die Änderungen ließen sich nicht speichern ({detail}). Sie bleiben hier erhalten. Versuch es noch einmal."
+    },
+    "details": {
+      "toggle": "Angaben",
+      "label": "Angaben zum Transkript"
     }
   },
   "about": {

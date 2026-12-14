@@ -25,6 +25,8 @@ export interface Settings {
   /** Zoom of the transcript view, 0.8 to 2 (#39). */
   transcriptZoom: number;
   transcriptFont: TranscriptFont;
+  /** The details sidebar next to the transcript text is shown (#41). */
+  detailsOpen: boolean;
 }
 
 const oneOf =
@@ -51,6 +53,7 @@ const validators: { [K in keyof Settings]: (value: unknown) => value is Settings
     Array.isArray(value) && value.length <= 50 && value.every((v) => typeof v === "string" && v.length > 0),
   transcriptZoom: isZoom,
   transcriptFont: oneOf<TranscriptFont>(TRANSCRIPT_FONTS),
+  detailsOpen: (value: unknown): value is boolean => typeof value === "boolean",
 };
 
 /** Former settings; language and appearance now follow the system (#30). */
@@ -64,6 +67,7 @@ export const DEFAULT_SETTINGS: Settings = {
   recentTranscripts: [],
   transcriptZoom: 1,
   transcriptFont: "system",
+  detailsOpen: true,
 };
 
 export const settings = $state<Settings>(structuredClone(DEFAULT_SETTINGS));

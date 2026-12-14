@@ -1,9 +1,10 @@
 <script lang="ts">
-  // A saved transcript: metadata as a form above, the text below. Changes
-  // are saved on their own; the .md file stays what counts.
+  // A saved transcript: the text on the left, its details (title, recording,
+  // interview, people) in a sidebar on the right (#41). Changes are saved on
+  // their own; the .md file stays what counts.
   import { revealItemInDir } from "@tauri-apps/plugin-opener";
   import { i18n, t } from "$lib/i18n/index.svelte";
-  import { settings } from "$lib/settings.svelte";
+  import { setSetting, settings } from "$lib/settings.svelte";
   import { formatPercent } from "$lib/format";
   import { fileName, languageName } from "$lib/import/text";
   import { entryName } from "$lib/models/models";
@@ -52,12 +53,76 @@
   }
 </script>
 
-<article class="doc" aria-labelledby="doc-title">
-  <header class="doc__header">
-    <div class="doc__title">
-      <h1 id="doc-title" class="visually-hidden">{session.meta.title || fileName(session.path)}</h1>
-      <label class="field__label" for="doc-title-input">{t("editor.title")}</label>
-      <div class="title-row">
+<article class="doc" class:doc--details={settings.detailsOpen} aria-labelledby="doc-title">
+  <h1 id="doc-title" class="visually-hidden">{session.meta.title || fileName(session.path)}</h1>
+  <header class="bar">
+    <p class="text-secondary small bar__file">
+      <span class="mono selectable">{fileName(session.path)}</span>
+      · <span aria-live="polite">{status}</span>
+    </p>
+    <div class="actions">
+      <button class="button" type="button" onclick={onpseudonymise}>{t("pseudonym.open")}</button>
+      <button class="button" type="button" onclick={() => revealItemInDir(session.path)}>{revealLabel}</button>
+      <button
+        class="button toggle"
+        class:toggle--on={settings.detailsOpen}
+        type="button"
+        aria-expanded={settings.detailsOpen}
+        aria-controls="doc-details"
+        onclick={() => setSetting("detailsOpen", !settings.detailsOpen)}
+      >
+        {t("editor.details.toggle")}
+      </button>
+    </div>
+  </header>
+
+  {#if session.conflict || session.removed || session.saveError}
+    <div class="notices">
+      {#if session.conflict}
+        <div class="notice" role="alert">
+          <p><strong>{t("editor.conflict.title")}</strong> {t("editor.conflict.text")}</p>
+          <div class="actions">
+            <button class="button" type="button" onclick={() => session.takeFile()}>{t("editor.conflict.takeFile")}</button>
+            <button class="button" type="button" onclick={() => session.keepMine()}>{t("editor.conflict.keepMine")}</button>
+          </div>
+        </div>
+      {/if}
+
+      {#if session.removed}
+        <div class="notice" role="alert">
+          <p><strong>{t("editor.removed.title")}</strong> {t("editor.removed.text")}</p>
+          <div class="actions">
+            <button class="button" type="button" onclick={() => session.saveAgain()}>{t("editor.removed.saveAgain")}</button>
+            <button class="button" type="button" onclick={() => session.saveAs()}>{t("editor.removed.saveAs")}</button>
+          </div>
+        </div>
+      {/if}
+
+      {#if session.saveError}
+        <div class="notice notice--error" role="alert"><p>{session.saveError}</p></div>
+      {/if}
+    </div>
+  {/if}
+
+  <div class="body">
+    <section class="text" aria-labelledby="doc-text-title">
+      <h2 id="doc-text-title" class="visually-hidden">{t("editor.text")}</h2>
+      {#key session}
+        <div class="text__page" style:zoom={settings.transcriptZoom}>
+          <MarkdownEditor
+            bind:this={text}
+            markdown={session.initialBody}
+            lang={session.meta.language ?? undefined}
+            label={t("editor.text")}
+            onchange={(md) => session.onBodyChange(md)}
+          />
+        </div>
+      {/key}
+    </section>
+
+    <aside id="doc-details" class="details" aria-label={t("editor.details.label")} hidden={!settings.detailsOpen}>
+      <div class="field">
+        <label class="field__label" for="doc-title-input">{t("editor.title")}</label>
         <input
           id="doc-title-input"
           class="title-input"
@@ -66,79 +131,36 @@
           value={session.meta.title}
           onchange={(e) => session.setTitle(e.currentTarget.value)}
         />
-        <div class="actions">
-          <button class="button" type="button" onclick={onpseudonymise}>{t("pseudonym.open")}</button>
-          <button class="button" type="button" onclick={() => revealItemInDir(session.path)}>{revealLabel}</button>
-        </div>
       </div>
-      <p class="text-secondary small">
-        <span class="mono selectable">{fileName(session.path)}</span>
-        · <span aria-live="polite">{status}</span>
-      </p>
-    </div>
-  </header>
 
-  {#if session.conflict}
-    <div class="notice" role="alert">
-      <p><strong>{t("editor.conflict.title")}</strong> {t("editor.conflict.text")}</p>
-      <div class="actions">
-        <button class="button" type="button" onclick={() => session.takeFile()}>{t("editor.conflict.takeFile")}</button>
-        <button class="button" type="button" onclick={() => session.keepMine()}>{t("editor.conflict.keepMine")}</button>
-      </div>
-    </div>
-  {/if}
+      <dl class="facts">
+        {#if session.meta.source}
+          <dt>{t("editor.source")}</dt>
+          <dd class="mono selectable">{session.meta.source}</dd>
+        {/if}
+        {#if session.meta.duration}
+          <dt>{t("transcribe.done.duration")}</dt>
+          <dd class="mono">{session.meta.duration}</dd>
+        {/if}
+        {#if session.meta.language}
+          <dt>{t("transcribe.done.language")}</dt>
+          <dd>{languageName(session.meta.language, i18n.locale)}</dd>
+        {/if}
+        {#if session.meta.model}
+          <dt>{t("transcribe.model")}</dt>
+          <dd>{modelName(session.meta.model)}</dd>
+        {/if}
+      </dl>
 
-  {#if session.removed}
-    <div class="notice" role="alert">
-      <p><strong>{t("editor.removed.title")}</strong> {t("editor.removed.text")}</p>
-      <div class="actions">
-        <button class="button" type="button" onclick={() => session.saveAgain()}>{t("editor.removed.saveAgain")}</button>
-        <button class="button" type="button" onclick={() => session.saveAs()}>{t("editor.removed.saveAs")}</button>
-      </div>
-    </div>
-  {/if}
+      <InterviewForm id="doc-interview" on="change" interview={session.meta} onchange={(c) => session.setInterview(c)} />
 
-  {#if session.saveError}
-    <div class="notice notice--error" role="alert"><p>{session.saveError}</p></div>
-  {/if}
-
-  <dl class="facts">
-    {#if session.meta.source}
-      <dt>{t("editor.source")}</dt>
-      <dd class="mono selectable">{session.meta.source}</dd>
-    {/if}
-    {#if session.meta.duration}
-      <dt>{t("transcribe.done.duration")}</dt>
-      <dd class="mono">{session.meta.duration}</dd>
-    {/if}
-    {#if session.meta.language}
-      <dt>{t("transcribe.done.language")}</dt>
-      <dd>{languageName(session.meta.language, i18n.locale)}</dd>
-    {/if}
-    {#if session.meta.model}
-      <dt>{t("transcribe.model")}</dt>
-      <dd>{modelName(session.meta.model)}</dd>
-    {/if}
-  </dl>
-
-  <InterviewForm id="doc-interview" on="change" interview={session.meta} onchange={(c) => session.setInterview(c)} />
-
-  {#if session.meta.speakers.length > 0}
-    <section class="people" aria-labelledby="doc-people-title">
-      <h2 id="doc-people-title">{t("people.title")}</h2>
-      <p class="text-secondary small" id="doc-people-hint">{t("editor.peopleHint")}</p>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">{t("people.name")}</th>
-            <th scope="col">{t("people.role")}</th>
-            <th scope="col">{t("people.talkShare")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {#each session.meta.speakers as speaker, i (i + speaker.name)}
-            <tr>
-              <td>
+      {#if session.meta.speakers.length > 0}
+        <section class="people" aria-labelledby="doc-people-title">
+          <h2 id="doc-people-title">{t("people.title")}</h2>
+          <p class="text-secondary small" id="doc-people-hint">{t("editor.peopleHint")}</p>
+          <ul class="people__list">
+            {#each session.meta.speakers as speaker, i (i + speaker.name)}
+              <li class="person">
                 <input
                   type="text"
                   autocomplete="off"
@@ -152,12 +174,6 @@
                     session.rename(i, value);
                   }}
                 />
-                {#if suggestionFor(i, speaker.name)}
-                  {@const suggestion = suggestionFor(i, speaker.name)!}
-                  <NameHint {suggestion} who={speaker.name} ontake={(name) => session.rename(i, name)} />
-                {/if}
-              </td>
-              <td>
                 <select
                   aria-label={t("people.roleOf", { name: speaker.name })}
                   value={speaker.role ?? ""}
@@ -168,65 +184,116 @@
                   {/each}
                   <option value="">{t("people.roles.none")}</option>
                 </select>
-              </td>
-              <td class="share">
-                {speaker.talkShare !== null ? formatPercent(speaker.talkShare, i18n.locale) : ""}
-                {#if speaker.talkTime}<span class="text-secondary mono">· {speaker.talkTime}</span>{/if}
-              </td>
-            </tr>
-          {/each}
-        </tbody>
-      </table>
-    </section>
-  {/if}
-
-  <section class="text" aria-labelledby="doc-text-title">
-    <h2 id="doc-text-title">{t("editor.text")}</h2>
-    {#key session}
-      <div style:zoom={settings.transcriptZoom}>
-      <MarkdownEditor
-        bind:this={text}
-        markdown={session.initialBody}
-        lang={session.meta.language ?? undefined}
-        label={t("editor.text")}
-        onchange={(md) => session.onBodyChange(md)}
-      />
-      </div>
-    {/key}
-  </section>
+                {#if speaker.talkShare !== null || speaker.talkTime}
+                  <p class="person__share text-secondary small">
+                    {t("people.talkShare")}:
+                    {speaker.talkShare !== null ? formatPercent(speaker.talkShare, i18n.locale) : ""}
+                    {#if speaker.talkTime}<span class="mono">· {speaker.talkTime}</span>{/if}
+                  </p>
+                {/if}
+                {#if suggestionFor(i, speaker.name)}
+                  {@const suggestion = suggestionFor(i, speaker.name)!}
+                  <NameHint {suggestion} who={speaker.name} ontake={(name) => session.rename(i, name)} />
+                {/if}
+              </li>
+            {/each}
+          </ul>
+        </section>
+      {/if}
+    </aside>
+  </div>
 </article>
 
 <style>
+  /* Bar and notices on top, then text and details side by side, each
+     scrolling on its own. Narrow: details above the text, one scroll. */
   .doc {
+    container-type: inline-size;
     display: grid;
-    align-content: start;
-    gap: var(--space-5);
-    padding: var(--space-6);
-    max-width: calc(var(--measure) + 2 * var(--space-6));
-  }
-
-  .doc__header {
-    display: grid;
-  }
-
-  .doc__title {
-    display: grid;
-    gap: var(--space-1);
+    grid-template-rows: auto auto minmax(0, 1fr);
     flex: 1;
-    min-width: 0;
+    min-height: 0;
   }
 
-  /* Buttons sit on the line of the title field, not next to its label. */
-  .title-row {
+  .bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: space-between;
     gap: var(--space-2) var(--space-4);
+    padding: var(--space-2) var(--space-5);
+    border-bottom: var(--border-width) solid var(--separator);
+  }
+
+  .bar__file {
+    min-width: 0;
+    margin: 0;
+  }
+
+  .notices {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-5) 0;
+  }
+
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .doc--details .body {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
+  }
+
+  .text {
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--space-5) var(--space-6);
+  }
+
+  /* Centred in its column, at a readable line length. */
+  .text__page {
+    max-width: var(--measure);
+    margin-inline: auto;
+  }
+
+  .details {
+    display: grid;
+    align-content: start;
+    gap: var(--space-5);
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--space-4);
+    background: var(--surface-sunken);
+    border-left: var(--border-width) solid var(--separator);
+  }
+
+  .details[hidden] {
+    display: none;
+  }
+
+  @container (max-width: 46rem) {
+    .body,
+    .doc--details .body {
+      grid-template-columns: minmax(0, 1fr);
+      overflow-y: auto;
+    }
+
+    .details {
+      order: -1;
+      overflow: visible;
+      border-left: 0;
+      border-bottom: var(--border-width) solid var(--separator);
+    }
+
+    .text {
+      overflow: visible;
+    }
   }
 
   .title-input {
-    flex: 1;
-    min-width: 12rem;
+    width: 100%;
     font-size: var(--font-size-lg);
     font-weight: var(--font-weight-semibold);
   }
@@ -255,13 +322,18 @@
 
   .actions {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--space-2);
+  }
+
+  .toggle--on {
+    background: color-mix(in srgb, var(--accent) 18%, var(--surface-raised));
   }
 
   .facts {
     display: grid;
     grid-template-columns: auto 1fr;
-    gap: var(--space-1) var(--space-4);
+    gap: var(--space-1) var(--space-3);
     margin: 0;
   }
 
@@ -271,37 +343,39 @@
 
   .facts dd {
     margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
-  .people,
-  .text {
+  .people {
     display: grid;
     gap: var(--space-2);
   }
 
-  table {
-    border-collapse: collapse;
+  .people__list {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .person {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .person + .person {
+    padding-top: var(--space-3);
+    border-top: var(--border-width) solid var(--separator);
+  }
+
+  .person__share {
+    margin: 0;
+  }
+
+  .person input,
+  .person select {
     width: 100%;
-  }
-
-  th,
-  td {
-    padding: var(--space-1) var(--space-2) var(--space-1) 0;
-    text-align: left;
-  }
-
-  thead th {
-    font-weight: var(--font-weight-regular);
-    font-size: var(--font-size-sm);
-    color: var(--text-secondary);
-  }
-
-  input,
-  select {
-    width: 100%;
-  }
-
-  .share {
-    white-space: nowrap;
   }
 </style>
