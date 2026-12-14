@@ -96,13 +96,44 @@
       "hint": "Nach dem Speichern öffnet sich die Prüfliste für eine Kopie ohne Namen. Das Transkript selbst behält die Namen."
     }
   },
+  "profiles": {
+    "title": "Profile",
+    "intro": "Ein Profil merkt sich alles, was du vor dem Transkribieren wählst: Sprache, Modell, Personen und Rollen, Füllwörter, Glossar und Lesehilfen. Für neue Aufnahmen ist das Standardprofil vorausgewählt.",
+    "label": "Profil",
+    "standard": "Standard",
+    "unnamed": "Neues Profil",
+    "copy": "Kopie",
+    "isDefault": "{name} (Standard)",
+    "hint": "Die Werte gelten nur für diese Aufnahme, bis du das Profil aktualisierst.",
+    "changedHint": "Für diese Aufnahme geändert: {count}. Das Profil bleibt, wie es ist.",
+    "changed": "geändert",
+    "update": "Profil aktualisieren",
+    "updated": "Profil „{name}“ aktualisiert.",
+    "saveAs": "Als neues Profil speichern …",
+    "nameLabel": "Name des Profils",
+    "create": "Profil anlegen",
+    "created": "Profil „{name}“ angelegt.",
+    "cancel": "Abbrechen",
+    "duplicate": "Duplizieren",
+    "makeDefault": "Als Standard verwenden",
+    "defaultSet": "„{name}“ ist jetzt für neue Aufnahmen vorausgewählt.",
+    "delete": "Löschen …",
+    "deleted": "Profil „{name}“ gelöscht.",
+    "standardHint": "Das Profil „Standard“ kannst du ändern, aber nicht löschen.",
+    "roles": "Rollen",
+    "rolesHint": "In der Reihenfolge, in der die Personen zuerst sprechen.",
+    "confirmDelete": {
+      "title": "Profil „{name}“ löschen?",
+      "message": "Transkripte, die mit diesem Profil entstanden sind, bleiben unverändert.",
+      "confirm": "Profil „{name}“ löschen",
+      "cancel": "Profil behalten"
+    }
+  },
   "models": {
     "title": "Modelle",
     "intro": "Die Modelle werden einmal geladen und bleiben auf deinem Gerät. Zum Transkribieren brauchst du ein Modell für die Spracherkennung und die Sprechertrennung.",
     "whisper": {
-      "title": "Spracherkennung",
-      "defaultLegend": "Standard für neue Transkriptionen",
-      "defaultHint": "Gilt, bis Profile eigene Einstellungen haben."
+      "title": "Spracherkennung"
     },
     "name": {
       "large-v3-turbo": "Genau (large-v3-turbo)",

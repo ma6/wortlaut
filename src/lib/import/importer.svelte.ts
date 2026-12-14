@@ -17,7 +17,15 @@ import { EMPTY_INTERVIEW, recordingDate, type Interview } from "../export/interv
 import { errorMessage, extensionOf, fileName, toImportError } from "./text";
 import { toTranscribeError, transcribeErrorMessage } from "../transcribe/text";
 import type { Detection, Diarization, Merged, Options, Transcript, TranscribeProgress } from "../transcribe/types";
-import { setSetting, settings } from "../settings.svelte";
+import { setSetting, settings, type WhisperModel } from "../settings.svelte";
+import { profileStore } from "../profiles/store.svelte";
+import {
+  AUTO_LANGUAGE,
+  changedFields,
+  transcriptionOptions,
+  type Profile,
+  type ProfileOptions,
+} from "../profiles/profiles";
 import type { ImportError, PreparedAudio, ProbeResult, ProgressEvent, Source } from "./types";
 
 interface Prepared {
@@ -51,6 +59,8 @@ export type ImportPhase =
       people: Person[];
       /** The options this transcript was made with. */
       choices: TranscriptionOptions;
+      /** Name of the profile they came from (#13). */
+      profile: string | null;
       /** Study, participant ID, moderator, recording date (#9). */
       interview: Interview;
       /** Interim state in the app cache until the first save, see document.rs. */
@@ -73,7 +83,7 @@ export type DetectionState =
   | { state: "failed" };
 
 /** "auto" uses the detected language. */
-export const AUTO = "auto";
+export const AUTO = AUTO_LANGUAGE;
 
 class Importer {
   phase = $state<ImportPhase>({ name: "idle" });
@@ -84,6 +94,12 @@ class Importer {
   speakers = $state<number | null>(2);
   /** Mode, glossary … for the next transcription. */
   options = $state<TranscriptionOptions>(structuredClone(DEFAULT_OPTIONS));
+  /** Whisper model for the next transcription. */
+  model = $state<WhisperModel>("large-v3-turbo");
+  /** The profile the values came from; changes here leave it untouched. */
+  profile = $state<Profile | null>(null);
+  /** The language was picked by hand, not taken from the profile. */
+  private languageTouched = false;
   private detecting: Promise<Detection | null> = Promise.resolve(null);
   private detectionRun = 0;
   extensions = $state<string[]>([]);
@@ -100,6 +116,84 @@ class Importer {
     return () => stops.forEach((stop) => stop());
   }
 
+  /** Takes over all values of a profile for the next transcription (#13). */
+  applyProfile(profile: Profile): void {
+    const o = structuredClone($state.snapshot(profile.options)) as ProfileOptions;
+    this.profile = structuredClone($state.snapshot(profile)) as Profile;
+    this.options = transcriptionOptions(o);
+    this.speakers = o.speakers;
+    this.languageTouched = false;
+    this.language = this.profileLanguage();
+    this.setModel(o.model);
+  }
+
+  /** The preferred profile, once the profiles are read. */
+  async applyPreferredProfile(): Promise<void> {
+    await profileStore.load();
+    this.applyProfile(profileStore.preferred);
+  }
+
+  chooseLanguage(code: string): void {
+    this.language = code;
+    this.languageTouched = true;
+  }
+
+  setModel(model: WhisperModel): void {
+    if (model === this.model) return;
+    this.model = model;
+    // Detection may have failed for lack of the old model.
+    if (this.phase.name === "ready" && this.detection.state === "failed") {
+      const { language, languageTouched } = this;
+      this.startDetection(this.phase.audio);
+      if (languageTouched) this.chooseLanguage(language);
+    }
+  }
+
+  /** The values as they would go into a profile. */
+  current(): ProfileOptions | null {
+    if (!this.profile) return null;
+    return {
+      ...(structuredClone($state.snapshot(this.options)) as TranscriptionOptions),
+      language: this.languageTouched ? this.language : this.profile.options.language,
+      model: this.model,
+      speakers: this.speakers,
+      roles: [...this.profile.options.roles],
+      study: this.profile.options.study,
+      moderator: this.profile.options.moderator,
+    };
+  }
+
+  /** Fields changed for this recording only. */
+  get changed(): Set<keyof ProfileOptions> {
+    const current = this.current();
+    return this.profile && current ? changedFields(this.profile.options, current) : new Set();
+  }
+
+  /** Writes the values changed here back into the profile. */
+  async updateProfile(): Promise<void> {
+    const current = this.current();
+    if (!this.profile || !current) return;
+    await profileStore.update(this.profile.id, { options: current });
+    const saved = profileStore.get(this.profile.id);
+    if (saved) this.profile = structuredClone($state.snapshot(saved)) as Profile;
+  }
+
+  /** Saves the values as a new profile and continues with it. */
+  async saveAsProfile(name: string): Promise<Profile | null> {
+    const current = this.current();
+    if (!current) return null;
+    const profile = await profileStore.create(name, current);
+    this.profile = structuredClone(profile);
+    this.languageTouched = false;
+    return profile;
+  }
+
+  private profileLanguage(): string {
+    const wanted = this.profile?.options.language ?? AUTO;
+    if (wanted !== AUTO) return wanted;
+    return this.detection.state === "detected" ? (this.detection.detection.language ?? AUTO) : AUTO;
+  }
+
   /** Entry point for the file dialog and drag & drop. */
   async open(paths: string[]): Promise<void> {
     this.discardAudio();
@@ -107,6 +201,9 @@ class Importer {
       this.fail(null, { code: "multipleFiles" });
       return;
     }
+    // Changes for the previous recording do not carry over.
+    await profileStore.load();
+    this.applyProfile((this.profile && profileStore.get(this.profile.id)) || profileStore.preferred);
     const path = paths[0];
     if (!this.extensions.includes(extensionOf(path))) {
       this.fail(path, { code: "unsupportedType" });
@@ -157,6 +254,7 @@ class Importer {
     if (!prepared) return;
     const startedAt = Date.now();
     const choices = $state.snapshot(this.options) as TranscriptionOptions;
+    const profile = this.profile ? ($state.snapshot(this.profile) as Profile) : null;
     const options: Options = { model, language: null, prompt: null };
     this.phase = {
       name: "transcribing",
@@ -203,10 +301,13 @@ class Importer {
         merged,
         speakersFailed: diarization === "failed",
         elapsedSeconds: (Date.now() - startedAt) / 1000,
-        people: defaultPeople(merged),
+        people: defaultPeople(merged, profile?.options.roles),
         choices,
+        profile: profile?.name ?? null,
         interview: {
           ...EMPTY_INTERVIEW,
+          study: profile?.options.study ?? "",
+          moderator: profile?.options.moderator ?? "",
           recorded: recordingDate(prepared.probe.creationTime, prepared.probe.modifiedMs),
         },
         interimId: crypto.randomUUID(),
@@ -300,6 +401,7 @@ class Importer {
       people: p.people,
       interview: p.interview,
       options: p.choices,
+      profile: p.profile ?? undefined,
       sourcePath: p.path,
       appVersion: await getVersion(),
       created: isoWithOffset(new Date()),
@@ -365,6 +467,7 @@ class Importer {
       people: p.people,
       interview: p.interview,
       choices: p.choices,
+      profile: p.profile,
     });
     await invoke("save_interim", { id: p.interimId, json }).catch(() => {});
   }
@@ -374,17 +477,18 @@ class Importer {
     if (!settings.inputLanguages.includes(code)) {
       await setSetting("inputLanguages", [...settings.inputLanguages, code]);
     }
-    this.language = code;
+    this.chooseLanguage(code);
   }
 
   private startDetection(audio: PreparedAudio): void {
     const run = ++this.detectionRun;
-    this.language = AUTO;
+    this.language = this.profile?.options.language ?? AUTO;
+    this.languageTouched = false;
     this.detection = { state: "detecting" };
     announce(t("transcribe.language.detecting"));
     this.detecting = invoke<Detection>("detect_language", {
       wavPath: audio.wavPath,
-      model: settings.whisperModel,
+      model: this.model,
       allowed: [...settings.inputLanguages],
     })
       .then((detection) => {
@@ -402,7 +506,8 @@ class Importer {
   private resetDetection(): void {
     this.detectionRun++;
     this.detection = { state: "idle" };
-    this.language = AUTO;
+    this.language = this.profile?.options.language ?? AUTO;
+    this.languageTouched = false;
     this.detecting = Promise.resolve(null);
   }
 

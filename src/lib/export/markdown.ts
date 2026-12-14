@@ -18,6 +18,8 @@ export interface ExportInput {
   interview: Interview;
   /** What was chosen before transcribing: mode, glossary … */
   options: TranscriptionOptions;
+  /** Name of the profile the options came from (#13). */
+  profile?: string;
   /** Path of the recording; only its file name is written. */
   sourcePath: string;
   appVersion: string;
@@ -70,6 +72,7 @@ export function renderMarkdown(input: ExportInput): string {
     ...(pausesFrom !== null ? { pauses_from: pausesFrom } : {}),
   };
   front.transcription = {
+    ...(input.profile ? { profile: input.profile } : {}),
     model: transcript.model,
     mode,
     ...(glossary.length > 0 ? { glossary: [...glossary] } : {}),

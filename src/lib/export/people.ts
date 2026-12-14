@@ -16,12 +16,15 @@ export interface Person {
   role: Role | null;
 }
 
-/** Whoever speaks first usually moderates; everyone else takes part. */
-export function defaultPeople(merged: Merged): Person[] {
+/**
+ * Roles by speaker number, from the profile (#13). Without one, whoever
+ * speaks first moderates and everyone else takes part.
+ */
+export function defaultPeople(merged: Merged, roles: readonly (Role | null)[] = ["moderator"]): Person[] {
   return merged.speakers.map(({ speaker }) => ({
     speaker,
     name: "",
-    role: speaker === 0 ? "moderator" : "participant",
+    role: speaker < roles.length ? roles[speaker] : "participant",
   }));
 }
 

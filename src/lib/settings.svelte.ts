@@ -7,8 +7,10 @@ import { LazyStore } from "@tauri-apps/plugin-store";
 export type WhisperModel = "large-v3-turbo" | "small";
 
 export interface Settings {
-  /** Default model until profiles (#13) take over. */
+  /** Model chosen in the setup; the starting value of the profile "Standard" (#13). */
   whisperModel: WhisperModel;
+  /** Id of the profile preselected for new recordings (#13). */
+  defaultProfile: string;
   /** Languages spoken in the recordings (whisper codes), at least one. */
   inputLanguages: string[];
   /** The first-launch setup was finished or not needed (#33). */
@@ -35,6 +37,7 @@ export function isLanguageList(value: unknown): value is string[] {
 const validators: { [K in keyof Settings]: (value: unknown) => value is Settings[K] } = {
   whisperModel: oneOf<WhisperModel>(["large-v3-turbo", "small"]),
   inputLanguages: isLanguageList,
+  defaultProfile: (value: unknown): value is string => typeof value === "string" && /^[a-z0-9-]{1,64}$/.test(value),
   setupDone: (value: unknown): value is boolean => typeof value === "boolean",
   recentTranscripts: (value: unknown): value is string[] =>
     Array.isArray(value) && value.length <= 50 && value.every((v) => typeof v === "string" && v.length > 0),
@@ -46,6 +49,7 @@ const REMOVED = ["appearance", "uiLanguage"] as const;
 export const DEFAULT_SETTINGS: Settings = {
   whisperModel: "large-v3-turbo",
   inputLanguages: ["de", "en"],
+  defaultProfile: "standard",
   setupDone: false,
   recentTranscripts: [],
 };
@@ -67,11 +71,16 @@ function apply<K extends keyof Settings>(key: K, value: unknown) {
   }
 }
 
-let loaded = false;
+let loading: Promise<void> | null = null;
 
-export async function loadSettings(): Promise<void> {
-  if (!store || loaded) return;
-  loaded = true;
+/** Reads the stored settings once; later calls wait for the same read. */
+export function loadSettings(): Promise<void> {
+  loading ??= read();
+  return loading;
+}
+
+async function read(): Promise<void> {
+  if (!store) return;
   await dropRemoved(store);
   const storedKeys: (keyof Settings)[] = [];
   for (const key of Object.keys(validators) as (keyof Settings)[]) {

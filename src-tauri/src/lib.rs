@@ -4,6 +4,7 @@ mod document;
 mod menu;
 mod models;
 mod names;
+mod profiles;
 mod transcribe;
 
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
@@ -102,6 +103,25 @@ async fn diarize(
 #[tauri::command]
 fn cancel_diarization(app: AppHandle) {
     diarize::cancel(&app);
+}
+
+#[tauri::command]
+fn list_profiles(app: AppHandle) -> Result<Vec<serde_json::Value>, profiles::ProfileError> {
+    profiles::list(&app)
+}
+
+#[tauri::command]
+fn save_profile(
+    app: AppHandle,
+    id: String,
+    profile: serde_json::Value,
+) -> Result<(), profiles::ProfileError> {
+    profiles::save(&app, &id, &profile)
+}
+
+#[tauri::command]
+fn delete_profile(app: AppHandle, id: String) -> Result<(), profiles::ProfileError> {
+    profiles::delete(&app, &id)
 }
 
 /// People, organisations and places in the texts (#12). Emits `names://progress`.
@@ -275,6 +295,9 @@ pub fn run() {
             diarize,
             cancel_diarization,
             find_entities,
+            list_profiles,
+            save_profile,
+            delete_profile,
             merge_transcript,
             write_transcript,
             read_transcript,

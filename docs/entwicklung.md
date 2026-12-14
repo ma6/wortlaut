@@ -146,6 +146,30 @@ dauert das einige Minuten.
   Alles, was man vor dem Transkribieren wählt, steht in
   `TranscriptionOptions` (`src/lib/options.ts`); Profile (#13) speichern
   diese Struktur. Neue Optionen kommen dort hinzu.
+- **Profile (#13):** Eine JSON-Datei pro Profil in
+  `<App-Daten>/profiles/<id>.json` mit `{name, options}`.
+  `src-tauri/src/profiles.rs` speichert nur: IDs aus `[a-z0-9-]`,
+  atomares Schreiben, kaputte Dateien werden beim Lesen übersprungen,
+  „standard“ ist nicht löschbar. Die Werte prüft
+  `src/lib/profiles/profiles.ts` (`validateProfile`: was fehlt oder kaputt
+  ist, fällt auf den Standard zurück). `ProfileOptions` sind
+  `TranscriptionOptions` plus Sprache, Modell, Sprecherzahl, Rollen in
+  Sprechreihenfolge, Studie und Moderation.
+  - `profiles/store.svelte.ts` legt „Standard“ beim ersten Lesen an (Modell
+    aus `settings.whisperModel`, die Einrichtung zieht es nach) und meldet
+    Änderungen per Event `profiles://changed` an alle Fenster.
+  - Welches Profil vorausgewählt ist, steht in der Einstellung
+    `defaultProfile`.
+  - Der Importer arbeitet auf einer Kopie (`applyProfile`); `changed`
+    vergleicht sie mit dem Profil für die Markierung „geändert“. Beim
+    Öffnen einer neuen Aufnahme gilt wieder das Profil. Die Sprache zählt
+    nur als geändert, wenn sie von Hand gewählt wurde, nicht durch die
+    Erkennung.
+  - Das Modell für Spracherkennung und Transkription kommt aus dem Profil
+    (`importer.model`), nicht mehr aus den Einstellungen.
+  - Rollen und Studie/Moderation belegen nach der Transkription Personen und
+    Interview vor; der Profilname steht als `transcription.profile` im
+    Front-Matter.
 - **Glossar und Modus (#10):** `src/lib/transcribe/prompt.ts` baut den
   `initial_prompt`. Im Modus „wörtlich“ beginnt er mit einem Satz voller
   Füllwörter (nur de/en), sonst schreibt Whisper sie nicht. Danach folgt das
@@ -381,6 +405,7 @@ src/                     Oberfläche (SvelteKit, nur Client, kein SSR)
   lib/import/            Datei öffnen: Zustände, Texte, Typen
   lib/models/            Modell-Liste, Status-Texte
   lib/export/            Personen, Redeanteil, Markdown-Export
+  lib/profiles/          Options-Profile: prüfen, Store über alle Fenster
   lib/document/          Front-Matter, Editor-Syntax, offene Datei (Autosave, Wächter)
   lib/components/        Svelte-Komponenten (ImportPanel, PeopleList, …)
 static/theme-init.js     setzt Theme und Plattform vor dem ersten Zeichnen
@@ -392,6 +417,7 @@ src-tauri/               Rust-Kern
   src/transcribe.rs      Spracherkennung mit whisper.cpp, Wörter mit Zeiten
   src/diarize.rs         Sprechertrennung, Zuordnung der Wörter zu Personen
   src/document.rs        Transkript lesen, speichern, beobachten; Zwischenstand, Hörprobe
+  src/profiles.rs        Options-Profile als JSON-Dateien
   binaries/              ffmpeg/ffprobe pro Target-Triple (nicht eingecheckt)
   tauri.conf.json        gemeinsame Konfiguration
   tauri.macos.conf.json  macOS: Overlay-Titelleiste, Transparenz für Vibrancy
@@ -415,7 +441,10 @@ src-tauri/               Rust-Kern
 ## Einstellungen
 
 Gespeichert in `settings.json` im App-Datenordner (über
-`tauri-plugin-store`): Eingabesprachen und Modell.
+`tauri-plugin-store`): Eingabesprachen, das Modell aus der Einrichtung
+(Startwert für das Profil „Standard“) und das vorausgewählte Profil
+(`defaultProfile`). Die Profile selbst liegen als eigene Dateien daneben,
+siehe „Transkription“.
 
 Sprache und hell/dunkel sind keine Einstellungen, sie folgen dem System
 (#30). Hell/dunkel liest `theme.ts` aus `prefers-color-scheme` und folgt

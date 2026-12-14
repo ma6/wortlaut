@@ -96,13 +96,44 @@
       "hint": "After saving, the review list opens for a copy without names. The transcript itself keeps the names."
     }
   },
+  "profiles": {
+    "title": "Profiles",
+    "intro": "A profile remembers everything you choose before transcribing: language, model, people and roles, filler words, glossary and reading aids. New recordings start with the default profile.",
+    "label": "Profile",
+    "standard": "Standard",
+    "unnamed": "New Profile",
+    "copy": "Copy",
+    "isDefault": "{name} (Default)",
+    "hint": "The values apply to this recording only, until you update the profile.",
+    "changedHint": "Changed for this recording: {count}. The profile stays as it is.",
+    "changed": "changed",
+    "update": "Update Profile",
+    "updated": "Profile “{name}” updated.",
+    "saveAs": "Save as New Profile…",
+    "nameLabel": "Profile name",
+    "create": "Create Profile",
+    "created": "Profile “{name}” created.",
+    "cancel": "Cancel",
+    "duplicate": "Duplicate",
+    "makeDefault": "Use as Default",
+    "defaultSet": "“{name}” is now preselected for new recordings.",
+    "delete": "Delete…",
+    "deleted": "Profile “{name}” deleted.",
+    "standardHint": "You can change the profile “Standard”, but not delete it.",
+    "roles": "Roles",
+    "rolesHint": "In the order in which the people first speak.",
+    "confirmDelete": {
+      "title": "Delete profile “{name}”?",
+      "message": "Transcripts made with this profile stay as they are.",
+      "confirm": "Delete Profile “{name}”",
+      "cancel": "Keep Profile"
+    }
+  },
   "models": {
     "title": "Models",
     "intro": "Models are downloaded once and stay on your device. To transcribe, you need a speech recognition model and speaker separation.",
     "whisper": {
-      "title": "Speech recognition",
-      "defaultLegend": "Default for new transcriptions",
-      "defaultHint": "Applies until profiles have their own settings."
+      "title": "Speech recognition"
     },
     "name": {
       "large-v3-turbo": "Accurate (large-v3-turbo)",
