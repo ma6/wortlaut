@@ -459,6 +459,7 @@
     position: relative;
     flex: 1;
     display: grid;
+    grid-template-rows: minmax(0, 1fr);
     min-height: 0;
   }
 
@@ -474,8 +475,11 @@
 
   .center {
     display: grid;
-    place-content: center;
+    /* safe: taller content (more options open) starts at the top and scrolls */
+    place-content: safe center;
     justify-items: center;
+    min-height: 0;
+    overflow-y: auto;
     gap: var(--space-3);
     padding: var(--space-6);
     text-align: center;
