@@ -1,0 +1,32 @@
+{
+  "app": {
+    "name": "text-transcription"
+  },
+  "sidebar": {
+    "title": "Transcripts",
+    "empty": "No transcripts yet. They appear here once you save one."
+  },
+  "main": {
+    "empty": {
+      "title": "No transcript yet",
+      "text": "Transcribe interviews from audio or video files here. Transcription runs locally on your device, and the recording never leaves it."
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "appearance": {
+      "label": "Appearance",
+      "hint": "“System” follows your operating system’s appearance.",
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "language": {
+      "label": "Interface language",
+      "hint": "Applies to all windows and the menu.",
+      "system": "System ({language})",
+      "de": "Deutsch",
+      "en": "English"
+    }
+  }
+}

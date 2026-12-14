@@ -1,0 +1,60 @@
+import de from "./de.json";
+import en from "./en.json";
+
+export type Locale = "de" | "en";
+export const LOCALES: readonly Locale[] = ["de", "en"];
+
+type Messages = { [key: string]: string | Messages };
+const dictionaries: Record<Locale, Messages> = { de, en };
+
+/** Maps any BCP 47 tag ("de-AT", "en-GB", "fr") to a supported UI locale. */
+export function toLocale(tag: string | undefined | null): Locale {
+  return tag && /^de\b/i.test(tag) ? "de" : "en";
+}
+
+export function systemLocale(): Locale {
+  return toLocale(typeof navigator === "undefined" ? undefined : navigator.language);
+}
+
+let current = $state<Locale>(systemLocale());
+
+export const i18n = {
+  get locale(): Locale {
+    return current;
+  },
+  set locale(value: Locale) {
+    current = value;
+    if (typeof document !== "undefined") document.documentElement.lang = value;
+  },
+};
+
+function lookup(messages: Messages, key: string): string | undefined {
+  let node: string | Messages | undefined = messages;
+  for (const part of key.split(".")) {
+    if (typeof node !== "object" || node === null) return undefined;
+    node = node[part];
+  }
+  return typeof node === "string" ? node : undefined;
+}
+
+/**
+ * Translates `key` (dot path) in the current locale. `{name}` placeholders are
+ * replaced from `vars`. Falls back to English, then to the key itself, so a
+ * missing text is visible instead of silently empty.
+ */
+export function t(key: string, vars?: Record<string, string | number>, locale: Locale = current): string {
+  const text = lookup(dictionaries[locale], key) ?? lookup(dictionaries.en, key) ?? key;
+  if (!vars) return text;
+  return text.replace(/\{(\w+)\}/g, (match, name: string) =>
+    name in vars ? String(vars[name]) : match,
+  );
+}
+
+/** All leaf keys of a dictionary, for tests that keep de and en in sync. */
+export function keysOf(messages: Messages, prefix = ""): string[] {
+  return Object.entries(messages).flatMap(([k, v]) =>
+    typeof v === "string" ? [prefix + k] : keysOf(v, `${prefix}${k}.`),
+  );
+}
+
+export { dictionaries };
