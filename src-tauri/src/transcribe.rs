@@ -1,0 +1,527 @@
+// Speech recognition with whisper.cpp (whisper-rs, Metal on macOS).
+//
+// Input is the 16 kHz mono WAV from `audio::prepare`. The result is kept in
+// memory with segment and word timing plus a probability per word; later
+// steps (speaker separation, export, uncertain passages) build on it.
+
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+
+use serde::{Deserialize, Serialize};
+use tauri::{AppHandle, Emitter, Manager, Runtime};
+use whisper_rs::{FullParams, SamplingStrategy, WhisperContext, WhisperContextParameters};
+
+use crate::models::{self, ModelKind, ModelStatus};
+
+pub const PROGRESS_EVENT: &str = "transcribe://progress";
+const SAMPLE_RATE: u32 = 16_000;
+
+/// Options for one transcription. Later tickets add fields here (language
+/// list #6, glossary #10, reading aids #11); profiles (#13) store this struct.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Options {
+    /// Whisper model id from the catalog, e.g. "large-v3-turbo".
+    pub model: String,
+    /// ISO 639-1 code like "de"; None detects the language.
+    #[serde(default)]
+    pub language: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Word {
+    pub start: f64,
+    pub end: f64,
+    pub text: String,
+    /// Lowest token probability within the word, 0.0 to 1.0.
+    pub probability: f32,
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Segment {
+    pub start: f64,
+    pub end: f64,
+    pub text: String,
+    pub no_speech_probability: f32,
+    pub words: Vec<Word>,
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Transcript {
+    pub model: String,
+    /// The language used, detected or chosen.
+    pub language: Option<String>,
+    pub duration_seconds: f64,
+    pub segments: Vec<Segment>,
+}
+
+/// Errors as codes; the frontend turns them into sentences (docs/sprache.md).
+#[derive(Debug, thiserror::Error, Serialize, PartialEq)]
+#[serde(tag = "code", content = "detail", rename_all = "camelCase")]
+pub enum TranscribeError {
+    #[error("model not installed: {0}")]
+    ModelMissing(String),
+    #[error("audio cannot be read: {0}")]
+    UnreadableAudio(String),
+    #[error("a transcription is already running")]
+    AlreadyRunning,
+    #[error("cancelled")]
+    Cancelled,
+    #[error("transcription failed: {0}")]
+    Failed(String),
+}
+
+impl From<models::ModelError> for TranscribeError {
+    fn from(e: models::ModelError) -> Self {
+        Self::Failed(e.to_string())
+    }
+}
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProgressEvent {
+    pub ratio: f64,
+}
+
+/// One transcription at a time; the loaded model stays in memory until a
+/// different one is needed, because loading turbo takes a few seconds.
+#[derive(Default)]
+pub struct TranscribeState {
+    running: Mutex<Option<Arc<AtomicBool>>>,
+    context: Mutex<Option<(String, Arc<WhisperContext>)>>,
+}
+
+pub async fn transcribe<R: Runtime>(
+    app: &AppHandle<R>,
+    wav_path: PathBuf,
+    options: Options,
+) -> Result<Transcript, TranscribeError> {
+    let spec = models::spec(&options.model)
+        .filter(|s| s.kind == ModelKind::Whisper)
+        .ok_or_else(|| TranscribeError::ModelMissing(options.model.clone()))?;
+    let model_path = models::model_path(app, spec)?;
+    if models::status_on_disk(&model_path, spec) != ModelStatus::Installed {
+        return Err(TranscribeError::ModelMissing(options.model.clone()));
+    }
+
+    let cancel = Arc::new(AtomicBool::new(false));
+    {
+        let state = app.state::<TranscribeState>();
+        let mut running = state.running.lock().expect("lock");
+        if running.is_some() {
+            return Err(TranscribeError::AlreadyRunning);
+        }
+        *running = Some(cancel.clone());
+    }
+
+    let worker_app = app.clone();
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        let ctx = cached_context(&worker_app, &options.model, &model_path)?;
+        let samples = read_wav(&wav_path)?;
+        let emitter = worker_app.clone();
+        run(&ctx, &samples, &options, cancel, move |ratio| {
+            let _ = emitter.emit(PROGRESS_EVENT, ProgressEvent { ratio });
+        })
+    })
+    .await
+    .unwrap_or_else(|e| Err(TranscribeError::Failed(e.to_string())));
+
+    app.state::<TranscribeState>()
+        .running
+        .lock()
+        .expect("lock")
+        .take();
+    result
+}
+
+pub fn cancel<R: Runtime>(app: &AppHandle<R>) {
+    if let Some(flag) = app
+        .state::<TranscribeState>()
+        .running
+        .lock()
+        .expect("lock")
+        .as_ref()
+    {
+        flag.store(true, Ordering::Relaxed);
+    }
+}
+
+fn cached_context<R: Runtime>(
+    app: &AppHandle<R>,
+    model: &str,
+    path: &Path,
+) -> Result<Arc<WhisperContext>, TranscribeError> {
+    let state = app.state::<TranscribeState>();
+    let mut cached = state.context.lock().expect("lock");
+    if let Some((id, ctx)) = cached.as_ref()
+        && id == model
+    {
+        return Ok(ctx.clone());
+    }
+    // Free the previous model before loading the next one.
+    *cached = None;
+    let ctx = Arc::new(load_context(path)?);
+    *cached = Some((model.to_string(), ctx.clone()));
+    Ok(ctx)
+}
+
+pub fn load_context(path: &Path) -> Result<WhisperContext, TranscribeError> {
+    let path_str = path
+        .to_str()
+        .ok_or_else(|| TranscribeError::Failed("model path is not UTF-8".into()))?;
+    WhisperContext::new_with_params(path_str, WhisperContextParameters::default())
+        .map_err(|e| TranscribeError::Failed(e.to_string()))
+}
+
+/// Reads the WAV written by `audio::prepare` (16 kHz, mono, 16 bit).
+pub fn read_wav(path: &Path) -> Result<Vec<f32>, TranscribeError> {
+    let unreadable = |e: &dyn std::fmt::Display| TranscribeError::UnreadableAudio(e.to_string());
+    let mut reader = hound::WavReader::open(path).map_err(|e| unreadable(&e))?;
+    let spec = reader.spec();
+    if spec.sample_rate != SAMPLE_RATE
+        || spec.channels != 1
+        || spec.bits_per_sample != 16
+        || spec.sample_format != hound::SampleFormat::Int
+    {
+        return Err(TranscribeError::UnreadableAudio(format!(
+            "unexpected format {spec:?}"
+        )));
+    }
+    reader
+        .samples::<i16>()
+        .map(|s| {
+            s.map(|v| f32::from(v) / 32768.0)
+                .map_err(|e| unreadable(&e))
+        })
+        .collect()
+}
+
+/// Runs whisper on the samples. `on_progress` gets 0.0 to 1.0.
+pub fn run(
+    ctx: &WhisperContext,
+    samples: &[f32],
+    options: &Options,
+    cancel: Arc<AtomicBool>,
+    mut on_progress: impl FnMut(f64) + 'static,
+) -> Result<Transcript, TranscribeError> {
+    let failed = |e: whisper_rs::WhisperError| TranscribeError::Failed(e.to_string());
+    let mut state = ctx.create_state().map_err(failed)?;
+
+    let mut params = FullParams::new(SamplingStrategy::Greedy { best_of: 1 });
+    params.set_n_threads(thread_count());
+    params.set_language(Some(options.language.as_deref().unwrap_or("auto")));
+    params.set_token_timestamps(true);
+    params.set_print_special(false);
+    params.set_print_progress(false);
+    params.set_print_realtime(false);
+    params.set_print_timestamps(false);
+
+    let mut last_percent = -1;
+    params.set_progress_callback_safe(move |percent: i32| {
+        if percent != last_percent {
+            last_percent = percent;
+            on_progress(f64::from(percent.clamp(0, 100)) / 100.0);
+        }
+    });
+    // `set_abort_callback_safe` in whisper-rs 0.16 casts its closure to the
+    // wrong type and aborts at random, so point the callback at the flag.
+    // SAFETY: `cancel` outlives `state.full`, which is the only caller.
+    unsafe {
+        params.set_abort_callback(Some(abort_requested));
+        params.set_abort_callback_user_data(Arc::as_ptr(&cancel) as *mut std::ffi::c_void);
+    }
+
+    let outcome = state.full(params, samples);
+    if cancel.load(Ordering::Relaxed) {
+        return Err(TranscribeError::Cancelled);
+    }
+    outcome.map_err(failed)?;
+
+    let eot = ctx.token_eot();
+    let mut segments = Vec::new();
+    for segment in state.as_iter() {
+        let tokens: Vec<RawToken> = (0..segment.n_tokens())
+            .filter_map(|i| segment.get_token(i))
+            .filter(|t| t.token_id() < eot)
+            .map(|t| {
+                let data = t.token_data();
+                RawToken {
+                    bytes: t.to_bytes().map(<[u8]>::to_vec).unwrap_or_default(),
+                    t0: data.t0,
+                    t1: data.t1,
+                    p: data.p,
+                }
+            })
+            .collect();
+        let text = segment
+            .to_str_lossy()
+            .map(|s| s.trim().to_string())
+            .unwrap_or_default();
+        if text.is_empty() {
+            continue;
+        }
+        segments.push(Segment {
+            start: centis(segment.start_timestamp()),
+            end: centis(segment.end_timestamp()),
+            text,
+            no_speech_probability: segment.no_speech_probability(),
+            words: group_words(&tokens),
+        });
+    }
+
+    let language = whisper_rs::get_lang_str(state.full_lang_id_from_state()).map(str::to_string);
+    Ok(Transcript {
+        model: options.model.clone(),
+        language,
+        duration_seconds: samples.len() as f64 / f64::from(SAMPLE_RATE),
+        segments,
+    })
+}
+
+unsafe extern "C" fn abort_requested(flag: *mut std::ffi::c_void) -> bool {
+    // SAFETY: set in `run` to a live `AtomicBool`.
+    unsafe { (*(flag as *const AtomicBool)).load(Ordering::Relaxed) }
+}
+
+fn thread_count() -> i32 {
+    std::thread::available_parallelism()
+        .map(|n| n.get().min(8) as i32)
+        .unwrap_or(4)
+}
+
+/// whisper.cpp counts time in hundredths of a second.
+fn centis(t: i64) -> f64 {
+    t as f64 / 100.0
+}
+
+/// A text token as whisper returns it. Its bytes may end in the middle of a
+/// UTF-8 character (umlauts are often split), so words are decoded only once
+/// all their bytes are together.
+#[derive(Debug, Clone)]
+pub struct RawToken {
+    pub bytes: Vec<u8>,
+    pub t0: i64,
+    pub t1: i64,
+    pub p: f32,
+}
+
+/// Joins tokens to words: a token starting with a space begins a new word,
+/// everything else (word pieces, punctuation) belongs to the current one.
+pub fn group_words(tokens: &[RawToken]) -> Vec<Word> {
+    struct Pending {
+        bytes: Vec<u8>,
+        t0: i64,
+        t1: i64,
+        p: f32,
+    }
+    fn finish(pending: Pending, words: &mut Vec<Word>) {
+        let text = String::from_utf8_lossy(&pending.bytes).trim().to_string();
+        if !text.is_empty() {
+            words.push(Word {
+                start: centis(pending.t0),
+                end: centis(pending.t1.max(pending.t0)),
+                text,
+                probability: pending.p,
+            });
+        }
+    }
+
+    let mut words = Vec::new();
+    let mut current: Option<Pending> = None;
+    for token in tokens {
+        if token.bytes.is_empty() {
+            continue;
+        }
+        let starts_word = token.bytes[0] == b' ';
+        match current.as_mut() {
+            Some(pending) if !starts_word => {
+                pending.bytes.extend_from_slice(&token.bytes);
+                pending.t1 = token.t1;
+                pending.p = pending.p.min(token.p);
+            }
+            _ => {
+                if let Some(done) = current.take() {
+                    finish(done, &mut words);
+                }
+                current = Some(Pending {
+                    bytes: token.bytes.clone(),
+                    t0: token.t0,
+                    t1: token.t1,
+                    p: token.p,
+                });
+            }
+        }
+    }
+    if let Some(done) = current {
+        finish(done, &mut words);
+    }
+    words
+}
+
+// ---------------------------------------------------------------------------
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn tok(text: &[u8], t0: i64, t1: i64, p: f32) -> RawToken {
+        RawToken {
+            bytes: text.to_vec(),
+            t0,
+            t1,
+            p,
+        }
+    }
+
+    #[test]
+    fn groups_pieces_and_punctuation_into_words() {
+        let words = group_words(&[
+            tok(b" Hallo", 0, 40, 0.9),
+            tok(b",", 40, 42, 0.8),
+            tok(b" Inter", 50, 80, 0.95),
+            tok(b"view", 80, 110, 0.6),
+            tok(b".", 110, 112, 0.99),
+        ]);
+        assert_eq!(
+            words,
+            vec![
+                Word {
+                    start: 0.0,
+                    end: 0.42,
+                    text: "Hallo,".into(),
+                    probability: 0.8
+                },
+                Word {
+                    start: 0.5,
+                    end: 1.12,
+                    text: "Interview.".into(),
+                    probability: 0.6
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn joins_umlauts_split_across_tokens() {
+        // "für" with "ü" (C3 BC) split between two tokens.
+        let words = group_words(&[tok(b" f\xC3", 0, 10, 0.9), tok(b"\xBCr", 10, 20, 0.7)]);
+        assert_eq!(words.len(), 1);
+        assert_eq!(words[0].text, "für");
+        assert_eq!(words[0].probability, 0.7);
+    }
+
+    #[test]
+    fn first_token_without_space_starts_a_word_and_empty_tokens_are_skipped() {
+        let words = group_words(&[
+            tok(b"Ja", 0, 10, 0.9),
+            tok(b"", 10, 10, 0.1),
+            tok(b" ", 10, 11, 0.5),
+        ]);
+        assert_eq!(words.len(), 1);
+        assert_eq!(words[0].text, "Ja");
+        assert_eq!(words[0].probability, 0.9);
+    }
+
+    #[test]
+    fn errors_serialize_as_codes() {
+        let json = serde_json::to_string(&TranscribeError::ModelMissing("small".into())).unwrap();
+        assert_eq!(json, r#"{"code":"modelMissing","detail":"small"}"#);
+        let json = serde_json::to_string(&TranscribeError::Cancelled).unwrap();
+        assert_eq!(json, r#"{"code":"cancelled"}"#);
+    }
+
+    #[test]
+    fn options_default_to_detecting_the_language() {
+        let options: Options = serde_json::from_str(r#"{"model":"small"}"#).unwrap();
+        assert_eq!(options.language, None);
+    }
+
+    #[test]
+    fn rejects_wav_in_the_wrong_format() {
+        let path = std::env::temp_dir().join(format!("tt-wav-{}.wav", std::process::id()));
+        let spec = hound::WavSpec {
+            channels: 2,
+            sample_rate: 44_100,
+            bits_per_sample: 16,
+            sample_format: hound::SampleFormat::Int,
+        };
+        let mut writer = hound::WavWriter::create(&path, spec).unwrap();
+        writer.write_sample(0i16).unwrap();
+        writer.write_sample(0i16).unwrap();
+        writer.finalize().unwrap();
+        assert!(matches!(
+            read_wav(&path),
+            Err(TranscribeError::UnreadableAudio(_))
+        ));
+        let _ = std::fs::remove_file(path);
+    }
+
+    /// Needs a downloaded model and testdata (`scripts/fetch-testdata.sh`):
+    /// `cargo test --release -- --ignored transcribes_testdata --nocapture`
+    #[test]
+    #[ignore]
+    fn transcribes_testdata() {
+        let home = std::env::var("HOME").unwrap();
+        let models = PathBuf::from(home)
+            .join("Library/Application Support/me.ma6.text-transcription/models");
+        let model = std::env::var("TT_MODEL").unwrap_or_else(|_| "large-v3-turbo".into());
+        let spec = models::spec(&model).unwrap();
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../testdata");
+
+        let ctx = load_context(&models.join(spec.file_name)).unwrap();
+        for (file, lang) in [
+            ("de-interview-excerpt.wav", "de"),
+            ("en-interview-excerpt.wav", "en"),
+        ] {
+            let samples = read_wav(&root.join(file)).unwrap();
+            let started = std::time::Instant::now();
+            let options = Options {
+                model: model.clone(),
+                language: None,
+            };
+            let t = run(
+                &ctx,
+                &samples,
+                &options,
+                Arc::new(AtomicBool::new(false)),
+                |_| {},
+            )
+            .unwrap();
+            println!(
+                "{file}: {:.1} s for {:.0} s audio",
+                started.elapsed().as_secs_f64(),
+                t.duration_seconds
+            );
+            for s in t.segments.iter().take(5) {
+                println!("  [{:>6.2}] {}", s.start, s.text);
+            }
+            assert_eq!(t.language.as_deref(), Some(lang));
+            assert!(!t.segments.is_empty());
+            let words: Vec<&Word> = t.segments.iter().flat_map(|s| &s.words).collect();
+            assert!(words.len() > 100);
+            assert!(words.windows(2).all(|w| w[0].start <= w[1].start + 0.5));
+            assert!(words.iter().all(|w| (0.0..=1.0).contains(&w.probability)));
+        }
+
+        // Cancelling stops the run and reports `cancelled`.
+        let samples = read_wav(&root.join("de-interview-excerpt.wav")).unwrap();
+        let cancel = Arc::new(AtomicBool::new(false));
+        let flag = cancel.clone();
+        std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_secs(2));
+            flag.store(true, Ordering::Relaxed);
+        });
+        let options = Options {
+            model,
+            language: Some("de".into()),
+        };
+        assert_eq!(
+            run(&ctx, &samples, &options, cancel, |_| {}),
+            Err(TranscribeError::Cancelled)
+        );
+    }
+}

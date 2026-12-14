@@ -1,6 +1,7 @@
 mod audio;
 mod menu;
 mod models;
+mod transcribe;
 
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 
@@ -60,6 +61,27 @@ fn cancel_import(app: AppHandle) {
     audio::cancel(&app);
 }
 
+/// Deletes a converted WAV from the app cache once it is no longer needed.
+#[tauri::command]
+fn discard_audio(app: AppHandle, path: std::path::PathBuf) -> Result<(), audio::ImportError> {
+    audio::discard(&app, &path)
+}
+
+/// Transcribes a prepared WAV. Emits `transcribe://progress`.
+#[tauri::command]
+async fn transcribe(
+    app: AppHandle,
+    wav_path: std::path::PathBuf,
+    options: transcribe::Options,
+) -> Result<transcribe::Transcript, transcribe::TranscribeError> {
+    transcribe::transcribe(&app, wav_path, options).await
+}
+
+#[tauri::command]
+fn cancel_transcription(app: AppHandle) {
+    transcribe::cancel(&app);
+}
+
 #[tauri::command]
 fn list_models(app: AppHandle) -> Result<Vec<models::ModelInfo>, models::ModelError> {
     models::list(&app)
@@ -104,7 +126,13 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .manage(audio::ImportState::default())
         .manage(models::ModelState::default())
+        .manage(transcribe::TranscribeState::default())
         .setup(|app| {
+            // whisper.cpp logs a lot to stderr; keep it quiet.
+            whisper_rs::install_logging_hooks();
+            // Converted audio from an earlier session is never reused.
+            audio::clear_cache(app.handle());
+
             // Start with the system language; the frontend switches it to the
             // stored preference once it has loaded.
             let lang = sys_locale_lang();
@@ -134,6 +162,9 @@ pub fn run() {
             probe_file,
             prepare_audio,
             cancel_import,
+            discard_audio,
+            transcribe,
+            cancel_transcription,
             supported_extensions,
             system_locale,
             list_models,

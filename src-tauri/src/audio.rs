@@ -319,7 +319,7 @@ pub async fn prepare<R: Runtime>(
         return Err(ImportError::NoSuchTrack(source.track));
     }
 
-    let dir = app.path().app_cache_dir()?.join("audio");
+    let dir = cache_dir(app)?;
     std::fs::create_dir_all(&dir).map_err(|e| ImportError::Internal(e.to_string()))?;
     let wav_path = dir.join(format!("{}.wav", unique_stem()));
 
@@ -375,6 +375,45 @@ pub fn cancel<R: Runtime>(app: &AppHandle<R>) {
     }
 }
 
+fn cache_dir<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, ImportError> {
+    Ok(app.path().app_cache_dir()?.join("audio"))
+}
+
+/// Deletes a converted WAV. Only files directly inside the audio cache are
+/// touched, so a wrong path from the frontend cannot remove anything else.
+pub fn discard<R: Runtime>(app: &AppHandle<R>, path: &Path) -> Result<(), ImportError> {
+    let dir = cache_dir(app)?;
+    if !is_inside(&dir, path) {
+        return Err(ImportError::Internal("not a cached audio file".into()));
+    }
+    match std::fs::remove_file(path) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+            Err(ImportError::Internal(e.to_string()))
+        }
+        _ => Ok(()),
+    }
+}
+
+/// Empties the audio cache, called at start-up.
+pub fn clear_cache<R: Runtime>(app: &AppHandle<R>) {
+    if let Ok(dir) = cache_dir(app) {
+        let _ = std::fs::remove_dir_all(dir);
+    }
+}
+
+fn is_inside(dir: &Path, path: &Path) -> bool {
+    path.parent() == Some(dir)
+        && path.extension().is_some_and(|e| e == "wav")
+        && path.components().all(|c| {
+            matches!(
+                c,
+                std::path::Component::Normal(_)
+                    | std::path::Component::RootDir
+                    | std::path::Component::Prefix(_)
+            )
+        })
+}
+
 fn unique_stem() -> String {
     use std::sync::atomic::{AtomicU32, Ordering};
     static COUNTER: AtomicU32 = AtomicU32::new(0);
@@ -390,6 +429,16 @@ fn unique_stem() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn discards_only_wav_files_directly_in_the_cache() {
+        let dir = Path::new("/cache/audio");
+        assert!(is_inside(dir, Path::new("/cache/audio/abc-0.wav")));
+        assert!(!is_inside(dir, Path::new("/cache/audio/../secret.wav")));
+        assert!(!is_inside(dir, Path::new("/cache/audio/sub/abc.wav")));
+        assert!(!is_inside(dir, Path::new("/cache/audio/notes.md")));
+        assert!(!is_inside(dir, Path::new("/Users/me/interview.wav")));
+    }
 
     const VIDEO_TWO_TRACKS: &str = r#"{
       "streams": [

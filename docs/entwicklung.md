@@ -5,9 +5,15 @@
 - Xcode Command Line Tools: `xcode-select --install`
 - Rust (stable): `brew install rust` oder über rustup
 - Node.js 22 oder neuer
+- `cmake` für whisper.cpp: `brew install cmake`
 - Für die Lizenzprüfung: `cargo install cargo-deny --locked`
 
-Ab #5 kommt `cmake` hinzu (für whisper.cpp, `brew install cmake`).
+**Fehler „'mutex' file not found“ beim Bau von whisper-rs-sys:** Ein Rest
+alter Command Line Tools in `/Library/Developer/CommandLineTools/usr/include/c++/v1`
+(nur wenige Einträge) verdeckt die C++-Header des SDK. Den Ordner löschen
+(`sudo rm -rf /Library/Developer/CommandLineTools/usr/include/c++`) oder die
+Command Line Tools neu installieren. Vorübergehend hilft
+`export CXXFLAGS="-nostdinc++ -isystem $(xcrun --show-sdk-path)/usr/include/c++/v1"`.
 
 ## Starten
 
@@ -58,6 +64,29 @@ Einstellungen geladen, nach `<App-Daten>/models/`, unter macOS
 | pyannote-segmentation-3.0 | Sprechertrennung: wer spricht wann | 6 MB | MIT |
 | 3D-Speaker CAM++ (VoxCeleb) | Sprechertrennung: Stimmen unterscheiden | 30 MB | Apache-2.0 |
 
+## Transkription
+
+`src-tauri/src/transcribe.rs` ruft whisper.cpp über `whisper-rs` auf, unter
+macOS mit Metal. Der Rust-Build kompiliert whisper.cpp mit, beim ersten Mal
+dauert das einige Minuten.
+
+- Eingabe ist die WAV aus `audio::prepare`, Ergebnis ein `Transcript` mit
+  Segmenten und Wörtern (Zeiten in Sekunden, Wahrscheinlichkeit pro Wort =
+  kleinste der Tokens). Es bleibt im Speicher, bis #8 es speichert.
+- `Options` sammelt alle Einstellungen einer Transkription; neue Optionen
+  kommen dort hinzu.
+- Das geladene Modell bleibt im Speicher, bis ein anderes gebraucht wird.
+- Abbrechen setzt ein Flag, das whisper.cpp regelmäßig abfragt.
+  `set_abort_callback_safe` aus whisper-rs 0.16 ist fehlerhaft und wird nicht
+  benutzt.
+- Die umgewandelten WAV-Dateien liegen in `<App-Cache>/audio/`. Sie werden
+  gelöscht, wenn die Datei verworfen oder eine neue geöffnet wird, und beim
+  Start der App.
+- Test mit echtem Modell und Testdaten:
+  `cd src-tauri && cargo test --release -- --ignored transcribes_testdata --nocapture`
+  (Modell per `TT_MODEL=small` wählbar). Auf einem M2 braucht turbo für
+  4 Minuten Ton etwa 25 Sekunden.
+
 ## Testdaten
 
 ```sh
@@ -103,6 +132,7 @@ src-tauri/               Rust-Kern
   src/menu.rs            natives Menü, übersetzt
   src/audio.rs           ffprobe/ffmpeg-Sidecars: prüfen, nach WAV umwandeln
   src/models.rs          Modellkatalog, Download mit Prüfsumme und Fortsetzen
+  src/transcribe.rs      Spracherkennung mit whisper.cpp, Wörter mit Zeiten
   binaries/              ffmpeg/ffprobe pro Target-Triple (nicht eingecheckt)
   tauri.conf.json        gemeinsame Konfiguration
   tauri.macos.conf.json  macOS: Overlay-Titelleiste, Transparenz für Vibrancy

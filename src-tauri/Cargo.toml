@@ -36,6 +36,8 @@ sha2 = "0.11.3"
 hex = "0.4.3"
 futures-util = "0.3.34"
 fs4 = "1.1.1"
+whisper-rs = "0.16"
+hound = "3.5.1"
 
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
@@ -47,4 +49,5 @@ panic = "abort"
 strip = true
 
 [target.'cfg(target_os = "macos")'.dependencies]
+whisper-rs = { version = "0.16", features = ["metal"] }
 window-vibrancy = "0.8.1"
