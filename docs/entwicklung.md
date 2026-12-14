@@ -56,6 +56,27 @@ Neue Version: Crate-Version in `Cargo.toml` und `VERSION` im Skript gleich
 setzen, die SHA-256 aus dem GitHub-Release (Feld „digest“ des Archivs)
 eintragen, Skript ausführen.
 
+## App-Icon
+
+Quelle sind zwei SVGs in `src-tauri/icons/source/`: deutsche
+Anführungszeichen „ “ in Pfirsich `#F2B8A0` auf Aubergine `#3A2340`.
+
+- `wortlaut.svg`: 1024 × 1024 mit dem unter macOS üblichen Rand um die
+  abgerundete Fläche. Daraus entstehen `icon.icns` (macOS) und die PNGs, die
+  Linux und `tauri dev` verwenden.
+- `wortlaut-full.svg`: dieselbe Fläche ohne Rand (`viewBox="0 0 100 100"`).
+  Daraus entstehen `icon.ico`, `Square*Logo.png` und `StoreLogo.png` für
+  Windows, wo Icons ihre Fläche füllen.
+
+Nach einer Änderung an den SVGs alle Icons neu erzeugen und einchecken:
+
+```sh
+scripts/make-icons.sh
+```
+
+Das Skript ruft zweimal `tauri icon` auf und löscht die mit erzeugten
+Android- und iOS-Icons.
+
 ## Modelle
 
 Die Modelle werden nicht mit der App ausgeliefert, sondern in den
