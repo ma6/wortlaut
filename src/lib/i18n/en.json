@@ -185,5 +185,52 @@
       "count": "People",
       "failed": "The people could not be detected. The text is still complete."
     }
+  },
+  "people": {
+    "title": "People",
+    "hint": "If you give two people the same name, they become one person.",
+    "person": "Person",
+    "name": "Name",
+    "role": "Role",
+    "talkShare": "Talk share",
+    "nameOf": "Name, {name}",
+    "roleOf": "Role, {name}",
+    "sample": "Voice sample",
+    "sampleOf": "Voice sample, {name}",
+    "stopSample": "Stop",
+    "stopSampleOf": "Stop voice sample, {name}",
+    "sampleFailed": "The voice sample can’t be played. The text is not affected.",
+    "roles": {
+      "moderator": "Moderator",
+      "participant": "Participant",
+      "observer": "Observer",
+      "none": "Not specified"
+    }
+  },
+  "export": {
+    "save": "Save transcript …",
+    "saveAgain": "Save transcript",
+    "filterName": "Markdown",
+    "saving": "Saving transcript …",
+    "saved": "Transcript saved in {path}",
+    "unsaved": "Unsaved changes",
+    "failed": "The transcript couldn’t be saved ({detail}). Your names and roles are kept. Try again.",
+    "reveal": {
+      "macos": "Show in Finder",
+      "windows": "Show in Explorer",
+      "other": "Open folder"
+    },
+    "changed": {
+      "title": "File was changed outside Wortlaut",
+      "message": "{name} was changed elsewhere since you last saved it. If you overwrite the file, those changes are lost.",
+      "confirm": "Overwrite file",
+      "cancel": "Keep file"
+    },
+    "discard": {
+      "title": "Transcript not saved",
+      "message": "If you open another recording, the transcript of {name} is lost, including all names and roles.",
+      "confirm": "Discard transcript",
+      "cancel": "Keep transcript"
+    }
   }
 }

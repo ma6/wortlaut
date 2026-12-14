@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NNBSP, formatFileSize, formatNumber, formatPercent, formatTime, formatTimestamp } from "./format";
+import { NNBSP, formatFileSize, formatNumber, formatPercent, formatTime, formatTimestamp, isoWithOffset } from "./format";
 
 describe("format", () => {
   it("uses locale separators", () => {
@@ -29,5 +29,11 @@ describe("format", () => {
     const d = new Date(2026, 11, 14, 15, 2);
     expect(formatTime(d, "de")).toBe("15:02");
     expect(formatTime(d, "en")).toBe("15:02");
+  });
+
+  it("writes local time with its offset", () => {
+    const iso = isoWithOffset(new Date(2026, 11, 14, 17, 30, 5));
+    expect(iso).toMatch(/^2026-12-14T17:30:05[+-]\d\d:\d\d$/);
+    expect(new Date(iso).getTime()).toBe(new Date(2026, 11, 14, 17, 30, 5).getTime());
   });
 });

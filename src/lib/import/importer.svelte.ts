@@ -2,12 +2,16 @@
 // idle → probing → (chooseTrack) → converting → ready → transcribing → transcribed,
 // or error while opening. A failed or cancelled transcription returns to ready.
 
+import { getVersion } from "@tauri-apps/api/app";
 import { invoke } from "@tauri-apps/api/core";
+import { ask, save as saveDialog } from "@tauri-apps/plugin-dialog";
 import { listen } from "@tauri-apps/api/event";
 import { announce } from "../announcer.svelte";
 import { i18n, t } from "../i18n/index.svelte";
-import { formatPercent } from "../format";
-import { errorMessage, extensionOf, toImportError } from "./text";
+import { formatPercent, isoWithOffset } from "../format";
+import { fileStem, renderMarkdown } from "../export/markdown";
+import { defaultPeople, type Person, type Role } from "../export/people";
+import { errorMessage, extensionOf, fileName, toImportError } from "./text";
 import { toTranscribeError, transcribeErrorMessage } from "../transcribe/text";
 import type { Detection, Diarization, Merged, Options, Transcript, TranscribeProgress } from "../transcribe/types";
 import { setSetting, settings } from "../settings.svelte";
@@ -41,6 +45,16 @@ export type ImportPhase =
       /** Speaker separation was wanted but failed. */
       speakersFailed: boolean;
       elapsedSeconds: number;
+      people: Person[];
+      /** Interim state in the app cache until the first save, see document.rs. */
+      interimId: string | null;
+      /** Once saved, the .md file is what counts. */
+      savedPath: string | null;
+      savedHash: string | null;
+      /** Changed since the last save. */
+      dirty: boolean;
+      saving: boolean;
+      saveError: string | null;
     } & Prepared)
   | { name: "error"; path: string | null; error: ImportError };
 
@@ -65,6 +79,7 @@ class Importer {
   private detectionRun = 0;
   extensions = $state<string[]>([]);
   private lastAnnouncedTenth = -1;
+  private interimTimer: ReturnType<typeof setTimeout> | undefined;
 
   async init(): Promise<() => void> {
     this.extensions = await invoke<string[]>("supported_extensions");
@@ -177,7 +192,15 @@ class Importer {
         merged,
         speakersFailed: diarization === "failed",
         elapsedSeconds: (Date.now() - startedAt) / 1000,
+        people: defaultPeople(merged),
+        interimId: crypto.randomUUID(),
+        savedPath: null,
+        savedHash: null,
+        dirty: false,
+        saving: false,
+        saveError: null,
       };
+      void this.saveInterim();
       announce(t("transcribe.done.title"));
     } catch (error) {
       void invoke("cancel_diarization");
@@ -191,6 +214,123 @@ class Importer {
         announce(message);
       }
     }
+  }
+
+  /** True if the transcript would be lost by opening another recording. */
+  get unsaved(): boolean {
+    const p = this.phase;
+    return p.name === "transcribed" && (p.savedPath === null || p.dirty);
+  }
+
+  /** Asks before an unsaved transcript is dropped; true if it may go. */
+  async confirmDiscard(): Promise<boolean> {
+    if (!this.unsaved || this.phase.name !== "transcribed") return true;
+    return ask(t("export.discard.message", { name: fileName(this.phase.path) }), {
+      title: t("export.discard.title"),
+      kind: "warning",
+      okLabel: t("export.discard.confirm"),
+      cancelLabel: t("export.discard.cancel"),
+    });
+  }
+
+  setName(speaker: number, name: string): void {
+    this.updatePerson(speaker, { name });
+  }
+
+  setRole(speaker: number, role: Role | null): void {
+    this.updatePerson(speaker, { role });
+  }
+
+  private updatePerson(speaker: number, change: Partial<Person>): void {
+    if (this.phase.name !== "transcribed") return;
+    const people = this.phase.people.map((p) => (p.speaker === speaker ? { ...p, ...change } : p));
+    this.phase = { ...this.phase, people, dirty: true };
+    clearTimeout(this.interimTimer);
+    this.interimTimer = setTimeout(() => void this.saveInterim(), 500);
+  }
+
+  /**
+   * Saves the transcript as Markdown. The first time asks where; later saves
+   * go to the same file, after checking it was not changed elsewhere.
+   */
+  async save(): Promise<void> {
+    const p = this.phase;
+    if (p.name !== "transcribed" || p.saving) return;
+    let path = p.savedPath;
+    if (path === null) {
+      const chosen = await saveDialog({
+        defaultPath: defaultTranscriptPath(p.path),
+        filters: [{ name: t("export.filterName"), extensions: ["md"] }],
+      });
+      if (!chosen) return;
+      path = chosen.toLowerCase().endsWith(".md") ? chosen : `${chosen}.md`;
+    }
+
+    this.phase = { ...p, saving: true, saveError: null };
+    announce(t("export.saving"));
+    const content = renderMarkdown({
+      transcript: p.transcript,
+      merged: p.merged,
+      people: p.people,
+      sourcePath: p.path,
+      appVersion: await getVersion(),
+      created: isoWithOffset(new Date()),
+      locale: i18n.locale,
+    });
+
+    let hash: string | null = null;
+    let error: string | null = null;
+    try {
+      hash = await this.write(path, content, p.savedPath === null ? null : p.savedHash);
+    } catch (e) {
+      error = t("export.failed", { detail: describe(e) });
+    }
+
+    if (this.phase.name !== "transcribed") return;
+    if (hash === null) {
+      this.phase = { ...this.phase, saving: false, saveError: error };
+      if (error) announce(error);
+      return;
+    }
+    const interimId = this.phase.interimId;
+    if (interimId) void invoke("discard_interim", { id: interimId }).catch(() => {});
+    // Edits made while writing stay marked as unsaved.
+    const changedMeanwhile = this.phase.people !== p.people;
+    this.phase = {
+      ...this.phase,
+      saving: false,
+      saveError: null,
+      savedPath: path,
+      savedHash: hash,
+      dirty: changedMeanwhile,
+      interimId: null,
+    };
+    announce(t("export.saved", { path: shortPath(path) }));
+  }
+
+  /** Returns the new hash, or null if the user keeps a file changed elsewhere. */
+  private async write(path: string, content: string, expectedHash: string | null): Promise<string | null> {
+    try {
+      return await invoke<string>("write_transcript", { path, content, expectedHash });
+    } catch (e) {
+      if ((e as { code?: string })?.code !== "changedOnDisk") throw e;
+      const overwrite = await ask(t("export.changed.message", { name: fileName(path) }), {
+        title: t("export.changed.title"),
+        kind: "warning",
+        okLabel: t("export.changed.confirm"),
+        cancelLabel: t("export.changed.cancel"),
+      });
+      if (!overwrite) return null;
+      return invoke<string>("write_transcript", { path, content, expectedHash: null });
+    }
+  }
+
+  /** Keeps the result in the app cache until the first save. */
+  private async saveInterim(): Promise<void> {
+    const p = this.phase;
+    if (p.name !== "transcribed" || !p.interimId) return;
+    const json = JSON.stringify({ sourcePath: p.path, transcript: p.transcript, merged: p.merged, people: p.people });
+    await invoke("save_interim", { id: p.interimId, json }).catch(() => {});
   }
 
   /** Adds a language the recording seems to be in and uses it. */
@@ -243,6 +383,10 @@ class Importer {
   /** The converted WAV is only needed for this recording; drop it with it. */
   private discardAudio(): void {
     this.resetDetection();
+    clearTimeout(this.interimTimer);
+    if (this.phase.name === "transcribed" && this.phase.interimId) {
+      void invoke("discard_interim", { id: this.phase.interimId }).catch(() => {});
+    }
     const prepared = this.prepared();
     if (prepared) void invoke("discard_audio", { path: prepared.audio.wavPath }).catch(() => {});
   }
@@ -300,6 +444,23 @@ class Importer {
     this.phase = { name: "error", path, error };
     announce(errorMessage(error, this.extensions, i18n.locale));
   }
+}
+
+/** `<recording>.md` next to the recording. */
+export function defaultTranscriptPath(recording: string): string {
+  const cut = Math.max(recording.lastIndexOf("/"), recording.lastIndexOf("\\"));
+  return `${recording.slice(0, cut + 1)}${fileStem(recording)}.md`;
+}
+
+/** Folder and file name, e.g. "Interviews/P07.md". */
+export function shortPath(path: string): string {
+  return path.split(/[\\/]/).slice(-2).join("/");
+}
+
+function describe(error: unknown): string {
+  if (typeof error === "string") return error;
+  const detail = (error as { detail?: unknown })?.detail;
+  return typeof detail === "string" ? detail : String((error as { code?: string })?.code ?? error);
 }
 
 export const importer = new Importer();

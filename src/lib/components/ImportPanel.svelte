@@ -3,9 +3,13 @@
   import { invoke, isTauri } from "@tauri-apps/api/core";
   import { getCurrentWebview } from "@tauri-apps/api/webview";
   import { open as openDialog } from "@tauri-apps/plugin-dialog";
+  import { revealItemInDir } from "@tauri-apps/plugin-opener";
   import { i18n, t } from "$lib/i18n/index.svelte";
   import { formatNumber, formatPercent, formatTimestamp } from "$lib/format";
-  import { AUTO, importer } from "$lib/import/importer.svelte";
+  import { AUTO, importer, shortPath } from "$lib/import/importer.svelte";
+  import { displayName } from "$lib/export/people";
+  import { detectPlatform } from "$lib/platform";
+  import PeopleList from "./PeopleList.svelte";
   import { languageOptions } from "$lib/languages";
   import { suggestedLanguage } from "$lib/transcribe/text";
   import { errorMessage, fileName, formatList, languageName, trackLabel } from "$lib/import/text";
@@ -45,14 +49,19 @@
         else if (p.type === "leave") dragging = false;
         else if (p.type === "drop") {
           dragging = false;
-          if (!busy) void importer.open(p.paths);
+          if (!busy) void openPaths(p.paths);
         }
       }),
     ];
     return () => cleanups.forEach((c) => void c.then((stop) => stop()));
   });
 
+  async function openPaths(paths: string[]) {
+    if (await importer.confirmDiscard()) await importer.open(paths);
+  }
+
   async function chooseFile() {
+    if (!(await importer.confirmDiscard())) return;
     const path = await openDialog({
       multiple: false,
       directory: false,
@@ -82,6 +91,16 @@
       i18n.locale,
     ),
   );
+  const platform = detectPlatform();
+  const revealLabel = $derived(
+    t(`export.reveal.${platform === "windows" || platform === "macos" ? platform : "other"}`),
+  );
+  const names = $derived(
+    phase.name === "transcribed"
+      ? new Map(phase.people.map((p) => [p.speaker, displayName(p, i18n.locale)]))
+      : new Map<number, string>(),
+  );
+
   const detected = $derived(importer.detection.state === "detected" ? importer.detection.detection : null);
   const suggestion = $derived(detected ? suggestedLanguage(detected, settings.inputLanguages) : null);
 </script>
@@ -286,8 +305,36 @@
             {phase.merged.speakers.length > 0 ? t("transcribe.done.text") : t("transcribe.done.textNoSpeakers")}
           </p>
         </div>
-        <button class="button" type="button" onclick={chooseFile}>{t("import.chooseAnother")}</button>
+        <div class="actions">
+          <button class="button" type="button" onclick={chooseFile}>{t("import.chooseAnother")}</button>
+          <button
+            class="button button--primary"
+            type="button"
+            disabled={phase.saving}
+            onclick={() => importer.save()}
+          >
+            {phase.savedPath === null ? t("export.save") : t("export.saveAgain")}
+          </button>
+        </div>
       </header>
+      <div role="status">
+        {#if phase.saving}
+          <p class="text-secondary">{t("export.saving")}</p>
+        {:else if phase.savedPath !== null}
+          {@const savedPath = phase.savedPath}
+          <div class="saved">
+            <p>
+              {phase.dirty ? t("export.unsaved") : t("export.saved", { path: shortPath(savedPath) })}
+            </p>
+            <button class="button" type="button" onclick={() => revealItemInDir(savedPath)}>{revealLabel}</button>
+          </div>
+        {/if}
+      </div>
+      {#if phase.saveError}
+        <div class="notice notice--error" role="alert">
+          <p>{phase.saveError}</p>
+        </div>
+      {/if}
       <dl class="facts">
         <dt>{t("import.ready.file")}</dt>
         <dd class="mono selectable">{fileName(phase.path)}</dd>
@@ -306,7 +353,17 @@
         <dt>{t("transcribe.done.took")}</dt>
         <dd class="mono">{formatTimestamp(phase.elapsedSeconds)}</dd>
       </dl>
-      <h2 class="visually-hidden">{t("transcribe.done.segments")}</h2>
+      {#if phase.people.length > 0}
+        <PeopleList
+          people={phase.people}
+          merged={phase.merged}
+          wavPath={phase.audio.wavPath}
+          durationSeconds={phase.transcript.durationSeconds}
+          onname={(speaker, name) => importer.setName(speaker, name)}
+          onrole={(speaker, role) => importer.setRole(speaker, role)}
+        />
+      {/if}
+      <h2 class="text-heading">{t("transcribe.done.segments")}</h2>
       {#if phase.speakersFailed}
         <p class="text-secondary" role="status">{t("transcribe.speakers.failed")}</p>
       {/if}
@@ -318,7 +375,7 @@
             <li>
               <p class="turn__head">
                 {#if turn.speaker !== null}
-                  <strong lang={i18n.locale}>{t("transcribe.speakers.person", { number: turn.speaker + 1 })}</strong>
+                  <strong>{names.get(turn.speaker) ?? t("transcribe.speakers.person", { number: turn.speaker + 1 })}</strong>
                 {/if}
                 <span class="mono text-secondary">{formatTimestamp(turn.start)}</span>
               </p>
@@ -452,6 +509,16 @@
 
   .result .facts {
     justify-self: start;
+  }
+
+  .text-heading {
+    font-size: var(--font-size-md);
+  }
+
+  .saved {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
   }
 
   .turns {

@@ -163,6 +163,30 @@ auf der CPU, etwa 14 Sekunden für 4 Minuten Ton auf einem M2.
 - Test mit echten Modellen:
   `cd src-tauri && cargo test --release -- --ignored separates_speakers --nocapture`
 
+## Personen und Export
+
+Nach der Transkription vergibst du Namen und Rollen (`PeopleList.svelte`).
+Das ändert nur Anzeige und Export, nie die Transkription.
+
+- **Hörprobe:** `speaker_sample` schneidet aus dem umgewandelten WAV im
+  Audio-Cache höchstens 8 s ab dem Beginn des längsten Redebeitrags und
+  schickt die Bytes roh (`tauri::ipc::Response`). Abgespielt wird über eine
+  Blob-URL, daher `media-src 'self' blob:` in der CSP.
+- **Markdown:** `src/lib/export/markdown.ts` erzeugt die Datei als reine
+  Funktion, Front-Matter mit `yaml` (YAML-1.1-Quoting, damit `00:14:05` oder
+  `no` Text bleiben). Rollen stehen als Kennungen (`moderator`,
+  `participant`, `observer`) drin, gleiche Namen werden zusammengefasst.
+  Snapshot-Tests in `src/lib/export/__snapshots__/`; nach einer gewollten
+  Formatänderung `npx vitest run -u`.
+- **Speichern:** `write_transcript` in `src-tauri/src/document.rs` schreibt
+  atomar (temporäre Datei, dann `rename`) und gibt die SHA-256 zurück. Beim
+  nächsten Speichern prüft es, ob die Datei noch diese Prüfsumme hat, sonst
+  `changedOnDisk` und die App fragt vor dem Überschreiben.
+- **Zwischenstand:** bis zum ersten Speichern liegt das Ergebnis als
+  `<App-Cache>/transcripts/<id>.transcript.json` (mit Wortzeiten). Es wird
+  nach dem ersten Speichern und beim Verwerfen gelöscht; ab dann zählt die
+  `.md`.
+
 ## Testdaten
 
 ```sh
@@ -201,7 +225,8 @@ src/                     Oberfläche (SvelteKit, nur Client, kein SSR)
   lib/styles/            tokens.css, base.css, platform/<os>.css
   lib/import/            Datei öffnen: Zustände, Texte, Typen
   lib/models/            Modell-Liste, Status-Texte
-  lib/components/        Svelte-Komponenten (ImportPanel, ModelsSection)
+  lib/export/            Personen, Redeanteil, Markdown-Export
+  lib/components/        Svelte-Komponenten (ImportPanel, PeopleList, …)
 static/theme-init.js     setzt Theme und Plattform vor dem ersten Zeichnen
 src-tauri/               Rust-Kern
   src/lib.rs             Fenster, Plugins, Befehle
@@ -210,6 +235,7 @@ src-tauri/               Rust-Kern
   src/models.rs          Modellkatalog, Download mit Prüfsumme und Fortsetzen
   src/transcribe.rs      Spracherkennung mit whisper.cpp, Wörter mit Zeiten
   src/diarize.rs         Sprechertrennung, Zuordnung der Wörter zu Personen
+  src/document.rs        Transkript speichern, Zwischenstand, Hörprobe
   binaries/              ffmpeg/ffprobe pro Target-Triple (nicht eingecheckt)
   tauri.conf.json        gemeinsame Konfiguration
   tauri.macos.conf.json  macOS: Overlay-Titelleiste, Transparenz für Vibrancy

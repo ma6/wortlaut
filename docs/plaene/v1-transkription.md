@@ -114,11 +114,11 @@ Svelte-UI (de/en)  ──Tauri-Commands/Events──►  Rust-Kern
   language: de
   speakers:
     - name: Søren Kühn
-      role: Moderation
+      role: moderator
       talk_time: 00:14:05
       talk_share: 0.30
     - name: Łucja Wiśniewska
-      role: Teilnehmende Person
+      role: participant
       talk_time: 00:31:40
       talk_share: 0.67
   transcription:
@@ -126,9 +126,9 @@ Svelte-UI (de/en)  ──Tauri-Commands/Events──►  Rust-Kern
     model: large-v3-turbo
     mode: verbatim
     glossary: [Checkout, Wunschliste]
-    diarization: sherpa-onnx (pyannote-segmentation-3.0)
-    app_version: 0.1.0
-    created: 2026-12-14T15:02:11
+    diarization: sherpa-onnx (pyannote-segmentation-3.0, campplus-voxceleb)
+    app: Wortlaut 0.1.0
+    created: 2026-12-14T15:02:11+01:00
   ---
 
   **Søren Kühn** [00:00:03]
@@ -139,7 +139,8 @@ Svelte-UI (de/en)  ──Tauri-Commands/Events──►  Rust-Kern
   ```
 
   Werte im Front-Matter sind maschinenlesbar: ISO-Datum, Dauer als
-  `hh:mm:ss`, Anteil als Bruch. Im Text und in der Oberfläche erscheinen sie
+  `hh:mm:ss`, Anteil als Bruch, Rollen als Kennungen (`moderator`,
+  `participant`, `observer`; ohne Rolle entfällt `role`). Im Text und in der Oberfläche erscheinen sie
   formatiert je Sprache.
 
   Jedes Wort wird der Person mit der größten Überlappung zugeordnet (nicht

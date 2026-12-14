@@ -47,3 +47,15 @@ export function formatDate(date: Date, locale: Locale): string {
 export function formatTime(date: Date, locale: Locale): string {
   return new Intl.DateTimeFormat(intlTag[locale], { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(date);
 }
+
+/** Local time as ISO 8601 with offset, e.g. "2026-12-14T17:30:00+01:00" (front matter). */
+export function isoWithOffset(date: Date): string {
+  const pad = (n: number) => String(Math.floor(Math.abs(n))).padStart(2, "0");
+  const offset = -date.getTimezoneOffset();
+  const sign = offset >= 0 ? "+" : "-";
+  return (
+    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
+    `T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}` +
+    `${sign}${pad(offset / 60)}:${pad(offset % 60)}`
+  );
+}

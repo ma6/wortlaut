@@ -92,7 +92,10 @@ auftauchen.
 | Sprechende | speakers | alle Personen eines Transkripts |
 | Redebeitrag | turn | was eine Person sagt, bis jemand anderes spricht |
 | Sprechertrennung | speaker separation | erkennt, welche Person wann spricht (auch Name des Modells) |
-| Rolle | role | Moderation, Teilnehmende Person, Beobachtung |
+| Rolle | role | Moderation, Teilnehmende Person, Beobachtung; im Export als Kennung `moderator`, `participant`, `observer` |
+| Keine Angabe | not specified | Person ohne Rolle |
+| Hörprobe | voice sample | ein paar Sekunden einer Person, um sie zu erkennen |
+| Redeanteil | talk share | Anteil der Redezeit einer Person an der Aufnahme |
 | Moderation | moderator | wer das Interview führt |
 | Teilnehmende Person | participant | wer interviewt wird |
 | Beobachtung | observer | wer zuhört, ohne zu führen |

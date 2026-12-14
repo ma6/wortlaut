@@ -185,5 +185,52 @@
       "count": "Personen",
       "failed": "Die Personen ließen sich nicht erkennen. Der Text ist trotzdem vollständig."
     }
+  },
+  "people": {
+    "title": "Personen",
+    "hint": "Gibst du zwei Personen denselben Namen, werden sie zu einer zusammengefasst.",
+    "person": "Person",
+    "name": "Name",
+    "role": "Rolle",
+    "talkShare": "Redeanteil",
+    "nameOf": "Name, {name}",
+    "roleOf": "Rolle, {name}",
+    "sample": "Hörprobe",
+    "sampleOf": "Hörprobe, {name}",
+    "stopSample": "Anhalten",
+    "stopSampleOf": "Hörprobe anhalten, {name}",
+    "sampleFailed": "Die Hörprobe lässt sich nicht abspielen. Der Text ist davon nicht betroffen.",
+    "roles": {
+      "moderator": "Moderation",
+      "participant": "Teilnehmende Person",
+      "observer": "Beobachtung",
+      "none": "Keine Angabe"
+    }
+  },
+  "export": {
+    "save": "Transkript speichern …",
+    "saveAgain": "Transkript speichern",
+    "filterName": "Markdown",
+    "saving": "Transkript wird gespeichert …",
+    "saved": "Transkript gespeichert in {path}",
+    "unsaved": "Nicht gespeicherte Änderungen",
+    "failed": "Das Transkript ließ sich nicht speichern ({detail}). Deine Namen und Rollen bleiben erhalten. Versuch es noch einmal.",
+    "reveal": {
+      "macos": "Im Finder zeigen",
+      "windows": "Im Explorer zeigen",
+      "other": "Ordner öffnen"
+    },
+    "changed": {
+      "title": "Datei wurde außerhalb von Wortlaut geändert",
+      "message": "{name} wurde seit dem letzten Speichern woanders geändert. Überschreibst du die Datei, gehen diese Änderungen verloren.",
+      "confirm": "Datei überschreiben",
+      "cancel": "Datei behalten"
+    },
+    "discard": {
+      "title": "Transkript nicht gespeichert",
+      "message": "Öffnest du eine andere Aufnahme, geht das Transkript von {name} mit allen Namen und Rollen verloren.",
+      "confirm": "Transkript verwerfen",
+      "cancel": "Transkript behalten"
+    }
   }
 }
