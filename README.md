@@ -104,6 +104,34 @@ Saved transcripts open in Wortlaut's editor: click one under
 - You can edit the same file in another editor at the same time. Wortlaut
   picks up those changes. If you have unsaved changes in both places, it
   asks which version counts.
+- People still called “Person 1” get a name suggestion when they
+  introduced themselves in the interview.
+
+## Pseudonymising
+
+To pass a transcript on without real names, click **Pseudonymised
+version…** in the editor (or **File → Save Pseudonymised Version…**). If you
+turned on **Offer a pseudonymised version** under **More options**, this
+opens right after the first save.
+
+- Wortlaut lists every place it found: the people's names (also first or
+  last name alone and “Søren's”), names from introductions, your own terms
+  and, with the optional **name recognition** model, other people,
+  companies and places. Uncheck any place you want to keep.
+- People become their role or participant ID (“Moderator”, “P07”); others
+  become placeholders such as `[Person A]`, `[Organisation]` or `[Place]`.
+  You can change those placeholders and add terms of your own, for example
+  `Acme` → `[Company]`. Your terms are kept in the transcript's front matter
+  (`pseudonyms:`) for next time.
+- Wortlaut saves a **copy** (`…-pseudonym.md`). Your transcript keeps the
+  names. The copy has no `source` file name, a neutral title if the old
+  one had names in it, and `pseudonymized: true`.
+- **The search does not find every name.** Nicknames, misrecognised names
+  or details like “my boss in Hamburg” can remain. Read the copy before you
+  pass it on.
+
+The name recognition model (596 MB) runs on your Mac like everything else.
+Download it under **Settings → Models** or straight from the review.
 
 ## The transcript file
 
@@ -178,8 +206,8 @@ before overwriting it.
 - Recordings and transcripts stay on your Mac. Wortlaut has no server, no
   account and no telemetry.
 - The app only goes online to download the models: the speech recognition
-  models and the segmentation model from Hugging Face, the voice model from
-  GitHub. Every file is checked against a fixed SHA-256 checksum.
+  models, the segmentation model and the optional name recognition from
+  Hugging Face, the voice model from GitHub. Every file is checked against a fixed SHA-256 checksum.
 - While you work, the converted audio and an interim copy of the transcript
   are kept in the app's cache. The audio is deleted when you open another
   recording, at the latest on the next start; the interim copy is deleted

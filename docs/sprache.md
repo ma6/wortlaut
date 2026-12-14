@@ -122,6 +122,11 @@ auftauchen.
 | Unsichere Stelle | uncertain word | Wort, bei dem die Erkennung unsicher war, im Text `==Wort==` |
 | Pause | pause | Stille ab einer Schwelle, im Text `[Pause 6 s]` |
 | Vorschlag | suggestion | ein Name, den die App im Interview gefunden hat; „Übernehmen“ trägt ihn ein |
+| Pseudonymisierte Fassung | pseudonymised version | Kopie eines Transkripts ohne Namen; das Transkript selbst behält sie |
+| Platzhalter | placeholder | was statt eines Namens in der Kopie steht, z. B. „[Organisation]“ |
+| Fundstelle | finding, place | eine Stelle im Text, an der ein Name oder Begriff steht |
+| Namenserkennung | name recognition | optionales Modell, das Personen, Firmen und Orte findet |
+| Eigener Begriff | your term | ein Begriff, den du selbst zum Ersetzen angibst |
 | Modell | model | das Spracherkennungsmodell (z. B. large-v3-turbo) |
 | Eingabesprache | input language | die Sprache, die in der Aufnahme gesprochen wird |
 | Erkannte Sprache | detected language | die Eingabesprache, die die App selbst bestimmt hat |

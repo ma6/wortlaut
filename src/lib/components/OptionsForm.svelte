@@ -108,6 +108,19 @@
     </div>
     <p class="field__hint">{t("options.aids.hint")}</p>
   </fieldset>
+
+  <div class="field">
+    <label class="check">
+      <input
+        type="checkbox"
+        checked={options.pseudonymize}
+        aria-describedby="{id}-pseudonymize-hint"
+        onchange={(e) => onchange({ pseudonymize: e.currentTarget.checked })}
+      />
+      <span class="field__label">{t("options.pseudonymize.label")}</span>
+    </label>
+    <p class="field__hint" id="{id}-pseudonymize-hint">{t("options.pseudonymize.hint")}</p>
+  </div>
 </div>
 
 <style>
@@ -122,6 +135,12 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-1) var(--space-3);
+  }
+
+  .check {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
   }
 
   .amount {

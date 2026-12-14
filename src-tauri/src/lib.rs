@@ -260,6 +260,8 @@ pub fn run() {
                 let _ = app.emit_to("main", "menu://open", ());
             } else if event.id() == menu::NEW_RECORDING_ID {
                 let _ = app.emit_to("main", "menu://new-recording", ());
+            } else if event.id() == menu::PSEUDONYMISE_ID {
+                let _ = app.emit_to("main", "menu://pseudonymise", ());
             }
         })
         .invoke_handler(tauri::generate_handler![

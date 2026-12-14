@@ -9,6 +9,8 @@
   import SetupPanel from "$lib/components/SetupPanel.svelte";
   import Sidebar from "$lib/components/Sidebar.svelte";
   import TranscriptEditor from "$lib/components/TranscriptEditor.svelte";
+  import PseudonymReview from "$lib/components/PseudonymReview.svelte";
+  import { Review } from "$lib/pseudonym/review.svelte";
   import { importer } from "$lib/import/importer.svelte";
   import { extensionOf } from "$lib/import/text";
   import { DocumentSession, openErrorMessage, removeRecent } from "$lib/document/session.svelte";
@@ -25,6 +27,7 @@
       }),
       listen("menu://open", () => void chooseAny()),
       listen("menu://new-recording", () => void newRecording()),
+      listen("menu://pseudonymise", () => openReview()),
       modelStore.init(),
     ];
     return () => cleanups.forEach((c) => void c.then((stop) => stop()));
@@ -42,8 +45,32 @@
   });
 
   // The import keeps running in the background while a transcript is open.
-  let view = $state<"import" | "editor">("import");
+  let view = $state<"import" | "editor" | "review">("import");
   let session = $state<DocumentSession | null>(null);
+  /** The review for a pseudonymised copy of the open transcript (#12). */
+  let review = $state<Review | null>(null);
+
+  function openReview() {
+    if (!session) {
+      openError = t("pseudonym.noTranscript");
+      announce(openError);
+      return;
+    }
+    openError = null;
+    if (review?.session !== session) {
+      review?.dispose();
+      review = new Review(session);
+    } else {
+      review.rebuild();
+    }
+    view = "review";
+  }
+
+  function closeReview() {
+    review?.dispose();
+    review = null;
+    view = session ? "editor" : "import";
+  }
   let openError = $state<string | null>(null);
 
   async function openTranscript(path: string) {
@@ -65,6 +92,8 @@
     }
     const old = session;
     session = next;
+    review?.dispose();
+    review = null;
     view = "editor";
     // After the new watch, so closing the old one does not end it.
     if (old && old.path !== next.path) void old.close();
@@ -103,14 +132,17 @@
   }
 
   async function onSaved(path: string) {
+    const p = importer.phase;
+    const offerCopy = p.name === "transcribed" && p.choices.pseudonymize;
     importer.reset();
     await openTranscript(path);
+    if (offerCopy && session?.path === path) openReview();
   }
 </script>
 
 <div class="app">
   <Sidebar
-    active={view === "editor" ? (session?.path ?? null) : null}
+    active={view !== "import" ? (session?.path ?? null) : null}
     onopen={(path) => void openTranscript(path)}
     onnew={() => void newRecording()}
   />
@@ -133,8 +165,13 @@
         <!-- Hidden, not removed, so the text keeps its state and undo history. -->
         <div class="scroll" class:pane--hidden={view !== "editor"}>
           {#key session}
-            <TranscriptEditor {session} />
+            <TranscriptEditor {session} onpseudonymise={openReview} />
           {/key}
+        </div>
+      {/if}
+      {#if review && view === "review"}
+        <div class="scroll">
+          <PseudonymReview {review} onclose={closeReview} />
         </div>
       {/if}
     {/if}

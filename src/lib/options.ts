@@ -13,6 +13,8 @@ export interface TranscriptionOptions {
   uncertainBelow: number | null;
   /** Gaps from this many seconds on become [Pause 6 s] (#11); null: off. */
   pausesFrom: number | null;
+  /** Offer a pseudonymised copy right after the first save (#12). */
+  pseudonymize: boolean;
 }
 
 export const DEFAULT_OPTIONS: TranscriptionOptions = {
@@ -20,6 +22,7 @@ export const DEFAULT_OPTIONS: TranscriptionOptions = {
   glossary: [],
   uncertainBelow: 0.5,
   pausesFrom: 3,
+  pseudonymize: false,
 };
 
 /** Glossary entries from text with one term per line (or comma). */

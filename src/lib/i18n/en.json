@@ -90,6 +90,10 @@
       "pausesFrom": "from",
       "seconds": "seconds",
       "hint": "Uncertain words appear as ==word==, pauses as [Pause 6 s]. That way you quickly see what to check."
+    },
+    "pseudonymize": {
+      "label": "Offer a pseudonymised version",
+      "hint": "After saving, the review list opens for a copy without names. The transcript itself keeps the names."
     }
   },
   "models": {
@@ -233,6 +237,60 @@
     "suggestion": "Suggestion: {name}",
     "take": "Use",
     "takeFor": "Use {name} as the name for {who}"
+  },
+  "pseudonym": {
+    "title": {
+      "heading": "Pseudonymised version",
+      "withId": "Interview {participant}"
+    },
+    "intro": "Check the findings in “{name}”. Places you keep checked are replaced by placeholders in a copy. Your transcript keeps the names.",
+    "back": "Back to the transcript",
+    "incomplete": {
+      "title": "The search does not find every name.",
+      "text": "Nicknames, misrecognised names or details like “my boss in Hamburg” often remain. Read the copy before you pass it on."
+    },
+    "model": {
+      "offer": "With name recognition, Wortlaut also finds other people, companies and places. It runs on your device.",
+      "download": "Download name recognition ({size})",
+      "downloading": "Downloading name recognition",
+      "running": "Looking for names…",
+      "runningPercent": "Looking for names… {percent}",
+      "done": "Name recognition found {count} more terms.",
+      "failed": "Name recognition failed. The list only has known names and your terms."
+    },
+    "findings": "Findings",
+    "none": "No names found. Add terms to replace below.",
+    "placeholderFor": "Placeholder for {name}",
+    "source": {
+      "speaker": "Person in the interview",
+      "introduction": "From an introduction",
+      "model": "Name recognition",
+      "own": "Your term"
+    },
+    "places": "{count} places",
+    "noPlace": "no place",
+    "showPlaces": "Show places",
+    "remove": "Remove term",
+    "add": {
+      "title": "Add a term",
+      "hint": "For example a company, another person or a place. Your terms are kept in the transcript and used again next time.",
+      "term": "Term",
+      "placeholder": "Placeholder",
+      "placeholderExample": "e.g. Company",
+      "button": "Add"
+    },
+    "save": "Save pseudonymised version… ({count} places)",
+    "saved": "Saved as “{name}”.",
+    "failed": "The pseudonymised version could not be saved ({detail}). Try again.",
+    "sameFile": "Choose another file name. The transcript itself is not overwritten.",
+    "placeholder": {
+      "person": "Person {letter}",
+      "organization": "Organisation",
+      "location": "Place"
+    },
+    "titleWithoutId": "Interview",
+    "open": "Pseudonymised version…",
+    "noTranscript": "Open a transcript first. The pseudonymised version is made from a saved transcript."
   },
   "export": {
     "save": "Save transcript…",

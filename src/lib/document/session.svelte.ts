@@ -13,7 +13,7 @@ import type { Role } from "../export/people";
 import type { Interview } from "../export/interview";
 import { suggestNames, type NameSuggestion } from "../names/detect";
 import { turnsFromBody } from "../names/turns";
-import { FrontMatter, type Meta } from "./frontmatter";
+import { FrontMatter, type Meta, type OwnTerm } from "./frontmatter";
 
 export const AUTOSAVE_MS = 800;
 const MAX_RECENT = 10;
@@ -130,6 +130,22 @@ export class DocumentSession {
 
   setTitle(title: string): void {
     this.front.setTitle(title);
+    this.meta = this.front.meta();
+    this.changed();
+  }
+
+  /** The file as it would be saved now, with the latest text. */
+  content(): string {
+    return this.front.compose(this.body);
+  }
+
+  /** Own terms for pseudonymising (#12), kept in this file's front matter. */
+  get ownTerms(): OwnTerm[] {
+    return this.front.pseudonyms();
+  }
+
+  setOwnTerms(terms: OwnTerm[]): void {
+    this.front.setField("pseudonyms", terms);
     this.meta = this.front.meta();
     this.changed();
   }

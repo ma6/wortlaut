@@ -15,7 +15,7 @@
   import { isPlaceholderName } from "$lib/names/turns";
   import type { NameSuggestion } from "$lib/names/detect";
 
-  let { session }: { session: DocumentSession } = $props();
+  let { session, onpseudonymise }: { session: DocumentSession; onpseudonymise: () => void } = $props();
 
   let text: MarkdownEditor | undefined = $state();
   $effect(() => {
@@ -69,7 +69,10 @@
         · <span aria-live="polite">{status}</span>
       </p>
     </div>
-    <button class="button" type="button" onclick={() => revealItemInDir(session.path)}>{revealLabel}</button>
+    <div class="actions">
+      <button class="button" type="button" onclick={onpseudonymise}>{t("pseudonym.open")}</button>
+      <button class="button" type="button" onclick={() => revealItemInDir(session.path)}>{revealLabel}</button>
+    </div>
   </header>
 
   {#if session.conflict}

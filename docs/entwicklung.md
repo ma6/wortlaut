@@ -294,6 +294,15 @@ gelesen; nur eigene Begriffe werden dort unter `pseudonyms:` gespeichert.
   entfallen, `moderator` wird zum Pseudonym, ein Titel mit Namen oder dem
   Dateinamen wird „Interview P07“, Glossareinträge mit Namen fallen weg,
   dazu kommt `pseudonymized: true`.
+- **Ablauf** (`src/lib/pseudonym/review.svelte.ts`,
+  `PseudonymReview.svelte`): Button im Editor oder Menü „Ablage →
+  Pseudonymisierte Fassung speichern …“ (`menu://pseudonymise`), mit der
+  Option „Pseudonymisierte Fassung anbieten“ auch direkt nach dem ersten
+  Speichern. Die Liste entsteht sofort aus bekannten Namen, das Modell
+  läuft danach im Hintergrund und ergänzt sie. Ausgelassene Stellen und
+  geänderte Platzhalter bleiben dabei erhalten. Gespeichert wird mit
+  `write_transcript` ohne Prüfsumme in eine eigene Datei, nie über das
+  Transkript.
 - Der Editor bewahrt `[Firma]` und andere Anmerkungen in Klammern als
   eigenen Knoten (`note` in `syntax.ts`), damit remark sie nicht maskiert.
 

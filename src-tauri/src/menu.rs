@@ -11,6 +11,7 @@ use tauri::{AppHandle, Runtime};
 pub const SETTINGS_ID: &str = "settings";
 pub const OPEN_ID: &str = "open";
 pub const NEW_RECORDING_ID: &str = "new-recording";
+pub const PSEUDONYMISE_ID: &str = "pseudonymise";
 
 /// Supported UI languages. Anything else falls back to English.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -37,6 +38,7 @@ pub struct Labels {
     pub settings: &'static str,
     pub open: &'static str,
     pub new_recording: &'static str,
+    pub pseudonymise: &'static str,
     pub services: &'static str,
     pub hide: &'static str,
     pub hide_others: &'static str,
@@ -71,6 +73,7 @@ pub fn labels(lang: Lang) -> Labels {
             settings: "Einstellungen …",
             open: "Öffnen …",
             new_recording: "Neue Aufnahme …",
+            pseudonymise: "Pseudonymisierte Fassung speichern …",
             services: "Dienste",
             hide: concat!(app_name!(), " ausblenden"),
             hide_others: "Andere ausblenden",
@@ -94,6 +97,7 @@ pub fn labels(lang: Lang) -> Labels {
             settings: "Settings…",
             open: "Open…",
             new_recording: "New Recording…",
+            pseudonymise: "Save Pseudonymised Version…",
             services: "Services",
             hide: concat!("Hide ", app_name!()),
             hide_others: "Hide Others",
@@ -127,6 +131,8 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
         Some("CmdOrCtrl+N"),
     )?;
 
+    let pseudonymise = MenuItem::with_id(app, PSEUDONYMISE_ID, l.pseudonymise, true, None::<&str>)?;
+
     let edit = Submenu::with_items(
         app,
         l.edit,
@@ -155,7 +161,17 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
     )?;
 
     #[cfg(target_os = "macos")]
-    let file = Submenu::with_items(app, l.file, true, &[&new_recording, &open])?;
+    let file = Submenu::with_items(
+        app,
+        l.file,
+        true,
+        &[
+            &new_recording,
+            &open,
+            &PredefinedMenuItem::separator(app)?,
+            &pseudonymise,
+        ],
+    )?;
 
     #[cfg(target_os = "macos")]
     let first = Submenu::with_items(
@@ -185,6 +201,8 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
         &[
             &new_recording,
             &open,
+            &PredefinedMenuItem::separator(app)?,
+            &pseudonymise,
             &PredefinedMenuItem::separator(app)?,
             &settings,
             &PredefinedMenuItem::separator(app)?,
@@ -229,7 +247,7 @@ mod tests {
         // An ellipsis signals that a further step follows (Dessau writing rule).
         for lang in [Lang::De, Lang::En] {
             let l = labels(lang);
-            for label in [l.settings, l.open, l.new_recording] {
+            for label in [l.settings, l.open, l.new_recording, l.pseudonymise] {
                 assert!(label.ends_with('…'), "{label}");
             }
         }

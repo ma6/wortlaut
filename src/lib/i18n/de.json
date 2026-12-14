@@ -90,6 +90,10 @@
       "pausesFrom": "ab",
       "seconds": "Sekunden",
       "hint": "Unsichere Wörter erscheinen als ==Wort==, Pausen als [Pause 6 s]. So findest du schnell, was du prüfen solltest."
+    },
+    "pseudonymize": {
+      "label": "Pseudonymisierte Fassung anbieten",
+      "hint": "Nach dem Speichern öffnet sich die Prüfliste für eine Kopie ohne Namen. Das Transkript selbst behält die Namen."
     }
   },
   "models": {
@@ -233,6 +237,60 @@
     "suggestion": "Vorschlag: {name}",
     "take": "Übernehmen",
     "takeFor": "{name} als Namen für {who} übernehmen"
+  },
+  "pseudonym": {
+    "title": {
+      "heading": "Pseudonymisierte Fassung",
+      "withId": "Interview {participant}"
+    },
+    "intro": "Prüf die Fundstellen in „{name}“. Übernommene Stellen werden in einer Kopie durch Platzhalter ersetzt. Dein Transkript behält die Namen.",
+    "back": "Zurück zum Transkript",
+    "incomplete": {
+      "title": "Die Suche findet nicht jeden Namen.",
+      "text": "Spitznamen, falsch erkannte Namen oder Angaben wie „meine Chefin in Hamburg“ bleiben oft stehen. Lies die Kopie durch, bevor du sie weitergibst."
+    },
+    "model": {
+      "offer": "Mit der Namenserkennung findet Wortlaut auch weitere Personen, Firmen und Orte. Sie läuft auf deinem Gerät.",
+      "download": "Namenserkennung laden ({size})",
+      "downloading": "Namenserkennung wird geladen",
+      "running": "Namen werden gesucht …",
+      "runningPercent": "Namen werden gesucht … {percent}",
+      "done": "Die Namenserkennung hat {count} weitere Begriffe gefunden.",
+      "failed": "Die Namenserkennung ist fehlgeschlagen. Die Liste enthält nur bekannte Namen und deine Begriffe."
+    },
+    "findings": "Fundstellen",
+    "none": "Keine Namen gefunden. Füg unten Begriffe hinzu, die ersetzt werden sollen.",
+    "placeholderFor": "Platzhalter für {name}",
+    "source": {
+      "speaker": "Person im Interview",
+      "introduction": "Aus einer Vorstellung",
+      "model": "Namenserkennung",
+      "own": "Eigener Begriff"
+    },
+    "places": "{count} Stellen",
+    "noPlace": "keine Stelle",
+    "showPlaces": "Stellen zeigen",
+    "remove": "Begriff entfernen",
+    "add": {
+      "title": "Begriff hinzufügen",
+      "hint": "Zum Beispiel eine Firma, eine weitere Person oder ein Ort. Deine Begriffe werden im Transkript gespeichert und beim nächsten Mal wieder verwendet.",
+      "term": "Begriff",
+      "placeholder": "Platzhalter",
+      "placeholderExample": "z. B. Firma",
+      "button": "Hinzufügen"
+    },
+    "save": "Pseudonymisierte Fassung speichern … ({count} Stellen)",
+    "saved": "Gespeichert als „{name}“.",
+    "failed": "Die pseudonymisierte Fassung ließ sich nicht speichern ({detail}). Versuch es noch einmal.",
+    "sameFile": "Wähl einen anderen Dateinamen. Das Transkript selbst wird nicht überschrieben.",
+    "placeholder": {
+      "person": "Person {letter}",
+      "organization": "Organisation",
+      "location": "Ort"
+    },
+    "titleWithoutId": "Interview",
+    "open": "Pseudonymisierte Fassung …",
+    "noTranscript": "Öffne zuerst ein Transkript. Die pseudonymisierte Fassung entsteht aus einem gespeicherten Transkript."
   },
   "export": {
     "save": "Transkript speichern …",
