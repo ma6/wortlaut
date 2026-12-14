@@ -25,6 +25,9 @@
       listen("menu://open-settings", () => {
         void invoke("open_settings", { title: t("settings.title") });
       }),
+      listen("menu://open-about", () => {
+        void invoke("open_about", { title: t("about.title") });
+      }),
       listen("menu://open", () => void chooseAny()),
       listen("menu://new-recording", () => void newRecording()),
       listen("menu://pseudonymise", () => openReview()),

@@ -400,5 +400,14 @@
       "read": "{name} can’t be read. Try again.",
       "save": "Your changes couldn’t be saved ({detail}). They are kept here. Try again."
     }
+  },
+  "about": {
+    "title": "About Wortlaut",
+    "version": "Version {version}",
+    "tagline": "Transcribes interviews locally and saves them as Markdown.",
+    "licence": "© 2026 Martin Gude. Released under the MIT License.",
+    "showLicense": "Show Licence",
+    "showNotices": "Show Third-Party Licences",
+    "unavailable": "The text could not be loaded. You can also find it in the app under Contents/Resources."
   }
 }

@@ -12,6 +12,8 @@ pub const SETTINGS_ID: &str = "settings";
 pub const OPEN_ID: &str = "open";
 pub const NEW_RECORDING_ID: &str = "new-recording";
 pub const PSEUDONYMISE_ID: &str = "pseudonymise";
+/// Our own About window: the standard panel cannot show the licence texts.
+pub const ABOUT_ID: &str = "about";
 
 /// Supported UI languages. Anything else falls back to English.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -132,6 +134,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
     )?;
 
     let pseudonymise = MenuItem::with_id(app, PSEUDONYMISE_ID, l.pseudonymise, true, None::<&str>)?;
+    let about = MenuItem::with_id(app, ABOUT_ID, l.about, true, None::<&str>)?;
 
     let edit = Submenu::with_items(
         app,
@@ -179,7 +182,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
         APP_NAME,
         true,
         &[
-            &PredefinedMenuItem::about(app, Some(l.about), None)?,
+            &about,
             &PredefinedMenuItem::separator(app)?,
             &settings,
             &PredefinedMenuItem::separator(app)?,
@@ -205,6 +208,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
             &pseudonymise,
             &PredefinedMenuItem::separator(app)?,
             &settings,
+            &about,
             &PredefinedMenuItem::separator(app)?,
             &PredefinedMenuItem::quit(app, Some(l.quit))?,
         ],

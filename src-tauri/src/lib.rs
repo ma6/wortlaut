@@ -10,6 +10,7 @@ mod transcribe;
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 
 const SETTINGS_WINDOW: &str = "settings";
+const ABOUT_WINDOW: &str = "about";
 
 /// Opens the settings window, or focuses it if it is already open.
 #[tauri::command]
@@ -32,6 +33,51 @@ fn show_settings(app: &AppHandle, title: Option<&str>) -> tauri::Result<()> {
         .maximizable(false)
         .build()?;
     Ok(())
+}
+
+/// Opens the About window with version and licences, or focuses it.
+#[tauri::command]
+fn open_about(app: AppHandle, title: Option<String>) -> Result<(), String> {
+    show_about(&app, title.as_deref()).map_err(|e| e.to_string())
+}
+
+fn show_about(app: &AppHandle, title: Option<&str>) -> tauri::Result<()> {
+    if let Some(window) = app.get_webview_window(ABOUT_WINDOW) {
+        window.show()?;
+        window.set_focus()?;
+        return Ok(());
+    }
+    WebviewWindowBuilder::new(app, ABOUT_WINDOW, WebviewUrl::App("about".into()))
+        .title(title.unwrap_or("About Wortlaut"))
+        .inner_size(560.0, 520.0)
+        .min_inner_size(420.0, 360.0)
+        .resizable(true)
+        .minimizable(false)
+        .maximizable(false)
+        .build()?;
+    Ok(())
+}
+
+/// The app's own licence ("license") or the third-party notices ("notices"),
+/// read from the bundle; during development from the repository.
+#[tauri::command]
+fn licence_text(app: AppHandle, kind: String) -> Result<String, String> {
+    let name = match kind.as_str() {
+        "license" => "LICENSE",
+        "notices" => "THIRD_PARTY_NOTICES.md",
+        _ => return Err("unknown licence text".into()),
+    };
+    let bundled = app
+        .path()
+        .resolve(name, tauri::path::BaseDirectory::Resource)
+        .ok()
+        .filter(|p| p.is_file());
+    let path = bundled.unwrap_or_else(|| {
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join(name)
+    });
+    std::fs::read_to_string(&path).map_err(|e| e.to_string())
 }
 
 /// Inspects a recording: duration, audio tracks, recording date.
@@ -280,12 +326,18 @@ pub fn run() {
                 let _ = app.emit_to("main", "menu://open", ());
             } else if event.id() == menu::NEW_RECORDING_ID {
                 let _ = app.emit_to("main", "menu://new-recording", ());
+            } else if event.id() == menu::ABOUT_ID {
+                if app.emit_to("main", "menu://open-about", ()).is_err() {
+                    let _ = show_about(app, None);
+                }
             } else if event.id() == menu::PSEUDONYMISE_ID {
                 let _ = app.emit_to("main", "menu://pseudonymise", ());
             }
         })
         .invoke_handler(tauri::generate_handler![
             open_settings,
+            open_about,
+            licence_text,
             probe_file,
             prepare_audio,
             cancel_import,

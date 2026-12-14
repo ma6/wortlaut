@@ -400,5 +400,14 @@
       "read": "{name} lässt sich nicht lesen. Versuch es noch einmal.",
       "save": "Die Änderungen ließen sich nicht speichern ({detail}). Sie bleiben hier erhalten. Versuch es noch einmal."
     }
+  },
+  "about": {
+    "title": "Über Wortlaut",
+    "version": "Version {version}",
+    "tagline": "Transkribiert Interviews lokal und speichert sie als Markdown.",
+    "licence": "© 2026 Martin Gude. Veröffentlicht unter der MIT-Lizenz.",
+    "showLicense": "Lizenz anzeigen",
+    "showNotices": "Drittlizenzen anzeigen",
+    "unavailable": "Der Text lässt sich nicht laden. Du findest ihn auch in der App unter Contents/Resources."
   }
 }
