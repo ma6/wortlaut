@@ -31,14 +31,15 @@ Windows, Linux and Intel Macs are planned.
 
 ## Install
 
-Once there are releases:
-
-1. Download the `.dmg` from
-   [Releases](https://github.com/ma6/wortlaut/releases) and drag Wortlaut
-   into your Applications folder.
-2. Wortlaut is not notarised by Apple, so macOS warns you the first time you
-   open it. Right-click the app and choose **Open**, or open it anyway under
-   **System Settings → Privacy & Security**. You only need to do this once.
+1. Get the `.dmg`: [build it yourself](#build-from-source) or ask someone
+   who did. Later it will be on
+   [Releases](https://github.com/ma6/wortlaut/releases).
+2. Open the `.dmg` and drag Wortlaut into your Applications folder.
+3. Wortlaut is not notarised by Apple, so macOS blocks it the first time you
+   open it. Click **Done** in the warning, then open **System Settings →
+   Privacy & Security**, scroll down and click **Open Anyway** next to
+   Wortlaut. Confirm with your password. On macOS 13 and 14, right-clicking
+   the app and choosing **Open** also works. You only need to do this once.
 
 Installing with Homebrew is planned.
 
@@ -278,7 +279,9 @@ Built with [Tauri](https://tauri.app), [Svelte](https://svelte.dev),
 [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx),
 [ONNX Runtime](https://onnxruntime.ai) (via
 [gline-rs](https://github.com/fbilhaut/gline-rs)) and a slim LGPL build
-of [FFmpeg](https://ffmpeg.org) (notices in `src-tauri/licenses/ffmpeg/`).
+of [FFmpeg](https://ffmpeg.org). All licences are in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and in the app under
+**Wortlaut → About Wortlaut**.
 
 ## Build from source
 
@@ -294,7 +297,8 @@ npm run tauri dev             # starts the app
 ```
 
 `npm run tauri build` creates `Wortlaut.app` and a `.dmg` in
-`src-tauri/target/release/bundle/`. Troubleshooting, tests and the code
+`src-tauri/target/release/bundle/`; details in [docs/build.md](docs/build.md)
+(in German). Troubleshooting, tests and the code
 structure are in [docs/entwicklung.md](docs/entwicklung.md) (in German).
 
 ## Contributing

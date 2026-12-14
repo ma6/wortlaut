@@ -6,6 +6,7 @@ vorgesehen. Auswertung der Interviews ist ausdrücklich nicht Teil der App.
 
 - Plan und Tickets: [docs/plaene/v1-transkription.md](docs/plaene/v1-transkription.md)
 - Setup, Befehle, Aufbau: [docs/entwicklung.md](docs/entwicklung.md)
+- `.dmg` bauen, Lizenzhinweise: [docs/build.md](docs/build.md)
 - Alle Texte (UI, Menü, Export): [docs/sprache.md](docs/sprache.md), Anrede „Du“
 - `README.md` ist englisch und die einzige Info für Nutzende (keine Website):
   bei Änderungen an Bedienung, Formaten oder Modellen mitziehen

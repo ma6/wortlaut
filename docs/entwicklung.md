@@ -389,6 +389,11 @@ cargo clippy --all-targets  # Rust-Lints (in src-tauri)
 scripts/check-licenses.sh   # alle Abhängigkeiten MIT-kompatibel?
 ```
 
+## Build
+
+`.dmg`, Signatur, Lizenzhinweise und erster Start auf einem anderen Mac:
+siehe [build.md](build.md).
+
 ## Aufbau
 
 ```text
@@ -396,6 +401,7 @@ src/                     Oberfläche (SvelteKit, nur Client, kein SSR)
   routes/+layout.svelte  lädt Styles, Einstellungen, Theme, Sprache
   routes/+page.svelte    Hauptfenster
   routes/settings/       Einstellungsfenster (eigenes natives Fenster)
+  routes/about/          „Über Wortlaut“: Version, Lizenz, Drittlizenzen
   lib/i18n/              Texte de/en, t()
   lib/format.ts          Zahlen, Größen, Zeiten je Sprache
   lib/settings.svelte.ts Einstellungen (tauri-plugin-store, fensterübergreifend)

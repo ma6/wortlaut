@@ -27,7 +27,7 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": ["app", "dmg"],
     "category": "Productivity",
     "shortDescription": "Transkribiert Interviews lokal als Markdown",
     "copyright": "© 2026 Martin Gude, MIT License",
@@ -40,9 +40,15 @@
     ],
     "macOS": {
       "minimumSystemVersion": "13.0",
+      "signingIdentity": "-",
       "frameworks": [
         "vendor/onnxruntime/libonnxruntime.dylib"
       ]
+    },
+    "resources": {
+      "../LICENSE": "LICENSE",
+      "../THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md",
+      "licenses/": "licenses/"
     },
     "externalBin": [
       "binaries/ffmpeg",

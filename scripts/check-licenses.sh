@@ -18,4 +18,10 @@ echo "Rust-Abhängigkeiten …"
 echo "npm-Abhängigkeiten (nur die ausgelieferten) …"
 npx --yes license-checker-rseidelsohn@4 --production --excludePrivatePackages --onlyAllow "$ALLOW" --summary
 
+# THIRD_PARTY_NOTICES.md notes a fingerprint of the lock files it was made from.
+FINGERPRINT="$(cat package-lock.json src-tauri/Cargo.lock | shasum -a 256 | cut -c1-16)"
+if ! grep -q "lock files $FINGERPRINT" THIRD_PARTY_NOTICES.md 2>/dev/null; then
+  echo "Warnung: THIRD_PARTY_NOTICES.md ist veraltet. Neu erzeugen mit scripts/make-notices.sh" >&2
+fi
+
 echo "Alle Lizenzen sind mit MIT vereinbar."

@@ -69,7 +69,8 @@ PARSERS="aac,aac_latm,mpegaudio,opus,vorbis,flac,ac3,amr,gsm"
 make -j"$(sysctl -n hw.ncpu 2>/dev/null || nproc)"
 
 # The configuration must not contain GPL or nonfree parts.
-CONFIG="$(./ffmpeg -hide_banner -buildconf)"
+# Without --prefix: it holds the local build path, which has no place in the app.
+CONFIG="$(./ffmpeg -hide_banner -buildconf | grep -v -- '--prefix=')"
 if grep -Eq -- "--enable-(gpl|nonfree|version3)" <<<"$CONFIG"; then
   echo "Abbruch: Die ffmpeg-Build enthält GPL- oder nonfree-Teile." >&2
   exit 1
