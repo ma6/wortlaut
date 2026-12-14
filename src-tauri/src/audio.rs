@@ -54,6 +54,9 @@ pub struct ProbeResult {
     pub audio_tracks: Vec<AudioTrack>,
     /// Recording date from the container metadata (ISO 8601), if present.
     pub creation_time: Option<String>,
+    /// Last change of the file in milliseconds since 1970, the fallback for
+    /// the recording date (#9). Set by `probe`, not by `parse_probe`.
+    pub modified_ms: Option<f64>,
 }
 
 #[derive(Debug, Clone, Serialize, PartialEq)]
@@ -195,6 +198,7 @@ pub fn parse_probe(json: &str) -> Result<ProbeResult, ImportError> {
         has_video,
         audio_tracks,
         creation_time,
+        modified_ms: None,
     })
 }
 
@@ -285,11 +289,18 @@ pub async fn probe<R: Runtime>(
         let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
         return Err(ImportError::Unreadable(stderr));
     }
-    let result = parse_probe(&String::from_utf8_lossy(&output.stdout))?;
+    let mut result = parse_probe(&String::from_utf8_lossy(&output.stdout))?;
     if result.audio_tracks.is_empty() {
         return Err(ImportError::NoAudio);
     }
+    result.modified_ms = modified_ms(path);
     Ok(result)
+}
+
+fn modified_ms(path: &Path) -> Option<f64> {
+    let modified = std::fs::metadata(path).ok()?.modified().ok()?;
+    let since = modified.duration_since(std::time::UNIX_EPOCH).ok()?;
+    Some(since.as_millis() as f64)
 }
 
 /// The running conversion, so it can be cancelled.
@@ -606,5 +617,19 @@ mod tests {
         assert_eq!(json, r#"{"code":"noAudio"}"#);
         let json = serde_json::to_string(&ImportError::NoSuchTrack(3)).unwrap();
         assert_eq!(json, r#"{"code":"noSuchTrack","detail":3}"#);
+    }
+
+    #[test]
+    fn reads_the_modification_time() {
+        let path = std::env::temp_dir().join(format!("tt-mtime-{}.wav", unique_stem()));
+        std::fs::write(&path, b"x").unwrap();
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_millis() as f64;
+        let ms = modified_ms(&path).unwrap();
+        assert!((now - ms).abs() < 60_000.0);
+        std::fs::remove_file(&path).unwrap();
+        assert_eq!(modified_ms(&path), None);
     }
 }

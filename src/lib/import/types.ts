@@ -22,6 +22,8 @@ export interface ProbeResult {
   hasVideo: boolean;
   audioTracks: AudioTrack[];
   creationTime: string | null;
+  /** Last change of the file in ms since 1970. */
+  modifiedMs: number | null;
 }
 
 export interface PreparedAudio {
