@@ -118,6 +118,17 @@ p {
   background: color-mix(in srgb, var(--accent) 90%, var(--text));
 }
 
+fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+}
+
 /* Form rows (settings) */
 .field {
   display: grid;
@@ -146,6 +157,7 @@ select {
 /* Segmented control: a radio group that looks like the native one. */
 .segmented {
   display: inline-flex;
+  justify-self: start;
   padding: 2px;
   border: 0;
   border-radius: var(--radius);

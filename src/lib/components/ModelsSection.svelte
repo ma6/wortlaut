@@ -38,7 +38,7 @@
       <p class="text-secondary">{t(`models.description.${entry.key}`)}</p>
       <p class="model__status" class:model__status--ok={s === "installed"}>
         {statusText(entry, i18n.locale)}
-        {#if s !== "installed"}<span class="text-secondary"> · {t("models.size", { size: formatFileSize(entry.sizeBytes, i18n.locale) })}</span>{/if}
+        {#if s === "missing"}<span class="text-secondary"> · {t("models.size", { size: formatFileSize(entry.sizeBytes, i18n.locale) })}</span>{/if}
       </p>
       {#if s === "downloading"}
         <progress max={entry.sizeBytes} value={entry.status.state === "downloading" ? entry.status.receivedBytes : 0} aria-label={statusText(entry, i18n.locale)}></progress>
@@ -80,6 +80,7 @@
       {@render row(entry)}
     {/each}
 
+    <div class="default-model">
     <fieldset class="field" aria-describedby="default-model-hint">
       <legend class="field__label">{t("models.whisper.defaultLegend")}</legend>
       <div class="segmented">
@@ -98,6 +99,7 @@
       </div>
       <p id="default-model-hint" class="field__hint">{t("models.whisper.defaultHint")}</p>
     </fieldset>
+    </div>
   </div>
 
   {#if diarization}
@@ -134,8 +136,9 @@
     justify-content: space-between;
   }
 
+  /* The border sits on a wrapper: on a fieldset it would cut through the legend. */
   .model + .model,
-  .group > .field {
+  .default-model {
     padding-top: var(--space-3);
     border-top: var(--border-width) solid var(--separator);
   }

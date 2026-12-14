@@ -66,17 +66,6 @@
     background: var(--window);
   }
 
-  fieldset {
-    border: 0;
-    padding: 0;
-    min-width: 0;
-  }
-
-  legend {
-    padding: 0;
-    margin-bottom: var(--space-2);
-  }
-
   select {
     justify-self: start;
     min-width: 16rem;
