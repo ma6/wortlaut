@@ -100,4 +100,43 @@ describe("FrontMatter", () => {
     expect(fm.meta().speakers[0].role).toBeNull();
     expect(fm.compose(fm.body)).not.toBe(named);
   });
+
+  it("inserts interview details where the export puts them", () => {
+    const text = ["---", "title: P07", "custom: bleibt", "duration: \"00:47:12\"", "---", "", "Text", ""].join("\n");
+    const fm = FrontMatter.parse(text);
+    fm.setField("recorded", "2026-12-10");
+    fm.setField("study", "Onboarding 2027");
+    expect(fm.compose(fm.body)).toBe(
+      [
+        "---",
+        "title: P07",
+        "custom: bleibt",
+        "study: Onboarding 2027",
+        'recorded: "2026-12-10"',
+        'duration: "00:47:12"',
+        "---",
+        "",
+        "Text",
+        "",
+      ].join("\n"),
+    );
+    const meta = fm.meta();
+    expect(meta.study).toBe("Onboarding 2027");
+    expect(meta.recorded).toBe("2026-12-10");
+  });
+
+  it("changes and removes interview details", () => {
+    const text = ["---", "title: P07", "participant: P07", "recorded: 2026-12-10", "---", "Text", ""].join("\n");
+    const fm = FrontMatter.parse(text);
+    expect(fm.meta().recorded).toBe("2026-12-10");
+    fm.setField("participant", "P08");
+    fm.setField("recorded", "  ");
+    expect(fm.compose(fm.body)).toBe(["---", "title: P07", "participant: P08", "---", "Text", ""].join("\n"));
+  });
+
+  it("adds front matter to a file without one", () => {
+    const fm = FrontMatter.parse("Nur Text\n");
+    fm.setField("study", "S");
+    expect(fm.compose(fm.body)).toBe("---\nstudy: S\n---\nNur Text\n");
+  });
 });

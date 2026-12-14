@@ -3,6 +3,7 @@
 // written back as its original text (pure, unit-tested).
 
 import { isMap, isSeq, parseDocument, type Document } from "yaml";
+import type { Interview } from "../export/interview";
 import { formatTimestamp } from "../format";
 import { ROLES, type Role } from "../export/people";
 
@@ -29,8 +30,25 @@ export interface Speaker {
   talkShare: number | null;
 }
 
+/** Top-level keys in the order the export writes them (#9). */
+export const KEY_ORDER = [
+  "title",
+  "study",
+  "participant",
+  "moderator",
+  "recorded",
+  "source",
+  "duration",
+  "language",
+  "speakers",
+  "transcription",
+] as const;
+
+/** The interview details, editable in the editor (#9). */
+export type InterviewKey = keyof Interview;
+
 /** Facts the editor shows; everything else stays untouched in the document. */
-export interface Meta {
+export interface Meta extends Interview {
   title: string;
   source: string | null;
   duration: string | null;
@@ -63,10 +81,15 @@ export class FrontMatter {
   meta(): Meta {
     const str = (path: unknown[]) => {
       const v = this.doc.getIn(path);
+      if (v instanceof Date) return Number.isNaN(v.getTime()) ? null : v.toISOString().slice(0, 10);
       return v === undefined || v === null ? null : String(v);
     };
     return {
       title: str(["title"]) ?? "",
+      study: str(["study"]) ?? "",
+      participant: str(["participant"]) ?? "",
+      moderator: str(["moderator"]) ?? "",
+      recorded: str(["recorded"]) ?? "",
       source: str(["source"]),
       duration: str(["duration"]),
       language: str(["language"]),
@@ -86,6 +109,34 @@ export class FrontMatter {
 
   setTitle(title: string): void {
     this.set(["title"], title);
+  }
+
+  /**
+   * Sets a top-level field; empty text removes it. A new key goes where the
+   * export would put it, unknown keys stay where they are.
+   */
+  setField(key: (typeof KEY_ORDER)[number], value: string | null): void {
+    const text = value?.trim() ?? "";
+    if (text === "") {
+      if (this.doc.has(key)) {
+        this.doc.delete(key);
+        this.changed = true;
+      }
+      return;
+    }
+    if (this.doc.has(key)) {
+      this.set([key], text);
+      return;
+    }
+    if (!isMap(this.doc.contents)) this.doc.contents = this.doc.createNode({});
+    const map = this.doc.contents;
+    if (!isMap(map)) return;
+    const later = new Set<string>(KEY_ORDER.slice(KEY_ORDER.indexOf(key) + 1));
+    const at = map.items.findIndex((pair) => later.has(String((pair.key as { value?: unknown })?.value ?? pair.key)));
+    const pair = this.doc.createPair(key, text);
+    if (at === -1) map.items.push(pair);
+    else map.items.splice(at, 0, pair);
+    this.changed = true;
   }
 
   setRole(index: number, role: Role | null): void {

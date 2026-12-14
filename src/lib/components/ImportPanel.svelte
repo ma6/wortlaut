@@ -10,6 +10,7 @@
   import { displayName } from "$lib/export/people";
   import { detectPlatform } from "$lib/platform";
   import PeopleList from "./PeopleList.svelte";
+  import InterviewForm from "./InterviewForm.svelte";
   import { languageOptions } from "$lib/languages";
   import { suggestedLanguage } from "$lib/transcribe/text";
   import { errorMessage, extensionOf, fileName, formatList, languageName, trackLabel } from "$lib/import/text";
@@ -361,6 +362,7 @@
         <dt>{t("transcribe.done.took")}</dt>
         <dd class="mono">{formatTimestamp(phase.elapsedSeconds)}</dd>
       </dl>
+      <InterviewForm id="import-interview" interview={phase.interview} onchange={(c) => importer.setInterview(c)} />
       {#if phase.people.length > 0}
         <PeopleList
           people={phase.people}

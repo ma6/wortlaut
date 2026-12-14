@@ -192,6 +192,13 @@ Das ändert nur Anzeige und Export, nie die Transkription.
   `participant`, `observer`) drin, gleiche Namen werden zusammengefasst.
   Snapshot-Tests in `src/lib/export/__snapshots__/`; nach einer gewollten
   Formatänderung `npx vitest run -u`.
+- **Interview-Angaben (#9):** Studie, ID der teilnehmenden Person,
+  Moderation und Aufnahmedatum (`src/lib/export/interview.ts`,
+  `InterviewForm.svelte`, im Import und im Editor). Das Datum kommt aus
+  `creation_time` (ffprobe), sonst aus `modifiedMs` der Datei; Jahre vor
+  1991 gelten als nicht gestellte Kamerauhr. Die Schlüssel stehen in fester
+  Reihenfolge (`KEY_ORDER` in `frontmatter.ts`); `setField` fügt fehlende an
+  der passenden Stelle ein, leere werden entfernt.
 - **Speichern:** `write_transcript` in `src-tauri/src/document.rs` schreibt
   atomar (temporäre Datei, dann `rename`) und gibt die SHA-256 zurück. Beim
   nächsten Speichern prüft es, ob die Datei noch diese Prüfsumme hat, sonst

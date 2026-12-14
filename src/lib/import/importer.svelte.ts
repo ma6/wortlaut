@@ -11,6 +11,7 @@ import { i18n, t } from "../i18n/index.svelte";
 import { formatPercent, isoWithOffset } from "../format";
 import { fileStem, renderMarkdown } from "../export/markdown";
 import { defaultPeople, type Person, type Role } from "../export/people";
+import { EMPTY_INTERVIEW, recordingDate, type Interview } from "../export/interview";
 import { errorMessage, extensionOf, fileName, toImportError } from "./text";
 import { toTranscribeError, transcribeErrorMessage } from "../transcribe/text";
 import type { Detection, Diarization, Merged, Options, Transcript, TranscribeProgress } from "../transcribe/types";
@@ -46,6 +47,8 @@ export type ImportPhase =
       speakersFailed: boolean;
       elapsedSeconds: number;
       people: Person[];
+      /** Study, participant ID, moderator, recording date (#9). */
+      interview: Interview;
       /** Interim state in the app cache until the first save, see document.rs. */
       interimId: string | null;
       /** Once saved, the .md file is what counts. */
@@ -193,6 +196,10 @@ class Importer {
         speakersFailed: diarization === "failed",
         elapsedSeconds: (Date.now() - startedAt) / 1000,
         people: defaultPeople(merged),
+        interview: {
+          ...EMPTY_INTERVIEW,
+          recorded: recordingDate(prepared.probe.creationTime, prepared.probe.modifiedMs),
+        },
         interimId: crypto.randomUUID(),
         savedPath: null,
         savedHash: null,
@@ -241,10 +248,20 @@ class Importer {
     this.updatePerson(speaker, { role });
   }
 
+  setInterview(change: Partial<Interview>): void {
+    if (this.phase.name !== "transcribed") return;
+    this.phase = { ...this.phase, interview: { ...this.phase.interview, ...change }, dirty: true };
+    this.scheduleInterim();
+  }
+
   private updatePerson(speaker: number, change: Partial<Person>): void {
     if (this.phase.name !== "transcribed") return;
     const people = this.phase.people.map((p) => (p.speaker === speaker ? { ...p, ...change } : p));
     this.phase = { ...this.phase, people, dirty: true };
+    this.scheduleInterim();
+  }
+
+  private scheduleInterim(): void {
     clearTimeout(this.interimTimer);
     this.interimTimer = setTimeout(() => void this.saveInterim(), 500);
   }
@@ -272,6 +289,7 @@ class Importer {
       transcript: p.transcript,
       merged: p.merged,
       people: p.people,
+      interview: p.interview,
       sourcePath: p.path,
       appVersion: await getVersion(),
       created: isoWithOffset(new Date()),
@@ -295,7 +313,7 @@ class Importer {
     const interimId = this.phase.interimId;
     if (interimId) void invoke("discard_interim", { id: interimId }).catch(() => {});
     // Edits made while writing stay marked as unsaved.
-    const changedMeanwhile = this.phase.people !== p.people;
+    const changedMeanwhile = this.phase.people !== p.people || this.phase.interview !== p.interview;
     this.phase = {
       ...this.phase,
       saving: false,
@@ -330,7 +348,7 @@ class Importer {
   private async saveInterim(): Promise<void> {
     const p = this.phase;
     if (p.name !== "transcribed" || !p.interimId) return;
-    const json = JSON.stringify({ sourcePath: p.path, transcript: p.transcript, merged: p.merged, people: p.people });
+    const json = JSON.stringify({ sourcePath: p.path, transcript: p.transcript, merged: p.merged, people: p.people, interview: p.interview });
     await invoke("save_interim", { id: p.interimId, json }).catch(() => {});
   }
 

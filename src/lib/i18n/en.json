@@ -172,6 +172,16 @@
       "failed": "The people could not be detected. The text is still complete."
     }
   },
+  "interview": {
+    "title": "Interview",
+    "study": "Study",
+    "studyPlaceholder": "e.g. Onboarding 2027",
+    "participant": "Participant ID",
+    "participantPlaceholder": "e.g. P07",
+    "moderator": "Moderator",
+    "moderatorPlaceholder": "Name",
+    "recorded": "Recording date"
+  },
   "people": {
     "title": "People",
     "hint": "If you give two people the same name, they become one person.",

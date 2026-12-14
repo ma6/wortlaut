@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { defaultPeople, speakers, type Person } from "./people";
 import { renderMarkdown, type ExportInput } from "./markdown";
+import { EMPTY_INTERVIEW } from "./interview";
 import type { Merged, Transcript, Turn } from "../transcribe/types";
 
 function turn(speaker: number | null, start: number, text: string): Turn {
@@ -32,6 +33,7 @@ function input(people: Person[], overrides: Partial<ExportInput> = {}): ExportIn
     transcript,
     merged,
     people,
+    interview: EMPTY_INTERVIEW,
     sourcePath: "/Users/me/Interviews/interview-p07.mp4",
     appVersion: "0.1.0",
     created: "2026-12-14T17:30:00+01:00",
@@ -46,7 +48,8 @@ describe("renderMarkdown", () => {
       { speaker: 0, name: "Søren Kühn", role: "moderator" },
       { speaker: 1, name: "Łucja Wiśniewska", role: "participant" },
     ];
-    await expect(renderMarkdown(input(people))).toMatchFileSnapshot("__snapshots__/named.md");
+    const interview = { study: "Onboarding 2027", participant: "P07", moderator: "Søren Kühn", recorded: "2026-12-10" };
+    await expect(renderMarkdown(input(people, { interview }))).toMatchFileSnapshot("__snapshots__/named.md");
   });
 
   it("calls unnamed people Person n", async () => {

@@ -10,6 +10,7 @@ import { t } from "../i18n/index.svelte";
 import { fileName } from "../import/text";
 import { setSetting, settings } from "../settings.svelte";
 import type { Role } from "../export/people";
+import type { Interview } from "../export/interview";
 import { FrontMatter, type Meta } from "./frontmatter";
 
 export const AUTOSAVE_MS = 800;
@@ -68,7 +69,18 @@ export function openErrorMessage(error: unknown, path: string): string {
 
 export class DocumentSession {
   path = $state("");
-  meta = $state<Meta>({ title: "", source: null, duration: null, language: null, model: null, speakers: [] });
+  meta = $state<Meta>({
+    title: "",
+    study: "",
+    participant: "",
+    moderator: "",
+    recorded: "",
+    source: null,
+    duration: null,
+    language: null,
+    model: null,
+    speakers: [],
+  });
   /** The body the editor started with; later edits only go to `body`. */
   initialBody = $state("");
   saveState = $state<SaveState>("saved");
@@ -114,6 +126,15 @@ export class DocumentSession {
 
   setTitle(title: string): void {
     this.front.setTitle(title);
+    this.meta = this.front.meta();
+    this.changed();
+  }
+
+  /** Study, participant ID, moderator, recording date (#9). */
+  setInterview(change: Partial<Interview>): void {
+    for (const [key, value] of Object.entries(change) as [keyof Interview, string][]) {
+      this.front.setField(key, value);
+    }
     this.meta = this.front.meta();
     this.changed();
   }

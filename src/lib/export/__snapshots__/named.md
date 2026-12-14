@@ -1,5 +1,9 @@
 ---
 title: interview-p07
+study: Onboarding 2027
+participant: P07
+moderator: Søren Kühn
+recorded: "2026-12-10"
 source: interview-p07.mp4
 duration: "00:47:12"
 language: de

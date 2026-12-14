@@ -5,12 +5,15 @@ import { stringify } from "yaml";
 import { formatTimestamp } from "../format";
 import type { Locale } from "../i18n/index.svelte";
 import type { Merged, Transcript } from "../transcribe/types";
+import type { Interview } from "./interview";
 import { displayName, speakers, type Person } from "./people";
 
 export interface ExportInput {
   transcript: Transcript;
   merged: Merged;
   people: readonly Person[];
+  /** Study, participant ID, moderator and recording date (#9). */
+  interview: Interview;
   /** Path of the recording; only its file name is written. */
   sourcePath: string;
   appVersion: string;
@@ -39,9 +42,15 @@ export function renderMarkdown(input: ExportInput): string {
 
   const front: Record<string, unknown> = {
     title: fileStem(input.sourcePath),
+  };
+  for (const key of ["study", "participant", "moderator", "recorded"] as const) {
+    const value = input.interview[key].trim();
+    if (value) front[key] = value;
+  }
+  Object.assign(front, {
     source: sourceName,
     duration: formatTimestamp(transcript.durationSeconds),
-  };
+  });
   if (transcript.language) front.language = transcript.language;
   if (withSpeakers) {
     front.speakers = speakers(people, merged, transcript.durationSeconds, locale).map((s) => ({

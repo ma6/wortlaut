@@ -172,6 +172,16 @@
       "failed": "Die Personen ließen sich nicht erkennen. Der Text ist trotzdem vollständig."
     }
   },
+  "interview": {
+    "title": "Interview",
+    "study": "Studie",
+    "studyPlaceholder": "z. B. Onboarding 2027",
+    "participant": "ID der teilnehmenden Person",
+    "participantPlaceholder": "z. B. P07",
+    "moderator": "Moderation",
+    "moderatorPlaceholder": "Name",
+    "recorded": "Aufnahmedatum"
+  },
   "people": {
     "title": "Personen",
     "hint": "Gibst du zwei Personen denselben Namen, werden sie zu einer zusammengefasst.",

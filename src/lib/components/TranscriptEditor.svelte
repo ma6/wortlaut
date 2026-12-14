@@ -10,6 +10,7 @@
   import { ROLES, type Role } from "$lib/export/people";
   import type { DocumentSession } from "$lib/document/session.svelte";
   import MarkdownEditor from "./MarkdownEditor.svelte";
+  import InterviewForm from "./InterviewForm.svelte";
 
   let { session }: { session: DocumentSession } = $props();
 
@@ -102,6 +103,8 @@
       <dd>{modelName(session.meta.model)}</dd>
     {/if}
   </dl>
+
+  <InterviewForm id="doc-interview" on="change" interview={session.meta} onchange={(c) => session.setInterview(c)} />
 
   {#if session.meta.speakers.length > 0}
     <section class="people" aria-labelledby="doc-people-title">

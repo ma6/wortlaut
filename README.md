@@ -96,6 +96,10 @@ can read:
 ```markdown
 ---
 title: interview-p07
+study: Onboarding 2027
+participant: P07
+moderator: Søren Kühn
+recorded: "2026-12-10"
 source: interview-p07.mp4
 duration: "00:47:12"
 language: de
@@ -125,6 +129,11 @@ Also meistens schaue ich zuerst in die Wunschliste.
 - The block between `---` lines is YAML front matter with facts about the
   interview. The keys are always in English, whatever language the
   interview or the app is in.
+- `study`, `participant` (the participant's ID), `moderator` and
+  `recorded` come from the *Interview* fields after transcribing; you can
+  change them later in the editor. The recording date is prefilled from the
+  file's metadata, or from the day the file was last changed. Empty fields
+  are left out.
 - `talk_time` is how long a person spoke, `talk_share` the same as a
   fraction of the recording (0.3 = 30 %). The rest is pauses and overlap.
 - `role` is `moderator`, `participant` or `observer`, and is left out if you

@@ -105,6 +105,9 @@ auftauchen.
 | Teilnehmende Person | participant | wer interviewt wird |
 | Beobachtung | observer | wer zuhört, ohne zu führen |
 | Studie | study | Projekt, zu dem Interviews gehören |
+| Interview | interview | Abschnitt mit Studie, ID, Moderation und Aufnahmedatum |
+| ID der teilnehmenden Person | participant ID | Kürzel statt Name, z. B. „P07“ |
+| Aufnahmedatum | recording date | Tag der Aufnahme, vorbelegt aus der Datei |
 | Einrichtung | setup | was beim ersten Start passiert: Modelle laden, Eingabesprachen wählen |
 | Fassung | version | der Stand eines Transkripts, z. B. „Fassung aus der Datei“ bei einem Konflikt |
 | Neue Aufnahme | new recording | Menü und Seitenleiste: eine Aufnahme zum Transkribieren wählen |
