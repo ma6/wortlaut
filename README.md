@@ -78,6 +78,10 @@ Installing with Homebrew is planned.
 5. **Name the people.** Under **People**, play a **Voice sample** to hear
    who is who. Give each person a name and a role (**Moderator**,
    **Participant** or **Observer**). The preview shows the names right away.
+   If people introduce themselves (“my name is …”, “ich heiße …”) or
+   address each other (“Thanks, Łucja”), Wortlaut suggests their names;
+   click **Use** to take one. It only suggests a name when it is fairly
+   sure, so often you will still type them yourself.
 6. **Save.** Click **Save transcript…**. Wortlaut suggests a `.md` file
    next to the recording. From then on, that file is your transcript, and
    it opens in the editor.

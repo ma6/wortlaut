@@ -11,6 +11,8 @@ import { fileName } from "../import/text";
 import { setSetting, settings } from "../settings.svelte";
 import type { Role } from "../export/people";
 import type { Interview } from "../export/interview";
+import { suggestNames, type NameSuggestion } from "../names/detect";
+import { turnsFromBody } from "../names/turns";
 import { FrontMatter, type Meta } from "./frontmatter";
 
 export const AUTOSAVE_MS = 800;
@@ -89,6 +91,8 @@ export class DocumentSession {
   conflict = $state<Loaded | null>(null);
   /** The file is gone from its place (deleted or moved). */
   removed = $state(false);
+  /** Names from the introductions (#34), by speaker index; found on loading. */
+  nameSuggestions = $state<Map<number, NameSuggestion>>(new Map());
 
   private front!: FrontMatter;
   private body = "";
@@ -150,8 +154,11 @@ export class DocumentSession {
     const trimmed = name.trim();
     const old = this.meta.speakers[index]?.name;
     if (!trimmed || old === undefined || old === trimmed) return;
+    const before = this.meta.speakers.length;
     this.front.renameSpeaker(index, trimmed);
     this.meta = this.front.meta();
+    // Merged people shift the indexes the suggestions refer to.
+    if (this.meta.speakers.length !== before) this.nameSuggestions = new Map();
     // The text component reports the new body through onBodyChange.
     this.text?.rename(old, trimmed);
     this.changed();
@@ -216,6 +223,8 @@ export class DocumentSession {
     this.front = FrontMatter.parse(loaded.content);
     this.meta = this.front.meta();
     this.body = this.front.body;
+    const names = this.meta.speakers.map((s) => s.name);
+    this.nameSuggestions = suggestNames(turnsFromBody(this.body, names), this.meta.language);
     this.savedHash = loaded.hash;
     this.dirty = false;
     this.saveState = "saved";

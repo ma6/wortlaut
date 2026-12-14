@@ -226,6 +226,11 @@
       "none": "Not specified"
     }
   },
+  "names": {
+    "suggestion": "Suggestion: {name}",
+    "take": "Use",
+    "takeFor": "Use {name} as the name for {who}"
+  },
   "export": {
     "save": "Save transcript…",
     "saveAgain": "Save transcript",

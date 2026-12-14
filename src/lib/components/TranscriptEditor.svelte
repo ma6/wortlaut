@@ -11,6 +11,9 @@
   import type { DocumentSession } from "$lib/document/session.svelte";
   import MarkdownEditor from "./MarkdownEditor.svelte";
   import InterviewForm from "./InterviewForm.svelte";
+  import NameHint from "./NameHint.svelte";
+  import { isPlaceholderName } from "$lib/names/turns";
+  import type { NameSuggestion } from "$lib/names/detect";
 
   let { session }: { session: DocumentSession } = $props();
 
@@ -33,6 +36,14 @@
           ? t("editor.status.saved")
           : t("editor.status.saving"),
   );
+
+  /** For people still called "Person n", unless someone has the name already. */
+  function suggestionFor(index: number, name: string): NameSuggestion | undefined {
+    if (!isPlaceholderName(name)) return undefined;
+    const s = session.nameSuggestions.get(index);
+    if (!s || session.meta.speakers.some((p) => p.name === s.name)) return undefined;
+    return s;
+  }
 
   function modelName(id: string): string {
     const name = entryName(id, i18n.locale);
@@ -135,6 +146,10 @@
                     session.rename(i, value);
                   }}
                 />
+                {#if suggestionFor(i, speaker.name)}
+                  {@const suggestion = suggestionFor(i, speaker.name)!}
+                  <NameHint {suggestion} who={speaker.name} ontake={(name) => session.rename(i, name)} />
+                {/if}
               </td>
               <td>
                 <select

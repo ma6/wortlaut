@@ -121,6 +121,7 @@ auftauchen.
 | Lesehilfen | reading aids | unsichere Stellen und Pausen im Text |
 | Unsichere Stelle | uncertain word | Wort, bei dem die Erkennung unsicher war, im Text `==Wort==` |
 | Pause | pause | Stille ab einer Schwelle, im Text `[Pause 6 s]` |
+| Vorschlag | suggestion | ein Name, den die App im Interview gefunden hat; „Übernehmen“ trägt ihn ein |
 | Modell | model | das Spracherkennungsmodell (z. B. large-v3-turbo) |
 | Eingabesprache | input language | die Sprache, die in der Aufnahme gesprochen wird |
 | Erkannte Sprache | detected language | die Eingabesprache, die die App selbst bestimmt hat |

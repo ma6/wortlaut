@@ -8,17 +8,29 @@
   import { announce } from "$lib/announcer.svelte";
   import { ROLES, type Person, type Role } from "$lib/export/people";
   import type { Merged } from "$lib/transcribe/types";
+  import type { NameSuggestion } from "$lib/names/detect";
+  import NameHint from "./NameHint.svelte";
 
   interface Props {
     people: Person[];
     merged: Merged;
     wavPath: string;
     durationSeconds: number;
+    /** Names found in the interview (#34), per speaker. */
+    suggestions?: Map<number, NameSuggestion>;
     onname: (speaker: number, name: string) => void;
     onrole: (speaker: number, role: Role | null) => void;
   }
 
-  let { people, merged, wavPath, durationSeconds, onname, onrole }: Props = $props();
+  let { people, merged, wavPath, durationSeconds, suggestions, onname, onrole }: Props = $props();
+
+  /** Only for empty fields, and not for a name someone else already has. */
+  function suggestionFor(speaker: number, name: string): NameSuggestion | undefined {
+    if (name.trim()) return undefined;
+    const s = suggestions?.get(speaker);
+    if (!s || people.some((p) => p.name.trim() === s.name)) return undefined;
+    return s;
+  }
 
   /** Matches SAMPLE_SECONDS in document.rs. */
   const SAMPLE_SECONDS = 8;
@@ -117,6 +129,10 @@
               value={person.name}
               oninput={(e) => onname(person.speaker, e.currentTarget.value)}
             />
+            {#if suggestionFor(person.speaker, person.name)}
+              {@const suggestion = suggestionFor(person.speaker, person.name)!}
+              <NameHint {suggestion} {who} ontake={(name) => onname(person.speaker, name)} />
+            {/if}
           </td>
           <td>
             <select

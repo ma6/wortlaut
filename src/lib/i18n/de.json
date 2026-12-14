@@ -226,6 +226,11 @@
       "none": "Keine Angabe"
     }
   },
+  "names": {
+    "suggestion": "Vorschlag: {name}",
+    "take": "Übernehmen",
+    "takeFor": "{name} als Namen für {who} übernehmen"
+  },
   "export": {
     "save": "Transkript speichern …",
     "saveAgain": "Transkript speichern",

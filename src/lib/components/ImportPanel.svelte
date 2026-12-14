@@ -14,6 +14,7 @@
   import OptionsForm from "./OptionsForm.svelte";
   import { languageOptions } from "$lib/languages";
   import { suggestedLanguage } from "$lib/transcribe/text";
+  import { suggestNames } from "$lib/names/detect";
   import { errorMessage, extensionOf, fileName, formatList, languageName, trackLabel } from "$lib/import/text";
   import { modelStore } from "$lib/models/store.svelte";
   import { entryName } from "$lib/models/models";
@@ -106,6 +107,18 @@
     phase.name === "transcribed"
       ? new Map(phase.people.map((p) => [p.speaker, displayName(p, i18n.locale)]))
       : new Map<number, string>(),
+  );
+
+  // Names from the introductions (#34); computed once per transcript.
+  const suggestions = $derived(
+    phase.name === "transcribed"
+      ? suggestNames(
+          phase.merged.turns.flatMap((turn) =>
+            turn.speaker === null ? [] : [{ speaker: turn.speaker, text: turn.text, start: turn.start }],
+          ),
+          phase.transcript.language,
+        )
+      : new Map(),
   );
 
   const detected = $derived(importer.detection.state === "detected" ? importer.detection.detection : null);
@@ -378,6 +391,7 @@
           merged={phase.merged}
           wavPath={phase.audio.wavPath}
           durationSeconds={phase.transcript.durationSeconds}
+          {suggestions}
           onname={(speaker, name) => importer.setName(speaker, name)}
           onrole={(speaker, role) => importer.setRole(speaker, role)}
         />

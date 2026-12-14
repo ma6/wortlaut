@@ -225,6 +225,29 @@ Das ändert nur Anzeige und Export, nie die Transkription.
   nach dem ersten Speichern und beim Verwerfen gelöscht; ab dann zählt die
   `.md`.
 
+## Namensvorschläge
+
+`src/lib/names/detect.ts` sucht ohne Modell nach Namen im Interview (#34).
+Es arbeitet auf `{speaker, text}`-Beiträgen, im Import aus `merged.turns`,
+im Editor aus dem Text (`turns.ts` liest die Kopfzeilen
+`**Name** [hh:mm:ss]`).
+
+- **Hinweise:** Starke Vorstellungen („mein Name ist“, „ich heiße“, „my name
+  is“, „call me“) zählen 2, schwache („ich bin (die)“, „I'm“, „this is“) 1,
+  nur in den ersten 3 Beiträgen einer Person. Eine Anrede („Danke, X“,
+  „Hallo X“, „Thanks, X“) in den ersten 5 Minuten zählt 1 für die nächste
+  sprechende Person.
+- **Kandidaten:** ein oder zwei Wörter mit Großbuchstaben, danach ein
+  Satzzeichen, „und“/„and“ oder das Ende. Die Auslöser sind in jeder
+  Schreibung erlaubt, die Namen nicht: deshalb kein `i`-Flag, sonst passt
+  `\p{Lu}` auch auf Kleinbuchstaben. Eine Ausschlussliste und deutsche
+  Berufsendungen („-erin“, „-ent“ …) filtern Rollen und Wörter.
+- **Vorschlag** nur ab 2 Punkten, bei genau einem Namen pro Person und wenn
+  niemand anderes denselben Namen bekommt. „Søren“ und „Søren Kühn“ zählen
+  als derselbe Name, die längere Form gewinnt.
+- Angezeigt unter leeren Namensfeldern (`NameHint.svelte`), im Editor nur
+  bei „Person n“. Übernommen wird erst per Klick.
+
 ## Editor
 
 Gespeicherte Transkripte öffnet `TranscriptEditor.svelte`: Metadaten als
