@@ -95,7 +95,7 @@ COPYING.LGPLv2.1). Sie sind nicht in die App gelinkt.
 - Quellcode dieser Version: $URL
 - SHA-256: $SHA256
 - Gebaut mit scripts/fetch-ffmpeg.sh im Repository
-  https://github.com/ma6/text-transcription
+  https://github.com/ma6/wortlaut
 - Konfiguration:
 
 \`\`\`text

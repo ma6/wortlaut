@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Transkribiert UX-Interviews lokal als Markdown"
 authors = ["Martin Gude"]
 license = "MIT"
-repository = "https://github.com/ma6/text-transcription"
+repository = "https://github.com/ma6/wortlaut"
 edition = "2024"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
