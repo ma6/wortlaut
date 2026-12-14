@@ -56,22 +56,24 @@
     <div class="doc__title">
       <h1 id="doc-title" class="visually-hidden">{session.meta.title || fileName(session.path)}</h1>
       <label class="field__label" for="doc-title-input">{t("editor.title")}</label>
-      <input
-        id="doc-title-input"
-        class="title-input"
-        type="text"
-        autocomplete="off"
-        value={session.meta.title}
-        onchange={(e) => session.setTitle(e.currentTarget.value)}
-      />
+      <div class="title-row">
+        <input
+          id="doc-title-input"
+          class="title-input"
+          type="text"
+          autocomplete="off"
+          value={session.meta.title}
+          onchange={(e) => session.setTitle(e.currentTarget.value)}
+        />
+        <div class="actions">
+          <button class="button" type="button" onclick={onpseudonymise}>{t("pseudonym.open")}</button>
+          <button class="button" type="button" onclick={() => revealItemInDir(session.path)}>{revealLabel}</button>
+        </div>
+      </div>
       <p class="text-secondary small">
         <span class="mono selectable">{fileName(session.path)}</span>
         · <span aria-live="polite">{status}</span>
       </p>
-    </div>
-    <div class="actions">
-      <button class="button" type="button" onclick={onpseudonymise}>{t("pseudonym.open")}</button>
-      <button class="button" type="button" onclick={() => revealItemInDir(session.path)}>{revealLabel}</button>
     </div>
   </header>
 
@@ -201,10 +203,7 @@
   }
 
   .doc__header {
-    display: flex;
-    align-items: start;
-    justify-content: space-between;
-    gap: var(--space-4);
+    display: grid;
   }
 
   .doc__title {
@@ -214,8 +213,17 @@
     min-width: 0;
   }
 
+  /* Buttons sit on the line of the title field, not next to its label. */
+  .title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+  }
+
   .title-input {
-    width: 100%;
+    flex: 1;
+    min-width: 12rem;
     font-size: var(--font-size-lg);
     font-weight: var(--font-weight-semibold);
   }
