@@ -28,7 +28,18 @@
       "de": "Deutsch",
       "en": "English"
     },
-    "general": "General"
+    "general": "General",
+    "inputLanguages": {
+      "title": "Input languages",
+      "intro": "The languages spoken in your recordings. When detecting the language, the app only chooses among these. Fewer languages make detection more reliable.",
+      "remove": "Remove",
+      "removeNamed": "Remove {name}",
+      "lastHint": "You need at least one language.",
+      "addLabel": "Add language",
+      "add": "Add",
+      "added": "{name} added.",
+      "removed": "{name} removed."
+    }
   },
   "import": {
     "choose": "Choose file…",

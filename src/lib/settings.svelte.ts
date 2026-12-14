@@ -13,26 +13,48 @@ export interface Settings {
   uiLanguage: UiLanguage;
   /** Default model until profiles (#13) take over. */
   whisperModel: WhisperModel;
+  /** Languages spoken in the recordings (whisper codes), at least one. */
+  inputLanguages: string[];
 }
 
-const allowed: { [K in keyof Settings]: readonly Settings[K][] } = {
-  appearance: ["system", "light", "dark"],
-  uiLanguage: ["system", "de", "en"],
-  whisperModel: ["large-v3-turbo", "small"],
+const oneOf =
+  <T>(values: readonly T[]) =>
+  (value: unknown): value is T =>
+    (values as readonly unknown[]).includes(value);
+
+/** Whisper codes are two or three lowercase letters ("de", "haw", "yue"). */
+export function isLanguageList(value: unknown): value is string[] {
+  return (
+    Array.isArray(value) &&
+    value.length > 0 &&
+    value.every((v) => typeof v === "string" && /^[a-z]{2,3}$/.test(v)) &&
+    new Set(value).size === value.length
+  );
+}
+
+const validators: { [K in keyof Settings]: (value: unknown) => value is Settings[K] } = {
+  appearance: oneOf<Appearance>(["system", "light", "dark"]),
+  uiLanguage: oneOf<UiLanguage>(["system", "de", "en"]),
+  whisperModel: oneOf<WhisperModel>(["large-v3-turbo", "small"]),
+  inputLanguages: isLanguageList,
 };
+
+/** Values theme-init.js reads before the first paint. */
+const MIRRORED: readonly (keyof Settings)[] = ["appearance", "uiLanguage"];
 
 export const DEFAULT_SETTINGS: Settings = {
   appearance: "system",
   uiLanguage: "system",
   whisperModel: "large-v3-turbo",
+  inputLanguages: ["de", "en"],
 };
 
-export const settings = $state<Settings>({ ...DEFAULT_SETTINGS });
+export const settings = $state<Settings>(structuredClone(DEFAULT_SETTINGS));
 
 const store = isTauri() ? new LazyStore("settings.json") : null;
 
 function isValid<K extends keyof Settings>(key: K, value: unknown): value is Settings[K] {
-  return (allowed[key] as readonly unknown[]).includes(value);
+  return validators[key](value);
 }
 
 /**
@@ -40,8 +62,9 @@ function isValid<K extends keyof Settings>(key: K, value: unknown): value is Set
  * localStorage, because the store can only be read asynchronously.
  */
 function mirror<K extends keyof Settings>(key: K, value: Settings[K]) {
+  if (!MIRRORED.includes(key)) return;
   try {
-    localStorage.setItem(key, value);
+    localStorage.setItem(key, String(value));
   } catch {
     // Private mode or storage disabled: only the first paint is affected.
   }
@@ -59,7 +82,7 @@ let loaded = false;
 export async function loadSettings(): Promise<void> {
   if (!store || loaded) return;
   loaded = true;
-  for (const key of Object.keys(allowed) as (keyof Settings)[]) {
+  for (const key of Object.keys(validators) as (keyof Settings)[]) {
     apply(key, await store.get(key));
     await store.onKeyChange(key, (value) => apply(key, value));
   }

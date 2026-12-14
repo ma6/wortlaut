@@ -4,6 +4,7 @@
   import { t, systemLocale } from "$lib/i18n/index.svelte";
   import { settings, setSetting, type Appearance, type UiLanguage } from "$lib/settings.svelte";
   import ModelsSection from "$lib/components/ModelsSection.svelte";
+  import InputLanguagesSection from "$lib/components/InputLanguagesSection.svelte";
 
   const appearances: Appearance[] = ["system", "light", "dark"];
 
@@ -52,6 +53,8 @@
     </select>
     <p id="language-hint" class="field__hint">{t("settings.language.hint")}</p>
   </div>
+
+  <InputLanguagesSection />
 
   <ModelsSection />
 </main>

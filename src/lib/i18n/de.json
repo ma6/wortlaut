@@ -28,7 +28,18 @@
       "de": "Deutsch",
       "en": "English"
     },
-    "general": "Allgemein"
+    "general": "Allgemein",
+    "inputLanguages": {
+      "title": "Eingabesprachen",
+      "intro": "Die Sprachen, die in deinen Aufnahmen gesprochen werden. Die App wählt bei der Erkennung nur unter diesen Sprachen. Weniger Sprachen machen die Erkennung sicherer.",
+      "remove": "Entfernen",
+      "removeNamed": "{name} entfernen",
+      "lastHint": "Eine Sprache brauchst du mindestens.",
+      "addLabel": "Sprache hinzufügen",
+      "add": "Hinzufügen",
+      "added": "{name} hinzugefügt.",
+      "removed": "{name} entfernt."
+    }
   },
   "import": {
     "choose": "Datei auswählen …",
