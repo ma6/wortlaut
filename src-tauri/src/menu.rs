@@ -1,13 +1,16 @@
 //! Native application menu, localized for the UI languages (de, en).
 //!
-//! macOS gets the usual app menu (About, Settings … ⌘,, Services, Hide, Quit).
-//! Windows and Linux get a "File" menu with Settings and Quit instead, so the
-//! menu follows each platform's convention.
+//! macOS gets the usual app menu (About, Settings … ⌘,, Services, Hide, Quit)
+//! and a File menu with Open and New Recording. Windows and Linux put Settings
+//! and Quit into the File menu instead, so the menu follows each platform's
+//! convention.
 
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::{AppHandle, Runtime};
 
 pub const SETTINGS_ID: &str = "settings";
+pub const OPEN_ID: &str = "open";
+pub const NEW_RECORDING_ID: &str = "new-recording";
 
 /// Supported UI languages. Anything else falls back to English.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -32,6 +35,8 @@ impl Lang {
 pub struct Labels {
     pub about: &'static str,
     pub settings: &'static str,
+    pub open: &'static str,
+    pub new_recording: &'static str,
     pub services: &'static str,
     pub hide: &'static str,
     pub hide_others: &'static str,
@@ -64,6 +69,8 @@ pub fn labels(lang: Lang) -> Labels {
         Lang::De => Labels {
             about: concat!("Über ", app_name!()),
             settings: "Einstellungen …",
+            open: "Öffnen …",
+            new_recording: "Neue Aufnahme …",
             services: "Dienste",
             hide: concat!(app_name!(), " ausblenden"),
             hide_others: "Andere ausblenden",
@@ -85,6 +92,8 @@ pub fn labels(lang: Lang) -> Labels {
         Lang::En => Labels {
             about: concat!("About ", app_name!()),
             settings: "Settings…",
+            open: "Open…",
+            new_recording: "New Recording…",
             services: "Services",
             hide: concat!("Hide ", app_name!()),
             hide_others: "Hide Others",
@@ -109,6 +118,14 @@ pub fn labels(lang: Lang) -> Labels {
 pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R>> {
     let l = labels(lang);
     let settings = MenuItem::with_id(app, SETTINGS_ID, l.settings, true, Some("CmdOrCtrl+,"))?;
+    let open = MenuItem::with_id(app, OPEN_ID, l.open, true, Some("CmdOrCtrl+O"))?;
+    let new_recording = MenuItem::with_id(
+        app,
+        NEW_RECORDING_ID,
+        l.new_recording,
+        true,
+        Some("CmdOrCtrl+N"),
+    )?;
 
     let edit = Submenu::with_items(
         app,
@@ -138,6 +155,9 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
     )?;
 
     #[cfg(target_os = "macos")]
+    let file = Submenu::with_items(app, l.file, true, &[&new_recording, &open])?;
+
+    #[cfg(target_os = "macos")]
     let first = Submenu::with_items(
         app,
         APP_NAME,
@@ -163,12 +183,19 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
         l.file,
         true,
         &[
+            &new_recording,
+            &open,
+            &PredefinedMenuItem::separator(app)?,
             &settings,
             &PredefinedMenuItem::separator(app)?,
             &PredefinedMenuItem::quit(app, Some(l.quit))?,
         ],
     )?;
 
+    #[cfg(target_os = "macos")]
+    return Menu::with_items(app, &[&first, &file, &edit, &window]);
+
+    #[cfg(not(target_os = "macos"))]
     Menu::with_items(app, &[&first, &edit, &window])
 }
 
@@ -201,7 +228,10 @@ mod tests {
     fn settings_label_ends_with_ellipsis() {
         // An ellipsis signals that a further step follows (Dessau writing rule).
         for lang in [Lang::De, Lang::En] {
-            assert!(labels(lang).settings.ends_with('…'));
+            let l = labels(lang);
+            for label in [l.settings, l.open, l.new_recording] {
+                assert!(label.ends_with('…'), "{label}");
+            }
         }
     }
 }

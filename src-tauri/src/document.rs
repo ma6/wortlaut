@@ -1,9 +1,11 @@
-// Transcript files on disk: atomic saving with a check against changes made
-// elsewhere, the interim state before the first save, and speaker samples.
-// #24 (editing in the app) extends this module.
+// Transcript files on disk: reading, atomic saving with a check against
+// changes made elsewhere, watching the open file, the interim state before
+// the first save, and speaker samples.
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use std::time::Duration;
 
 use serde::Serialize;
 use sha2::{Digest, Sha256};
@@ -21,6 +23,10 @@ pub enum DocumentError {
     /// The file differs from what this app last wrote or read.
     #[error("the file was changed elsewhere")]
     ChangedOnDisk,
+    #[error("the file does not exist")]
+    NotFound,
+    #[error("the file is too large")]
+    TooLarge,
     #[error("not allowed: {0}")]
     NotAllowed(String),
     #[error("{0}")]
@@ -29,7 +35,11 @@ pub enum DocumentError {
 
 impl From<std::io::Error> for DocumentError {
     fn from(e: std::io::Error) -> Self {
-        Self::Io(e.to_string())
+        if e.kind() == std::io::ErrorKind::NotFound {
+            Self::NotFound
+        } else {
+            Self::Io(e.to_string())
+        }
     }
 }
 
@@ -43,6 +53,44 @@ pub fn hash(bytes: &[u8]) -> String {
     hex::encode(Sha256::digest(bytes))
 }
 
+/// Largest transcript the editor opens; a long interview is well below 1 MB.
+const MAX_TRANSCRIPT_BYTES: u64 = 20 * 1024 * 1024;
+
+#[derive(Debug, Serialize, PartialEq)]
+pub struct Loaded {
+    pub content: String,
+    pub hash: String,
+}
+
+fn ensure_markdown(path: &Path) -> Result<(), DocumentError> {
+    if path
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(str::to_ascii_lowercase)
+        .as_deref()
+        == Some("md")
+    {
+        Ok(())
+    } else {
+        Err(DocumentError::NotAllowed(
+            "transcripts are .md files".into(),
+        ))
+    }
+}
+
+/// Reads a transcript with its SHA-256. Reading never changes the file.
+pub fn read_transcript(path: &Path) -> Result<Loaded, DocumentError> {
+    ensure_markdown(path)?;
+    if std::fs::metadata(path)?.len() > MAX_TRANSCRIPT_BYTES {
+        return Err(DocumentError::TooLarge);
+    }
+    let bytes = std::fs::read(path)?;
+    let hash = hash(&bytes);
+    let content =
+        String::from_utf8(bytes).map_err(|_| DocumentError::NotAllowed("not UTF-8 text".into()))?;
+    Ok(Loaded { content, hash })
+}
+
 /// Writes a transcript atomically (temporary file next to it, then rename)
 /// and returns the SHA-256 of what was written. With `expected_hash`, the
 /// file on disk must still be the one with that hash.
@@ -51,11 +99,7 @@ pub fn write_transcript(
     content: &str,
     expected_hash: Option<&str>,
 ) -> Result<String, DocumentError> {
-    if path.extension().and_then(|e| e.to_str()) != Some("md") {
-        return Err(DocumentError::NotAllowed(
-            "transcripts are .md files".into(),
-        ));
-    }
+    ensure_markdown(path)?;
     if let Some(expected) = expected_hash {
         match std::fs::read(path) {
             Ok(current) if hash(&current) != expected => return Err(DocumentError::ChangedOnDisk),
@@ -83,6 +127,109 @@ pub fn write_transcript(
         return Err(e.into());
     }
     Ok(hash(content.as_bytes()))
+}
+
+// --- Watching the open file ----------------------------------------------------
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Change {
+    /// Written or replaced (editors save by renaming a temporary file).
+    Changed,
+    /// Deleted, or moved away.
+    Removed,
+}
+
+type Debouncer = notify_debouncer_mini::Debouncer<notify::RecommendedWatcher>;
+
+/// The watcher for the file open in the editor; at most one.
+#[derive(Default)]
+pub struct WatchState(Mutex<Option<Debouncer>>);
+
+/// Watches the file's folder, because saving elsewhere usually replaces the
+/// file instead of writing into it, and a watch on the file itself would end.
+pub fn start_watch(
+    path: &Path,
+    on_change: impl Fn(Change) + Send + 'static,
+) -> Result<Debouncer, DocumentError> {
+    let dir = path
+        .parent()
+        .ok_or_else(|| DocumentError::NotAllowed("no folder".into()))?
+        .canonicalize()?;
+    let name = path
+        .file_name()
+        .map(|n| n.to_os_string())
+        .unwrap_or_default();
+    let target = dir.join(&name);
+    let io = |e: notify::Error| DocumentError::Io(e.to_string());
+    let mut debouncer = notify_debouncer_mini::new_debouncer(
+        Duration::from_millis(250),
+        move |result: notify_debouncer_mini::DebounceEventResult| {
+            // A rescan means events were lost: check the file in any case.
+            let hit = match result {
+                Ok(notify_debouncer_mini::DebouncedEventBatch::Events(events)) => {
+                    events.iter().any(|e| {
+                        // Paths from FSEvents may differ in form (/var vs /private/var).
+                        e.path.file_name() == Some(name.as_os_str())
+                            && e.path
+                                .parent()
+                                .and_then(|p| p.canonicalize().ok())
+                                .as_deref()
+                                == Some(dir.as_path())
+                    })
+                }
+                Ok(_) => true,
+                Err(_) => false,
+            };
+            if hit {
+                on_change(if target.exists() {
+                    Change::Changed
+                } else {
+                    Change::Removed
+                });
+            }
+        },
+    )
+    .map_err(io)?;
+    debouncer
+        .watcher()
+        .watch(
+            path.parent().unwrap_or(Path::new(".")),
+            notify::RecursiveMode::NonRecursive,
+        )
+        .map_err(io)?;
+    Ok(debouncer)
+}
+
+#[derive(Clone, Serialize)]
+struct ChangeEvent {
+    path: String,
+}
+
+/// Watches the open transcript and reports `document://changed` or
+/// `document://removed` to the main window. Replaces an earlier watch.
+pub fn watch<R: Runtime>(app: &AppHandle<R>, path: &Path) -> Result<(), DocumentError> {
+    use tauri::Emitter;
+    ensure_markdown(path)?;
+    let state = app.state::<WatchState>();
+    let mut current = state.0.lock().unwrap_or_else(|e| e.into_inner());
+    *current = None;
+    let handle = app.clone();
+    let payload = ChangeEvent {
+        path: path.to_string_lossy().into_owned(),
+    };
+    *current = Some(start_watch(path, move |change| {
+        let event = match change {
+            Change::Changed => "document://changed",
+            Change::Removed => "document://removed",
+        };
+        let _ = handle.emit_to("main", event, payload.clone());
+    })?);
+    Ok(())
+}
+
+pub fn unwatch<R: Runtime>(app: &AppHandle<R>) {
+    let state = app.state::<WatchState>();
+    *state.0.lock().unwrap_or_else(|e| e.into_inner()) = None;
 }
 
 // --- Interim state -------------------------------------------------------------
@@ -200,6 +347,66 @@ mod tests {
             write_transcript(&path, "Neu\n", Some(&saved)),
             Err(DocumentError::ChangedOnDisk)
         );
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn reads_with_hash_and_checks_the_file() {
+        let dir = temp_dir("read");
+        let path = dir.join("P07.md");
+        std::fs::write(&path, "Hallo\n").unwrap();
+        let loaded = read_transcript(&path).unwrap();
+        assert_eq!(
+            loaded,
+            Loaded {
+                content: "Hallo\n".into(),
+                hash: hash(b"Hallo\n")
+            }
+        );
+        assert_eq!(
+            read_transcript(&dir.join("missing.md")),
+            Err(DocumentError::NotFound)
+        );
+        assert!(matches!(
+            read_transcript(&dir.join("notes.txt")),
+            Err(DocumentError::NotAllowed(_))
+        ));
+        std::fs::write(dir.join("binary.md"), [0xff, 0xfe, 0x00]).unwrap();
+        assert!(matches!(
+            read_transcript(&dir.join("binary.md")),
+            Err(DocumentError::NotAllowed(_))
+        ));
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn watch_reports_writes_replacements_and_removal() {
+        use std::sync::mpsc;
+        let dir = temp_dir("watch");
+        let path = dir.join("P07.md");
+        std::fs::write(&path, "eins\n").unwrap();
+        let (tx, rx) = mpsc::channel();
+        let _watch = start_watch(&path, move |c| {
+            let _ = tx.send(c);
+        })
+        .unwrap();
+        std::thread::sleep(Duration::from_millis(300));
+        let next = || rx.recv_timeout(Duration::from_secs(5)).expect("no event");
+
+        std::fs::write(dir.join("other.md"), "x").unwrap();
+        std::fs::write(&path, "zwei\n").unwrap();
+        assert_eq!(next(), Change::Changed);
+
+        // Like an editor: write a temporary file, then rename it over.
+        std::thread::sleep(Duration::from_millis(400));
+        std::fs::write(dir.join(".P07.md.tmp"), "drei\n").unwrap();
+        std::fs::rename(dir.join(".P07.md.tmp"), &path).unwrap();
+        assert_eq!(next(), Change::Changed);
+
+        std::thread::sleep(Duration::from_millis(400));
+        while rx.try_recv().is_ok() {}
+        std::fs::remove_file(&path).unwrap();
+        assert_eq!(next(), Change::Removed);
         let _ = std::fs::remove_dir_all(dir);
     }
 

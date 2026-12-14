@@ -123,6 +123,25 @@ fn write_transcript(
 }
 
 #[tauri::command]
+fn read_transcript(path: std::path::PathBuf) -> Result<document::Loaded, document::DocumentError> {
+    document::read_transcript(&path)
+}
+
+/// Watches the transcript open in the editor; replaces an earlier watch.
+#[tauri::command]
+fn watch_transcript(
+    app: AppHandle,
+    path: std::path::PathBuf,
+) -> Result<(), document::DocumentError> {
+    document::watch(&app, &path)
+}
+
+#[tauri::command]
+fn unwatch_transcript(app: AppHandle) {
+    document::unwatch(&app);
+}
+
+#[tauri::command]
 fn save_interim(app: AppHandle, id: String, json: String) -> Result<(), document::DocumentError> {
     document::save_interim(&app, &id, &json)
 }
@@ -199,6 +218,7 @@ pub fn run() {
         .manage(models::ModelState::default())
         .manage(transcribe::TranscribeState::default())
         .manage(diarize::DiarizeState::default())
+        .manage(document::WatchState::default())
         .setup(|app| {
             // whisper.cpp logs a lot to stderr; keep it quiet.
             whisper_rs::install_logging_hooks();
@@ -218,13 +238,17 @@ pub fn run() {
             Ok(())
         })
         .on_menu_event(|app, event| {
+            use tauri::Emitter;
             if event.id() == menu::SETTINGS_ID {
                 // The frontend owns the translated window title; ask it to open
                 // the window so the title matches the UI language.
-                use tauri::Emitter;
                 if app.emit("menu://open-settings", ()).is_err() {
                     let _ = show_settings(app, None);
                 }
+            } else if event.id() == menu::OPEN_ID {
+                let _ = app.emit_to("main", "menu://open", ());
+            } else if event.id() == menu::NEW_RECORDING_ID {
+                let _ = app.emit_to("main", "menu://new-recording", ());
             }
         })
         .invoke_handler(tauri::generate_handler![
@@ -239,6 +263,9 @@ pub fn run() {
             cancel_diarization,
             merge_transcript,
             write_transcript,
+            read_transcript,
+            watch_transcript,
+            unwatch_transcript,
             save_interim,
             discard_interim,
             speaker_sample,
