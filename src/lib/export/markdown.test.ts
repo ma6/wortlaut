@@ -6,6 +6,7 @@ import { renderMarkdown, type ExportInput } from "./markdown";
 import { EMPTY_INTERVIEW } from "./interview";
 import { DEFAULT_OPTIONS } from "../options";
 import type { Merged, Transcript, Turn } from "../transcribe/types";
+import { parseTranscript, toMerged } from "../import/transcripts";
 
 function turn(speaker: number | null, start: number, text: string): Turn {
   return { speaker, start, end: start + 2, text, words: [] };
@@ -93,6 +94,59 @@ describe("renderMarkdown", () => {
     expect(front.duration).toBe("00:47:12");
     expect(md).toContain("**Dr. \"Q\": #1 \\*Chef\\*** [00:00:03]");
     expect(md.endsWith("Und dann?\n")).toBe(true);
+  });
+});
+
+describe("imported transcripts (#18)", () => {
+  const meet = `Interview P07 - Transcript
+00:00:00
+Anna Muster: Ähm, hallo Ben.
+Ben Beispiel: Hallo.
+00:05:00
+Anna Muster: Weiter geht's.
+Meeting ended after 00:07:31
+`;
+
+  function imported(text: string, sourcePath: string) {
+    const parsed = parseTranscript(text)!;
+    const { merged: m, names } = toMerged(parsed);
+    const people: Person[] = names.map((name, speaker) => ({ speaker, name, role: null }));
+    return renderMarkdown(
+      input(people, {
+        transcript: { model: "", language: "de", durationSeconds: parsed.durationSeconds ?? 0, segments: [] },
+        merged: m,
+        sourcePath,
+        options: { ...DEFAULT_OPTIONS, mode: "smoothed" },
+        imported: { format: parsed.format, timing: parsed.timing, title: parsed.title },
+      }),
+    );
+  }
+
+  it("notes where it came from and leaves out what is unknown", () => {
+    const md = imported(meet, "/Users/me/Downloads/P07.txt");
+    const front = parse(md.split("---")[1]);
+    expect(front.title).toBe("Interview P07");
+    expect(front.source).toBe("P07.txt");
+    expect(front.duration).toBe("00:07:31");
+    expect(front.speakers).toEqual([{ name: "Anna Muster" }, { name: "Ben Beispiel" }]);
+    expect(front.transcription).toEqual({
+      imported_from: "google-meet",
+      timing: "approximate",
+      mode: "smoothed",
+      app: "Wortlaut 0.1.0",
+      created: "2026-12-14T17:30:00+01:00",
+    });
+    expect(md).toContain("**Anna Muster** [00:00:00]\nHallo Ben.\n");
+    expect(md).toContain("**Anna Muster** [00:05:00]\nWeiter geht's.");
+  });
+
+  it("has no source when pasted and no duration when unknown", () => {
+    const md = imported("Anna: Hallo.\nBen: Hi.\n", "");
+    const front = parse(md.split("---")[1]);
+    expect(front.source).toBeUndefined();
+    expect(front.duration).toBeUndefined();
+    expect(front.title).toBe("Transcript");
+    expect(front.transcription.timing).toBe("none");
   });
 });
 

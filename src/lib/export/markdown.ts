@@ -9,6 +9,7 @@ import type { TranscriptionOptions } from "../options";
 import { renderTurnText } from "./turntext";
 import type { Interview } from "./interview";
 import { displayName, speakers, type Person } from "./people";
+import type { ImportFormat, Timing } from "../import/transcripts";
 
 export interface ExportInput {
   transcript: Transcript;
@@ -24,6 +25,8 @@ export interface ExportInput {
   sourcePath: string;
   /** A video from a link (#19): its address, title and channel. */
   link?: { url: string; title: string | null; channel: string | null } | null;
+  /** A transcript made elsewhere (#18); `sourcePath` is then the imported file or empty when pasted. */
+  imported?: { format: ImportFormat; timing: Timing; title: string | null } | null;
   appVersion: string;
   /** ISO 8601 with offset, e.g. "2026-12-14T17:30:00+01:00". */
   created: string;
@@ -49,17 +52,20 @@ export function renderMarkdown(input: ExportInput): string {
   const sourceName = input.sourcePath.split(/[\\/]/).pop() ?? input.sourcePath;
 
   const link = input.link ?? null;
+  const imported = input.imported ?? null;
   const front: Record<string, unknown> = {
-    title: link?.title?.trim() || fileStem(input.sourcePath),
+    title: link?.title?.trim() || imported?.title?.trim() || fileStem(input.sourcePath) || "Transcript",
   };
   for (const key of ["study", "participant", "moderator", "recorded"] as const) {
     const value = input.interview[key].trim();
     if (value) front[key] = value;
   }
-  front.source = link ? link.url : sourceName;
+  if (link || sourceName) front.source = link ? link.url : sourceName;
   if (link?.title) front.source_title = link.title;
   if (link?.channel) front.source_channel = link.channel;
-  front.duration = formatTimestamp(transcript.durationSeconds);
+  if (transcript.durationSeconds > 0) front.duration = formatTimestamp(transcript.durationSeconds);
+  // Speaking time needs the exact times of every turn.
+  const timed = !imported || imported.timing === "exact";
   if (transcript.language) front.language = transcript.language;
   const languages = spokenLanguages(transcript);
   if (languages.length > 1) front.languages = languages;
@@ -68,8 +74,9 @@ export function renderMarkdown(input: ExportInput): string {
       name: s.name,
       ...(s.role ? { role: s.role } : {}),
       ...(languages.length > 1 && s.language ? { language: s.language } : {}),
-      talk_time: formatTimestamp(s.talkSeconds),
-      talk_share: Math.round(s.talkShare * 100) / 100,
+      ...(timed
+        ? { talk_time: formatTimestamp(s.talkSeconds), talk_share: Math.round(s.talkShare * 100) / 100 }
+        : {}),
     }));
   }
   const { mode, glossary, uncertainBelow, pausesFrom } = input.options;
@@ -77,17 +84,26 @@ export function renderMarkdown(input: ExportInput): string {
     ...(uncertainBelow !== null ? { uncertain_below: uncertainBelow } : {}),
     ...(pausesFrom !== null ? { pauses_from: pausesFrom } : {}),
   };
-  front.transcription = {
-    ...(input.profile ? { profile: input.profile } : {}),
-    model: transcript.model,
-    mode,
-    ...(glossary.length > 0 ? { glossary: [...glossary] } : {}),
-    ...(Object.keys(readingAids).length > 0 ? { reading_aids: readingAids } : {}),
-    ...(withSpeakers ? { diarization: DIARIZATION } : {}),
-    ...(input.options.mixedLanguages ? { mixed_languages: true } : {}),
-    app: `Wortlaut ${input.appVersion}`,
-    created: input.created,
-  };
+  front.transcription = imported
+    ? {
+        ...(input.profile ? { profile: input.profile } : {}),
+        imported_from: imported.format,
+        timing: imported.timing,
+        mode,
+        app: `Wortlaut ${input.appVersion}`,
+        created: input.created,
+      }
+    : {
+        ...(input.profile ? { profile: input.profile } : {}),
+        model: transcript.model,
+        mode,
+        ...(glossary.length > 0 ? { glossary: [...glossary] } : {}),
+        ...(Object.keys(readingAids).length > 0 ? { reading_aids: readingAids } : {}),
+        ...(withSpeakers ? { diarization: DIARIZATION } : {}),
+        ...(input.options.mixedLanguages ? { mixed_languages: true } : {}),
+        app: `Wortlaut ${input.appVersion}`,
+        created: input.created,
+      };
 
   // YAML 1.1 rules for quoting, so that "00:14:05", "no" or dates stay
   // strings in older parsers too.
