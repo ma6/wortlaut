@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { renameSpeakerInMarkdown } from "./rename";
+import { headLineAt, headNameOfLine, isEmptiedHeadLine, renameSpeakerInMarkdown, setHeadName } from "./rename";
 
 const body = [
   "**Person 1** [00:00:00]",
@@ -31,5 +31,25 @@ describe("renameSpeakerInMarkdown", () => {
     expect(renameSpeakerInMarkdown(body, "Person 1", " ")).toBe(body);
     expect(renameSpeakerInMarkdown(body, "Person 1", "Person 1")).toBe(body);
     expect(renameSpeakerInMarkdown(body, "Nobody", "X")).toBe(body);
+  });
+});
+
+describe("source heads", () => {
+  it("finds the line of the caret and the name of a head", () => {
+    expect(headLineAt(body, 3)).toEqual({ line: 0, name: "Person 1" });
+    expect(headLineAt(body, body.indexOf("Hallo") + 2)).toEqual({ line: 1, name: null });
+    expect(headLineAt(body, body.indexOf("**Person 2**"))).toEqual({ line: 3, name: "Person 2" });
+  });
+
+  it("reads escaped names and sees emptied heads", () => {
+    expect(headNameOfLine("**A\\*B** [00:00:05]")).toBe("A*B");
+    expect(headNameOfLine("**Person 1** im Text")).toBeNull();
+    expect(isEmptiedHeadLine("**** [00:00:05]")).toBe(true);
+    expect(isEmptiedHeadLine("**Anna** [00:00:05]")).toBe(false);
+  });
+
+  it("puts a name back into a head line", () => {
+    const emptied = body.replace("**Person 2**", "****");
+    expect(setHeadName(emptied, 3, "Person 2")).toBe(body);
   });
 });

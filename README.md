@@ -130,6 +130,9 @@ Saved transcripts open in Wortlaut's editor: click one under
   Hide or show them with the **Details** button or **View → Show Details**.
 - Change the title, names and roles in the details. A new name changes
   every paragraph of that person.
+- Names at the start of each paragraph have a frame. Change one right
+  there, in either view, and the person is renamed everywhere once you
+  leave the name. Emptying a name brings the old one back.
 - Changes are saved automatically, a moment after you stop typing.
   Opening a file never changes it.
 - You can edit the same file in another editor at the same time. Wortlaut

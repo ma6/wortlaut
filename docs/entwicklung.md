@@ -353,6 +353,16 @@ für sich. Die `.md` ist immer die maßgebliche Fassung.
   gleich. Umbenennen im Quelltext: `renameSpeakerInMarkdown` in
   `src/lib/document/editor/rename.ts`. Jede Ansicht hat ihre eigene
   Undo-Historie.
+- **Personen im Text (#47):** `speakers.ts` findet die Köpfe
+  (`speakerHeads`, auch für `renameSpeakerInDoc`) und rahmt den Namen per
+  Decoration (`.speaker`, beim Bearbeiten `.speaker--active`). Das Plugin
+  merkt sich den Namen beim Betreten; verlässt der Cursor ihn oder verliert
+  der Editor den Fokus, ruft es `onrename(alt, neu)`, nicht bei jedem
+  Tastendruck. Ein geleerter Name kommt zurück, Tippen darin bleibt fett.
+  Der Quelltext macht dasselbe zeilenweise (`headLineAt`,
+  `headNameOfLine`, `setHeadName`). `session.renameByName` führt es auf
+  `rename(index, neu)` zurück: Front-Matter, Angaben und alle Köpfe; der
+  Name einer anderen Person führt beide zusammen.
 
 - **Treue:** `src/lib/document/frontmatter.ts` trennt das Front-Matter ab
   und ändert es über ein `yaml`-`Document` (Reihenfolge, Kommentare,

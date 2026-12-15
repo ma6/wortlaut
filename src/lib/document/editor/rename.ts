@@ -3,7 +3,8 @@
 
 import type { EditorState, Transaction } from "@milkdown/kit/prose/state";
 import { boldSafe } from "$lib/export/markdown";
-import { unescapeName } from "$lib/names/turns";
+import { HEAD, unescapeName } from "$lib/names/turns";
+import { speakerHeads } from "./speakers";
 
 const HEAD_LINE = /^\*\*(.+?)\*\*( \[\d{2}:\d{2}:\d{2}\][ \t]*)$/gm;
 
@@ -16,34 +17,38 @@ export function renameSpeakerInMarkdown(body: string, from: string, to: string):
 }
 
 export function renameSpeakerInDoc(state: EditorState, from: string, to: string): Transaction | null {
-  if (from === to) return null;
-  const strong = state.schema.marks.strong;
-  if (!strong) return null;
-  const hits: { start: number; end: number; marks: readonly import("@milkdown/kit/prose/model").Mark[] }[] = [];
-  state.doc.descendants((node, pos) => {
-    if (node.type.name !== "paragraph") return node.isBlock;
-    const first = node.firstChild;
-    const second = node.childCount > 1 ? node.child(1) : null;
-    if (
-      first?.isText &&
-      first.text === from &&
-      strong.isInSet(first.marks) &&
-      // A head is the name, then a space and a timestamp.
-      second?.isText &&
-      second.text?.startsWith(" ") &&
-      node.childCount > 2 &&
-      node.child(2).type.name === "timestamp"
-    ) {
-      hits.push({ start: pos + 1, end: pos + 1 + first.nodeSize, marks: first.marks });
-    }
-    return false;
-  });
+  if (from === to || to.trim() === "") return null;
+  const hits = speakerHeads(state.doc).filter((h) => h.name === from);
   if (hits.length === 0) return null;
   const tr = state.tr;
   // From the end, so earlier positions stay valid.
-  for (const hit of hits.reverse()) {
-    if (to.trim() === "") continue;
-    tr.replaceWith(hit.start, hit.end, state.schema.text(to, hit.marks));
-  }
+  for (const hit of hits.reverse()) tr.replaceWith(hit.from, hit.to, state.schema.text(to, hit.marks));
   return tr.docChanged ? tr : null;
+}
+
+/** The line of the caret in the source (#47): its number and, for a turn head, the name. */
+export function headLineAt(text: string, caret: number): { line: number; name: string | null } {
+  const before = text.slice(0, caret);
+  const line = before.split("\n").length - 1;
+  return { line, name: headNameOfLine(text.split("\n")[line] ?? "") };
+}
+
+/** The name in a turn head line, or null for any other line. */
+export function headNameOfLine(line: string): string | null {
+  const m = HEAD.exec(line.replace(/\r$/, ""));
+  return m ? unescapeName(m[1]) : null;
+}
+
+/** A turn head whose name was emptied (`**** [00:01:02]`). */
+export function isEmptiedHeadLine(line: string): boolean {
+  return /^\*\*\s*\*\* \[\d{2}:\d{2}:\d{2}\][ \t]*\r?$/.test(line);
+}
+
+/** Puts a name into the given line of the source, keeping the timestamp. */
+export function setHeadName(text: string, line: number, name: string): string {
+  const lines = text.split("\n");
+  const current = lines[line];
+  if (current === undefined) return text;
+  lines[line] = current.replace(/^\*\*.*?\*\*(?= \[)/, `**${boldSafe(name)}**`);
+  return lines.join("\n");
 }

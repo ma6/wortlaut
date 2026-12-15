@@ -146,6 +146,7 @@
               lang={session.meta.language ?? undefined}
               label={t("editor.text")}
               onchange={(md) => session.onBodyChange(md)}
+              onrename={(from, to) => session.renameByName(from, to)}
             />
           {:else}
             <MarkdownEditor
@@ -154,6 +155,7 @@
               lang={session.meta.language ?? undefined}
               label={t("editor.text")}
               onchange={(md) => session.onBodyChange(md)}
+              onrename={(from, to) => session.renameByName(from, to)}
             />
           {/if}
         </div>

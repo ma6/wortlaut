@@ -182,6 +182,12 @@ export class DocumentSession {
     this.changed();
   }
 
+  /** A name changed in the text (#47): rename that person everywhere. */
+  renameByName(from: string, to: string): void {
+    const index = this.meta.speakers.findIndex((s) => s.name === from);
+    if (index !== -1) this.rename(index, to);
+  }
+
   /** Writes pending edits now, e.g. before another file is opened. */
   async flush(): Promise<void> {
     clearTimeout(this.timer);

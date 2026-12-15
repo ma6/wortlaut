@@ -11,6 +11,8 @@
   import { Selection } from "@milkdown/kit/prose/state";
   import { transcriptSyntax } from "$lib/document/editor/syntax";
   import { renameSpeakerInDoc } from "$lib/document/editor/rename";
+  import { speakerPlugin } from "$lib/document/editor/speakers";
+  import { $prose as prose } from "@milkdown/kit/utils";
   import { settings } from "$lib/settings.svelte";
 
   interface Props {
@@ -21,9 +23,11 @@
     label: string;
     /** Called after every change made in the editor, with the new body. */
     onchange: (markdown: string) => void;
+    /** A name was changed in a turn head (#47). */
+    onrename?: (from: string, to: string) => void;
   }
 
-  let { markdown, lang, label, onchange }: Props = $props();
+  let { markdown, lang, label, onchange, onrename }: Props = $props();
 
   let root: HTMLDivElement;
   let editor: Editor | null = null;
@@ -44,6 +48,7 @@
       .use(history)
       .use(listener)
       .use(transcriptSyntax)
+      .use(prose(() => speakerPlugin({ replacing: () => replacing, onrename: (a, b) => onrename?.(a, b) })))
       .create()
       .then((created) => {
         editor = created;
@@ -124,6 +129,19 @@
 
   .editor :global(.note) {
     color: var(--text-secondary);
+  }
+
+  /* People in the turn heads (#47); accent while the name is being edited. */
+  .editor :global(.speaker) {
+    padding: 0 0.3em;
+    border: var(--border-width) solid var(--separator);
+    border-radius: var(--radius-sm);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  .editor :global(.speaker--active) {
+    border-color: var(--accent-ink);
   }
 
   .editor :global(.ProseMirror-selectednode) {

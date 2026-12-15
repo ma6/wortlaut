@@ -3,7 +3,13 @@
   // its content, so the text column scrolls as in the formatted view. Same
   // props and handle as MarkdownEditor, so the editor can swap the two.
   import { onDestroy, onMount } from "svelte";
-  import { renameSpeakerInMarkdown } from "$lib/document/editor/rename";
+  import {
+    headLineAt,
+    headNameOfLine,
+    isEmptiedHeadLine,
+    renameSpeakerInMarkdown,
+    setHeadName,
+  } from "$lib/document/editor/rename";
 
   interface Props {
     /** The markdown body (without front matter) to start with. */
@@ -13,9 +19,41 @@
     label: string;
     /** Called after every change made here, with the new body. */
     onchange: (markdown: string) => void;
+    /** A name was changed in a turn head (#47). */
+    onrename?: (from: string, to: string) => void;
   }
 
-  let { markdown, lang, label, onchange }: Props = $props();
+  let { markdown, lang, label, onchange, onrename }: Props = $props();
+
+  /** The turn head whose name the caret is in, with the name before (#47). */
+  let editing: { line: number; original: string } | null = null;
+
+  /** Ends the edit of a head: renames the person, or brings an emptied name back. */
+  function endEditing(): void {
+    const ended = editing;
+    editing = null;
+    if (!ended) return;
+    const line = area.value.split("\n")[ended.line] ?? "";
+    const name = headNameOfLine(line)?.trim();
+    if (name && name !== ended.original) {
+      onrename?.(ended.original, name);
+    } else if (isEmptiedHeadLine(line)) {
+      const next = setHeadName(area.value, ended.line, ended.original);
+      replace(next);
+      onchange(next);
+    }
+  }
+
+  /** Follows the caret: leaving a head line ends its edit, entering one starts it. */
+  function track(): void {
+    if (!area || document.activeElement !== area) return;
+    const at = headLineAt(area.value, area.selectionStart);
+    if (editing && editing.line === at.line) return;
+    endEditing();
+    if (at.name !== null && area.selectionStart === area.selectionEnd) {
+      editing = { line: at.line, original: at.name };
+    }
+  }
 
   let area: HTMLTextAreaElement;
   let resize: ResizeObserver | null = null;
@@ -37,6 +75,7 @@
   }
 
   onMount(() => {
+    document.addEventListener("selectionchange", track);
     area.value = markdown;
     fit();
     // The width changes with the window, the sidebar and the zoom.
@@ -44,11 +83,15 @@
     resize.observe(area.parentElement ?? area);
   });
 
-  onDestroy(() => resize?.disconnect());
+  onDestroy(() => {
+    resize?.disconnect();
+    document.removeEventListener("selectionchange", track);
+  });
 
   function oninput(): void {
     fit();
     onchange(area.value);
+    track();
   }
 
   /** The current body as markdown. */
@@ -59,6 +102,7 @@
   /** Replaces the text (e.g. after a change on disk), keeping the cursor if it can. */
   export function replace(next: string): void {
     if (!area || area.value === next) return;
+    editing = null;
     const { selectionStart, selectionEnd } = area;
     area.value = next;
     area.setSelectionRange(Math.min(selectionStart, next.length), Math.min(selectionEnd, next.length));
@@ -85,6 +129,9 @@
   autocapitalize="off"
   rows="12"
   {oninput}
+  onkeyup={track}
+  onclick={track}
+  onblur={endEditing}
 ></textarea>
 
 <style>
