@@ -64,11 +64,15 @@ export function turnBlocks(body: string): TurnBlock[] {
   return blocks.filter((b) => b.text !== "");
 }
 
-/** Sentences, then pieces of at most `max` characters (at commas, then words). */
-export function pieces(text: string, max = 2 * LINE_CHARS): string[] {
+/**
+ * Sentences, then pieces of at most `max` characters (at commas, then words).
+ * The first piece may be shorter, to leave room for the speaker's name.
+ */
+export function pieces(text: string, max = 2 * LINE_CHARS, firstMax = max): string[] {
   const out: string[] = [];
+  const limit = () => (out.length === 0 ? firstMax : max);
   for (const sentence of text.split(/(?<=[.?!…])\s+/)) {
-    if (sentence.length <= max) {
+    if (sentence.length <= limit()) {
       out.push(sentence);
       continue;
     }
@@ -76,7 +80,7 @@ export function pieces(text: string, max = 2 * LINE_CHARS): string[] {
     const parts = sentence.split(/(?<=,)\s+/).flatMap((part) => (part.length <= max ? [part] : part.split(/\s+/)));
     for (const part of parts) {
       const next = current ? `${current} ${part}` : part;
-      if (next.length > max && current) {
+      if (next.length > limit() && current) {
         out.push(current);
         current = part;
       } else {
@@ -94,20 +98,25 @@ export function pieces(text: string, max = 2 * LINE_CHARS): string[] {
  */
 export function cues(blocks: readonly TurnBlock[], duration: number | null, ends?: readonly number[]): Cue[] {
   const out: Cue[] = [];
+  /** Cues never overlap: timestamps have whole seconds, two turns can share one. */
+  let floor = 0;
   blocks.forEach((block, i) => {
+    const start = Math.max(block.start, floor);
     const next = blocks[i + 1]?.start;
-    let end = ends && ends.length === blocks.length ? ends[i] : (next ?? duration ?? block.start + estimate(block.text));
+    let end = ends && ends.length === blocks.length ? ends[i] : (next ?? duration ?? start + estimate(block.text));
     if (next !== undefined) end = Math.min(end, next);
-    if (end <= block.start) end = block.start + estimate(block.text);
-    const parts = pieces(block.text);
+    if (end <= start) end = start + estimate(block.text);
+    // SRT puts "Name: " in front of the first line.
+    const parts = pieces(block.text, 2 * LINE_CHARS, 2 * LINE_CHARS - (block.speaker ? block.speaker.length + 2 : 0));
     const total = parts.reduce((sum, p) => sum + p.length, 0) || 1;
-    let at = block.start;
+    let at = start;
     parts.forEach((text, k) => {
-      const length = ((end - block.start) * text.length) / total;
+      const length = ((end - start) * text.length) / total;
       const cueEnd = k === parts.length - 1 ? end : at + length;
       out.push({ start: at, end: cueEnd, speaker: k === 0 ? block.speaker : null, text });
       at = cueEnd;
     });
+    floor = end;
   });
   return out;
 }

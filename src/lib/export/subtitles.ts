@@ -18,8 +18,7 @@ function clock(seconds: number, separator: "," | "."): string {
 export function toSrt(cues: readonly Cue[]): string {
   return cues
     .map((cue, i) => {
-      const lines = wrap(cue.text);
-      if (cue.speaker) lines[0] = `${cue.speaker}: ${lines[0]}`;
+      const lines = wrap(cue.speaker ? `${cue.speaker}: ${cue.text}` : cue.text);
       return `${i + 1}\n${clock(cue.start, ",")} --> ${clock(cue.end, ",")}\n${lines.join("\n")}\n`;
     })
     .join("\n");

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cues, pieces, plainText, turnBlocks, wrap } from "./cues";
+import { cues, LINE_CHARS, pieces, plainText, turnBlocks, wrap } from "./cues";
 import { exportPath, toSrt, toTxt, toVtt } from "./subtitles";
 
 const body = [
@@ -37,6 +37,21 @@ describe("subtitles", () => {
     expect(c[2]).toMatchObject({ start: 10, end: 12, speaker: "A*B" });
     // Exact ends from the transcription.
     expect(cues(turnBlocks(body), 12, [6, 11])[1].end).toBe(6);
+  });
+
+  it("never lets cues overlap when two turns share a second", () => {
+    const shared = "**A** [00:09:01]\n\nOkay.\n\n**B** [00:09:01]\n\nSo pronunciation, fluency and coherence.\n";
+    const c = cues(turnBlocks(shared), 600);
+    c.slice(1).forEach((cue, i) => expect(cue.start).toBeGreaterThanOrEqual(c[i].end));
+    c.forEach((cue) => expect(cue.end).toBeGreaterThan(cue.start));
+  });
+
+  it("keeps SRT lines short with the speaker's name in front", () => {
+    const long = "**Person 2** [00:00:00]\n\nDefinitely not, because magazine is like something I never really read at all these days.\n";
+    const lines = toSrt(cues(turnBlocks(long), 20))
+      .split("\n")
+      .filter((l) => l !== "" && !/^\d/.test(l));
+    expect(lines.every((l) => l.length <= LINE_CHARS + 4)).toBe(true);
   });
 
   it("writes SRT, WebVTT and text", () => {
