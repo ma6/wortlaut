@@ -3,6 +3,7 @@
 // in the settings (not in the .md). WebKit plays common formats itself;
 // others are played through the WAV the import makes anyway.
 
+import { untrack } from "svelte";
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { announce } from "../announcer.svelte";
@@ -19,7 +20,7 @@ export const SKIP_SECONDS = 5;
 /** What the open editor tells the player. */
 export interface PlaybackContext {
   mdPath: string;
-  /** File name from the front matter; null in a pseudonymised version. */
+  /** File name from the front matter; null if it is missing. A pseudonymised version has no player at all. */
   source: string | null;
   /** The timestamp at the cursor, in seconds. */
   cursorTime: () => number | null;
@@ -68,7 +69,10 @@ class Player {
 
   /** The editor that is open now; null when none is. */
   setContext(context: PlaybackContext | null): void {
-    if (context?.mdPath !== this.context?.mdPath) void this.close();
+    // Called from an effect: reading the old context there would make the
+    // effect depend on what it writes and run again and again.
+    const old = untrack(() => this.context);
+    if (context?.mdPath !== old?.mdPath) void this.close();
     this.context = context;
   }
 
