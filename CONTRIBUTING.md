@@ -19,12 +19,13 @@ Every requirement here becomes a GitHub Issue before it is built, because a
 commit records what changed and only a ticket records what was asked for.
 Those issues are the maintainer's own thread, not a queue.
 
-An issue from outside will most likely be closed without discussion. That
-is not a judgement of it — it is that triaging is the work this project is
-not taking on. If something here is wrong, you have the source and the
-licence to fix it in your own copy, which is faster than waiting anyway.
+You can read them, but only collaborators can open one. That is not a
+judgement of what you would write — it is that triaging is the work this
+project is not taking on. If something here is wrong, you have the source
+and the licence to fix it in your own copy, which is faster than waiting
+anyway.
 
-## Pull requests are not being accepted
+## Pull requests are switched off
 
 Not a review-quality question. Accepting a contribution means keeping a
 second person's reasoning alive in a repository built on the premise that
@@ -56,5 +57,7 @@ the app in `docs/sprache.md` (all in German).
 
 ## Security
 
-If you find something with security consequences, an issue is fine. See
-"no support" for what that does and does not promise.
+If you find something with security consequences, report it privately:
+**Security → Report a vulnerability** on the repository page (see
+[SECURITY.md](SECURITY.md)). See "no support" for what that does and does
+not promise.
