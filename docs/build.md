@@ -127,6 +127,9 @@ einem Skript und nur nach ausdrücklicher Zustimmung:
   brew style /tmp/tap/Casks/wortlaut.rb
   ```
   Nach einer Release zusätzlich `brew audit --cask --online ma6/tap/wortlaut`.
+  Seit Homebrew 7 lädt `brew info` oder `brew audit` Casks aus fremden Taps
+  erst nach `brew trust ma6/tap`. `brew install --cask ma6/tap/wortlaut`
+  vertraut dem Cask selbst, Nutzende brauchen den Schritt nicht.
 - Der Cask entfernt im `postflight` das Quarantäne-Flag
   (`xattr -dr com.apple.quarantine`), sonst müsste man nach jeder
   Installation und jedem Update „Dennoch öffnen“ wählen. Wer den Tap
