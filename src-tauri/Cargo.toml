@@ -44,6 +44,8 @@ notify-debouncer-mini = "0.8.0"
 gline-rs = { version = "1.1.0", features = ["load-dynamic"] }
 ort = { version = "=2.0.0-rc.9", default-features = false, features = ["load-dynamic"] }
 orp = "1.0.0"
+zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+quick-xml = "0.42.0"
 
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration

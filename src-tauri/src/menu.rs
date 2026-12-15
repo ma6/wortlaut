@@ -11,6 +11,8 @@ use tauri::{AppHandle, Runtime};
 pub const SETTINGS_ID: &str = "settings";
 pub const OPEN_ID: &str = "open";
 pub const NEW_RECORDING_ID: &str = "new-recording";
+/// A transcript made elsewhere: Google Meet, Zoom, Teams, text (#18).
+pub const IMPORT_TRANSCRIPT_ID: &str = "import-transcript";
 pub const PSEUDONYMISE_ID: &str = "pseudonymise";
 /// Subtitles and text from the open transcript (#15).
 pub const EXPORT_ID: &str = "export";
@@ -57,6 +59,7 @@ pub struct Labels {
     pub settings: &'static str,
     pub open: &'static str,
     pub new_recording: &'static str,
+    pub import_transcript: &'static str,
     pub pseudonymise: &'static str,
     pub export: &'static str,
     pub services: &'static str,
@@ -104,6 +107,7 @@ pub fn labels(lang: Lang) -> Labels {
             settings: "Einstellungen …",
             open: "Öffnen …",
             new_recording: "Neues Transkript",
+            import_transcript: "Transkript importieren …",
             pseudonymise: "Pseudonymisierte Fassung speichern …",
             export: "Exportieren …",
             services: "Dienste",
@@ -140,6 +144,7 @@ pub fn labels(lang: Lang) -> Labels {
             settings: "Settings…",
             open: "Open…",
             new_recording: "New Transcript",
+            import_transcript: "Import Transcript…",
             pseudonymise: "Save Pseudonymised Version…",
             export: "Export…",
             services: "Services",
@@ -184,6 +189,13 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
         l.new_recording,
         true,
         Some("CmdOrCtrl+N"),
+    )?;
+    let import_transcript = MenuItem::with_id(
+        app,
+        IMPORT_TRANSCRIPT_ID,
+        l.import_transcript,
+        true,
+        Some("Shift+CmdOrCtrl+I"),
     )?;
 
     let pseudonymise = MenuItem::with_id(app, PSEUDONYMISE_ID, l.pseudonymise, true, None::<&str>)?;
@@ -256,6 +268,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
         &[
             &new_recording,
             &open,
+            &import_transcript,
             &PredefinedMenuItem::separator(app)?,
             &pseudonymise,
             &export,
@@ -290,6 +303,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
         &[
             &new_recording,
             &open,
+            &import_transcript,
             &PredefinedMenuItem::separator(app)?,
             &pseudonymise,
             &export,
@@ -366,7 +380,7 @@ mod tests {
         // An ellipsis signals that a further step follows (Dessau writing rule).
         for lang in [Lang::De, Lang::En] {
             let l = labels(lang);
-            for label in [l.settings, l.open, l.pseudonymise, l.export] {
+            for label in [l.settings, l.open, l.import_transcript, l.pseudonymise, l.export] {
                 assert!(label.ends_with('…'), "{label}");
             }
             // No dialog follows: it shows the start page (#52).

@@ -611,5 +611,54 @@
       "cancelled": "Download cancelled.",
       "failed": "The video could not be downloaded. Try again or update yt-dlp in Settings."
     }
+  },
+  "textImport": {
+    "filterName": "Transcripts",
+    "paste": "Paste Text…",
+    "pasteLabel": "Transcript as text",
+    "pasteHint": "For example from Google Meet, Zoom or Teams. Each line starts with “Name: …”; timestamps may stand in between.",
+    "take": "Continue",
+    "cancel": "Cancel",
+    "back": "Back",
+    "reading": "Reading transcript…",
+    "ready": "Transcript recognised: {count} turns.",
+    "ready_one": "Transcript recognised: {count} turn.",
+    "title": "Import Transcript",
+    "hint": "Check what was recognised and save it as a Wortlaut transcript. Change names afterwards in the editor.",
+    "save": "Save…",
+    "source": "Source",
+    "pasted": "Pasted text",
+    "format": "Format",
+    "formats": {
+      "google-meet": "Google Meet",
+      "vtt": "WebVTT (Zoom, Teams)",
+      "text": "Text with names"
+    },
+    "timing": "Times",
+    "timings": {
+      "exact": "for every turn",
+      "approximate": "approximate, per section",
+      "none": "none"
+    },
+    "titleFound": "Title",
+    "turns": "Turns",
+    "profileHint": "Roles, mode, study and moderator come from the profile.",
+    "language": "Language",
+    "languageUnknown": "Unknown",
+    "languageHint": "For the filler words in smoothed mode.",
+    "noPeople": "No names recognised. The paragraphs are taken without people.",
+    "preview": "Preview",
+    "more": "… and {count} more turns.",
+    "more_one": "… and {count} more turn.",
+    "defaultName": "Transcript",
+    "suffix": "Wortlaut",
+    "error": {
+      "title": "Import not possible",
+      "empty": "There is nothing in this text that can be taken over.",
+      "notFound": "The file no longer exists.",
+      "tooLarge": "The file is larger than 20 MB. A transcript is usually much smaller.",
+      "unreadable": "The file cannot be read. Save it as .txt, .md, .docx, .rtf or .vtt and try again.",
+      "sameFile": "Choose another name, otherwise the imported file is overwritten."
+    }
   }
 }

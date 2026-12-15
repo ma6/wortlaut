@@ -6089,6 +6089,7 @@ dependencies = [
  "notify-debouncer-mini",
  "orp",
  "ort",
+ "quick-xml",
  "reqwest 0.12.28",
  "serde",
  "serde_json",
@@ -6106,6 +6107,7 @@ dependencies = [
  "tokio",
  "whisper-rs",
  "window-vibrancy",
+ "zip",
 ]
 
 [[package]]

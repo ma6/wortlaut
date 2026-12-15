@@ -203,6 +203,38 @@ dauert das einige Minuten.
   (Modell per `TT_MODEL=small` wählbar). Auf einem M2 braucht turbo für
   4 Minuten Ton etwa 25 Sekunden.
 
+## Transkripte importieren (#18)
+
+Transkripte von anderswo werden zu einem normalen Wortlaut-Transkript.
+
+- **Lesen:** `read_transcript_source` (`src-tauri/src/textimport.rs`) liest
+  höchstens 20 MB. `.docx` wird entpackt: nur `word/document.xml`, mit
+  Grenze, über `zip` und `quick-xml`; Absätze werden Zeilen, `w:tab` und
+  `w:br` bleiben. Alles andere kommt als UTF-8.
+- **Umwandeln** (`src/lib/import/transcripts.ts`, rein):
+  - `markdownToText` und `rtfToText` machen aus Exporten von Google Docs
+    Text. Eine `.md` mit `transcription` im Front-Matter ist ein eigenes
+    Transkript und öffnet den Editor.
+  - `parseTranscript` erkennt WebVTT (`<v Name>` von Teams, `Name: ` von
+    Zoom, gleiche Personen nacheinander werden ein Beitrag), Google Meet
+    (Zeitmarken-Zeilen, Kopf mit Titel, Schlusszeile mit Dauer) und Text
+    mit `Name: …`. Namen: bis 5 Wörter, groß geschrieben (außer „von“,
+    „de“ …). In langen Texten zählt ein einzelnes Wort, das nur einmal vor
+    einem Doppelpunkt steht, als Satzanfang.
+  - `timing`: `exact`, `approximate` (Meet: letzte Zeitmarke davor) oder
+    `none` (`[00:00:00]`, die Kopfzeile jedes Beitrags braucht eine Zeit:
+    Umbenennen, Pseudonymisierung und Untertitel lesen sie).
+  - `toMerged` nummeriert die Personen nach erstem Auftreten; Redezeit nur
+    bei exakten Zeiten.
+- **Ansicht:** `textimport.svelte.ts` und `TranscriptImport.svelte`:
+  Profil (Rollen, Modus, Studie, Moderation, Zusatzformate; SRT/VTT nur mit
+  Zeiten), Sprache für die Füllwörter (Profil oder `guessLanguage`),
+  Speichern mit `write_transcript`, dann Editor.
+- **Front-Matter:** `transcription.imported_from`, `timing`; kein Modell,
+  keine Lesehilfen. `source` ist die importierte Datei, beim Einfügen
+  fehlt es. `recording_candidate` nimmt `source` nur, wenn es eine
+  Aufnahme ist.
+
 ## Gemischte Sprachen (#27)
 
 Option `mixedLanguages` (Profil, `OptionsForm`). Ablauf in
@@ -573,7 +605,8 @@ src/                     Oberfläche (SvelteKit, nur Client, kein SSR)
   lib/theme.ts           hell/dunkel nach dem System
   lib/platform.ts        Plattform-Erkennung und Verhaltensunterschiede
   lib/styles/            tokens.css, base.css, platform/<os>.css
-  lib/import/            Datei öffnen: Zustände, Texte, Typen; Stapel (#16)
+  lib/import/            Datei öffnen: Zustände, Texte, Typen; Stapel (#16);
+                         Transkripte von anderswo (transcripts.ts, #18)
   lib/transcribe/        Transkription und Sprechertrennung (pipeline.ts), Bereiche je Sprache (regions.ts), Texte
   lib/link/              yt-dlp und Links (#19)
   lib/models/            Modell-Liste, Status-Texte
@@ -587,6 +620,7 @@ src-tauri/               Rust-Kern
   src/menu.rs            natives Menü, übersetzt
   src/ytdlp.rs           yt-dlp laden, Tonspur eines Links holen (#19)
   src/migrate.rs         Umzug der Ordner von der alten Kennung (#50)
+  src/textimport.rs      Text aus Transkriptdateien, .docx entpacken (#18)
   src/audio.rs           ffprobe/ffmpeg-Sidecars: prüfen, nach WAV umwandeln
   src/models.rs          Modellkatalog, Download mit Prüfsumme und Fortsetzen
   src/transcribe.rs      Spracherkennung mit whisper.cpp, Wörter mit Zeiten

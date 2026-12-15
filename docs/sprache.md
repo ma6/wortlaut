@@ -145,5 +145,8 @@ auftauchen.
 | Erkannte Sprache | detected language | die Eingabesprache, die die App selbst bestimmt hat |
 | Automatisch erkennen | detect automatically | die App bestimmt die Eingabesprache aus Stichproben der Aufnahme |
 | Gemischte Sprachen | mixed languages | Option: jede Person bekommt ihre eigene Eingabesprache |
+| Transkript importieren | import transcript | ein Transkript aus Google Meet, Zoom, Teams oder Text ins Wortlaut-Format bringen |
+| Text einfügen | paste text | ein Transkript als Text auf der Startseite einfügen |
+| Beitrag | turn | ein Absatz einer Person mit Zeitmarke |
 | Neu transkribieren | transcribe again | nach dem Ändern der Sprache einer Person nur ihre Teile erneut transkribieren |
 | Sprache der Oberfläche | interface language | die Sprache der App selbst; Standard „System“, unter Darstellung wählbar |

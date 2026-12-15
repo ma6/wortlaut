@@ -611,5 +611,54 @@
       "cancelled": "Laden abgebrochen.",
       "failed": "Das Video ließ sich nicht laden. Versuch es noch einmal oder aktualisiere yt-dlp in den Einstellungen."
     }
+  },
+  "textImport": {
+    "filterName": "Transkripte",
+    "paste": "Text einfügen …",
+    "pasteLabel": "Transkript als Text",
+    "pasteHint": "Zum Beispiel aus Google Meet, Zoom oder Teams. Jede Zeile beginnt mit „Name: …“, Zeitmarken dürfen dazwischen stehen.",
+    "take": "Übernehmen",
+    "cancel": "Abbrechen",
+    "back": "Zurück",
+    "reading": "Transkript wird gelesen …",
+    "ready": "Transkript erkannt: {count} Beiträge.",
+    "ready_one": "Transkript erkannt: {count} Beitrag.",
+    "title": "Transkript importieren",
+    "hint": "Prüfe, was erkannt wurde, und speichere es als Wortlaut-Transkript. Namen änderst du danach im Editor.",
+    "save": "Speichern …",
+    "source": "Quelle",
+    "pasted": "Eingefügter Text",
+    "format": "Format",
+    "formats": {
+      "google-meet": "Google Meet",
+      "vtt": "WebVTT (Zoom, Teams)",
+      "text": "Text mit Namen"
+    },
+    "timing": "Zeiten",
+    "timings": {
+      "exact": "für jeden Beitrag",
+      "approximate": "ungefähr, pro Abschnitt",
+      "none": "keine"
+    },
+    "titleFound": "Titel",
+    "turns": "Beiträge",
+    "profileHint": "Rollen, Modus, Studie und Moderation kommen aus dem Profil.",
+    "language": "Sprache",
+    "languageUnknown": "Unbekannt",
+    "languageHint": "Für die Füllwörter im geglätteten Modus.",
+    "noPeople": "Keine Namen erkannt. Die Absätze werden ohne Personen übernommen.",
+    "preview": "Vorschau",
+    "more": "… und {count} weitere Beiträge.",
+    "more_one": "… und {count} weiterer Beitrag.",
+    "defaultName": "Transkript",
+    "suffix": "Wortlaut",
+    "error": {
+      "title": "Import nicht möglich",
+      "empty": "In diesem Text ist nichts zu finden, was sich übernehmen lässt.",
+      "notFound": "Die Datei gibt es nicht mehr.",
+      "tooLarge": "Die Datei ist größer als 20 MB. Ein Transkript ist meist viel kleiner.",
+      "unreadable": "Die Datei lässt sich nicht lesen. Speichere sie als .txt, .md, .docx, .rtf oder .vtt und versuch es noch einmal.",
+      "sameFile": "Wähle einen anderen Namen, sonst wird die importierte Datei überschrieben."
+    }
   }
 }

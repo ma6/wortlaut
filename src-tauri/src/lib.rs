@@ -3,6 +3,7 @@ mod diarize;
 mod document;
 mod menu;
 mod migrate;
+mod textimport;
 mod models;
 mod names;
 mod profiles;
@@ -112,8 +113,21 @@ fn recording_candidate(
                 .find(|p| p.is_file());
         }
         let name = Path::new(source).file_name()?;
+        // An imported transcript (#18) names its text file, not a recording.
+        let ext = Path::new(name).extension()?.to_str()?.to_ascii_lowercase();
+        if !audio::SUPPORTED_EXTENSIONS.contains(&ext.as_str()) {
+            return None;
+        }
         Some(md_path.parent()?.join(name)).filter(|p| p.is_file())
     })
+}
+
+/// The text of a transcript made elsewhere (#18); .docx is unpacked.
+#[tauri::command]
+async fn read_transcript_source(path: std::path::PathBuf) -> Result<String, textimport::TextImportError> {
+    tauri::async_runtime::spawn_blocking(move || textimport::read(&path))
+        .await
+        .unwrap_or_else(|e| Err(textimport::TextImportError::Unreadable(e.to_string())))
 }
 
 /// Whether yt-dlp is there, and which version (#19).
@@ -507,6 +521,8 @@ pub fn run() {
                 let _ = app.emit_to("main", "menu://open", ());
             } else if event.id() == menu::NEW_RECORDING_ID {
                 let _ = app.emit_to("main", "menu://new-recording", ());
+            } else if event.id() == menu::IMPORT_TRANSCRIPT_ID {
+                let _ = app.emit_to("main", "menu://import-transcript", ());
             } else if let Some(action) = event.id().as_ref().strip_prefix("zoom:") {
                 let _ = app.emit_to("main", "menu://zoom", action);
             } else if event.id() == menu::DETAILS_ID {
@@ -566,6 +582,7 @@ pub fn run() {
             transcribe_regions,
             whisper_languages,
             supported_extensions,
+            read_transcript_source,
             system_locale,
             list_models,
             download_model,
@@ -614,6 +631,9 @@ mod tests {
             recording_candidate(&md, Some("https://youtu.be/x"), None),
             Some(audio.clone())
         );
+        // An imported transcript names its text file, which is no recording (#18).
+        std::fs::write(dir.join("meet.txt"), b"Anna: Hallo").unwrap();
+        assert_eq!(recording_candidate(&md, Some("meet.txt"), None), None);
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

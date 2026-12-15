@@ -11,6 +11,9 @@
   import TranscriptEditor from "$lib/components/TranscriptEditor.svelte";
   import PseudonymReview from "$lib/components/PseudonymReview.svelte";
   import BatchPanel from "$lib/components/BatchPanel.svelte";
+  import TranscriptImport from "$lib/components/TranscriptImport.svelte";
+  import { textImport } from "$lib/import/textimport.svelte";
+  import { TRANSCRIPT_EXTENSIONS } from "$lib/import/transcripts";
   import { batch } from "$lib/import/batch.svelte";
   import { Review } from "$lib/pseudonym/review.svelte";
   import { importer } from "$lib/import/importer.svelte";
@@ -48,6 +51,7 @@
         void setSetting("editorView", settings.editorView === "source" ? "formatted" : "source"),
       ),
       listen("menu://new-recording", () => void newRecording()),
+      listen("menu://import-transcript", () => void chooseTranscript()),
       listen("menu://pseudonymise", () => openReview()),
       modelStore.init(),
       batch.init(),
@@ -96,7 +100,7 @@
   });
 
   // The import keeps running in the background while a transcript is open.
-  let view = $state<"import" | "editor" | "review" | "batch">("import");
+  let view = $state<"import" | "editor" | "review" | "batch" | "textImport">("import");
   let session = $state<DocumentSession | null>(null);
   /** The review for a pseudonymised copy of the open transcript (#12). */
   let review = $state<Review | null>(null);
@@ -165,10 +169,19 @@
     await removeRecent(path);
   }
 
-  /** Recordings go to the import, several to the batch (#16), transcripts to the editor. */
+  /**
+   * Recordings go to the import, several to the batch (#16), transcripts to
+   * the editor, transcripts from elsewhere to the text import (#18).
+   */
   async function openPaths(paths: string[]) {
-    if (paths.length === 1 && extensionOf(paths[0]) === "md") {
-      await openTranscript(paths[0]);
+    const ext = paths.length === 1 ? extensionOf(paths[0]) : "";
+    if ((TRANSCRIPT_EXTENSIONS as readonly string[]).includes(ext)) {
+      openError = null;
+      // A .md is only imported when it is not a Wortlaut transcript.
+      if (ext !== "md") view = "textImport";
+      const imported = await textImport.openFile(paths[0]);
+      if (imported) view = "textImport";
+      else await openTranscript(paths[0]);
       return;
     }
     openError = null;
@@ -192,9 +205,31 @@
     const chosen = await openDialog({
       multiple: true,
       directory: false,
-      filters: [{ name: t("open.filterName"), extensions: [...importer.extensions, "md"] }],
+      filters: [{ name: t("open.filterName"), extensions: [...importer.extensions, ...TRANSCRIPT_EXTENSIONS] }],
     });
     if (chosen && chosen.length > 0) await openPaths(chosen);
+  }
+
+  /** File → Import Transcript (#18). */
+  async function chooseTranscript() {
+    const chosen = await openDialog({
+      multiple: false,
+      directory: false,
+      filters: [{ name: t("textImport.filterName"), extensions: [...TRANSCRIPT_EXTENSIONS] }],
+    });
+    if (typeof chosen === "string") await openPaths([chosen]);
+  }
+
+  /** Text pasted on the start page (#18). */
+  async function importText(text: string) {
+    openError = null;
+    view = "textImport";
+    await textImport.openText(text);
+  }
+
+  async function onImported(path: string, pseudonymize: boolean) {
+    await openTranscript(path);
+    if (pseudonymize && session?.path === path) openReview();
   }
 
   async function newRecording() {
@@ -254,8 +289,23 @@
       <div class="scroll"><SetupPanel onfinish={() => (showSetup = false)} /></div>
     {:else if showSetup === false}
       <div class="pane" class:pane--hidden={view !== "import"}>
-        <ImportPanel onopen={(paths) => void openPaths(paths)} onsaved={(path) => void onSaved(path)} />
+        <ImportPanel
+          onopen={(paths) => void openPaths(paths)}
+          onsaved={(path) => void onSaved(path)}
+          onpaste={(text) => void importText(text)}
+        />
       </div>
+      {#if view === "textImport"}
+        <div class="pane">
+          <TranscriptImport
+            onsaved={(path, pseudonymize) => void onImported(path, pseudonymize)}
+            oncancel={() => {
+              textImport.reset();
+              view = "import";
+            }}
+          />
+        </div>
+      {/if}
       {#if session}
         <!-- Hidden, not removed, so the text keeps its state and undo history. -->
         <div class="pane" class:pane--hidden={view !== "editor"}>

@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
+  import { TRANSCRIPT_EXTENSIONS } from "$lib/import/transcripts";
   import { invoke, isTauri } from "@tauri-apps/api/core";
   import { getCurrentWebview } from "@tauri-apps/api/webview";
   import { open as openDialog } from "@tauri-apps/plugin-dialog";
@@ -32,9 +33,29 @@
     onopen: (paths: string[]) => void;
     /** The transcript was saved for the first time; it opens in the editor. */
     onsaved: (path: string) => void;
+    /** A transcript made elsewhere, pasted as text (#18). */
+    onpaste: (text: string) => void;
   }
 
-  let { onopen, onsaved }: Props = $props();
+  let { onopen, onsaved, onpaste }: Props = $props();
+
+  // Pasting a transcript from Google Meet, Zoom, Teams … (#18).
+  let pasting = $state(false);
+  let pasteText = $state("");
+  let pasteField: HTMLTextAreaElement | undefined = $state();
+  async function startPaste() {
+    pasting = true;
+    await tick();
+    pasteField?.focus();
+  }
+  function submitPaste(event: SubmitEvent) {
+    event.preventDefault();
+    if (!pasteText.trim()) return;
+    const text = pasteText;
+    pasteText = "";
+    pasting = false;
+    onpaste(text);
+  }
 
   let dragging = $state(false);
   let selectedTrack = $state(0);
@@ -96,7 +117,10 @@
     const chosen = await openDialog({
       multiple: true,
       directory: false,
-      filters: [{ name: t("import.filterName"), extensions: importer.extensions }],
+      filters: [
+        { name: t("import.filterName"), extensions: importer.extensions },
+        { name: t("textImport.filterName"), extensions: [...TRANSCRIPT_EXTENSIONS] },
+      ],
     });
     if (chosen && chosen.length > 0) onopen(chosen);
   }
@@ -219,6 +243,28 @@
           <p id="import-link-hint" class="field__hint">{t("link.hint")}</p>
         {/if}
       </form>
+      {#if pasting}
+        <form class="paste" onsubmit={submitPaste}>
+          <label class="field__label" for="import-paste">{t("textImport.pasteLabel")}</label>
+          <textarea
+            id="import-paste"
+            rows="8"
+            spellcheck="false"
+            aria-describedby="import-paste-hint"
+            bind:this={pasteField}
+            bind:value={pasteText}
+          ></textarea>
+          <p id="import-paste-hint" class="field__hint">{t("textImport.pasteHint")}</p>
+          <div class="actions">
+            <button class="button" type="button" onclick={() => (pasting = false)}>{t("textImport.cancel")}</button>
+            <button class="button button--primary" type="submit" disabled={!pasteText.trim()}>
+              {t("textImport.take")}
+            </button>
+          </div>
+        </form>
+      {:else}
+        <button class="button" type="button" onclick={startPaste}>{t("textImport.paste")}</button>
+      {/if}
     </div>
   {:else if phase.name === "downloading"}
     <div class="center">
@@ -745,6 +791,22 @@
     display: flex;
     align-items: baseline;
     gap: var(--space-2);
+  }
+
+  .paste {
+    display: grid;
+    gap: var(--space-2);
+    width: min(32rem, 80vw);
+    text-align: left;
+  }
+
+  .paste textarea {
+    width: 100%;
+    resize: vertical;
+  }
+
+  .paste .actions {
+    justify-content: end;
   }
 
   .link {

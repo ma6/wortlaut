@@ -134,6 +134,31 @@ file.
   under the transcript's name (`Talk.md`, `Talk.m4a`), and you can listen to
   it in the editor.
 
+## Importing an existing transcript
+
+Already have a transcript from Google Meet, Zoom or Teams? Wortlaut turns
+it into its own format, without transcribing again:
+
+- **Open** it (⌘O), drop it on the window, or choose **File → Import
+  Transcript…** (⇧⌘I). Or click **Paste Text…** on the start page and paste
+  it.
+- Supported: Google Meet transcripts, also as a Google Docs download (**File
+  → Download** as plain text `.txt`, Markdown `.md`, Word `.docx` or rich
+  text `.rtf`), WebVTT from Zoom and Teams (`.vtt`), and any text with lines
+  like `Name: text` or `[00:01:02] Name: text`.
+- Wortlaut shows what it recognised: format, people, how exact the times
+  are, and a preview. Pick a **Profile** for roles, mode, study and
+  moderator, then **Save…**. The transcript opens in the editor, where you
+  rename people and fill in the details.
+- Times: WebVTT has them for every turn. Google Meet only marks every few
+  minutes, so each turn gets the last mark before it. Without times, every
+  turn says `[00:00:00]`.
+- The front matter says where it came from, under `transcription`:
+  `imported_from` (`google-meet`, `vtt` or `text`) and `timing` (`exact`,
+  `approximate` or `none`). Speaking time is only written with exact times.
+- To listen along, choose the recording once in the editor.
+- A `.md` that is already a Wortlaut transcript simply opens in the editor.
+
 ## Several recordings at once
 
 Choose or drop several recordings to open the **Batch**. Pick a
@@ -370,6 +395,9 @@ Also meistens [Pause 4 s] schaue ich zuerst in die ==Wunschliste==.
   many editors show it highlighted. `[Pause 4 s]` is a silence.
 - `role` is `moderator`, `participant` or `observer`, and is left out if you
   don't set one.
+- An [imported transcript](#importing-an-existing-transcript) has
+  `imported_from` and `timing` under `transcription` instead of model and
+  reading aids.
 - With [mixed languages](#interviews-in-more-than-one-language),
   `languages` lists all languages, longest first, and each person has a
   `language`.
