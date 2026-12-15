@@ -16,10 +16,9 @@ your Mac, use a local model.
 
 ## Status
 
-Version 0.1.0 is out: download it from
-[Releases](https://github.com/ma6/wortlaut/releases/latest). The repository
-is private for now, so the download works only if you have access to it.
-What comes next is in the [issues](https://github.com/ma6/wortlaut/issues).
+Version 0.2.0 is out: install it with Homebrew or download it from
+[Releases](https://github.com/ma6/wortlaut/releases/latest) (see
+[Install](#install)). What comes next is in the [issues](https://github.com/ma6/wortlaut/issues).
 
 ## Requirements
 
@@ -31,17 +30,28 @@ Windows, Linux and Intel Macs are planned.
 
 ## Install
 
+**With [Homebrew](https://brew.sh):**
+
+```sh
+brew install --cask ma6/tap/wortlaut
+```
+
+Update with `brew upgrade --cask wortlaut`. `brew uninstall --zap --cask
+wortlaut` also removes the models, profiles and settings (not your
+transcripts).
+
+**Or by hand:**
+
 1. Download `Wortlaut_<version>_aarch64.dmg` from
    [Releases](https://github.com/ma6/wortlaut/releases/latest), or
    [build it yourself](#build-from-source).
 2. Open the `.dmg` and drag Wortlaut into your Applications folder.
-3. Wortlaut is not notarised by Apple, so macOS blocks it the first time you
-   open it. Click **Done** in the warning, then open **System Settings →
-   Privacy & Security**, scroll down and click **Open Anyway** next to
-   Wortlaut. Confirm with your password. On macOS 13 and 14, right-clicking
-   the app and choosing **Open** also works. You only need to do this once.
 
-Installing with Homebrew is planned.
+**First start:** Wortlaut is not notarised by Apple, so macOS blocks it the
+first time you open it, also after an update. Click **Done** in the
+warning, then open **System Settings → Privacy & Security**, scroll down and
+click **Open Anyway** next to Wortlaut. Confirm with your password. On
+macOS 13 and 14, right-clicking the app and choosing **Open** also works.
 
 ## Getting started
 
@@ -327,7 +337,7 @@ transcription:
     uncertain_below: 0.5
     pauses_from: 3
   diarization: sherpa-onnx (pyannote-segmentation-3.0, campplus-voxceleb)
-  app: Wortlaut 0.1.0
+  app: Wortlaut 0.2.0
   created: "2026-12-14T17:30:00+01:00"
 ---
 
