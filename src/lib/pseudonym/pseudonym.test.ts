@@ -115,6 +115,21 @@ describe("pseudonymise", () => {
     expect(meta.pseudonyms()).toEqual([]);
   });
 
+  it("drops the address, title and channel of a video (#19)", () => {
+    const fromLink = original
+      .replace("title: Interview mit Łucja Wiśniewska", "title: Talk about onboarding")
+      .replace(
+        "source: lucja-wisniewska.mp4",
+        "source: https://www.youtube.com/watch?v=abc\nsource_title: Talk about onboarding\nsource_channel: Some Channel",
+      );
+    const { terms, occurrences } = prepare();
+    const out = FrontMatter.parse(pseudonymise({ original: fromLink, terms, accepted: occurrences, labels }));
+    expect(out.get(["source"])).toBeUndefined();
+    expect(out.get(["source_title"])).toBeUndefined();
+    expect(out.get(["source_channel"])).toBeUndefined();
+    expect(out.meta().title).toBe("Interview P07");
+  });
+
   it("keeps what was left out and never changes the original", () => {
     const copy = `${original}`;
     const { terms, occurrences } = prepare();

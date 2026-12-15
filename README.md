@@ -94,6 +94,30 @@ Installing with Homebrew is planned.
 Supported formats: mp4, mov, m4v, mkv, webm, avi, m4a, mp3, wav, aac, flac,
 ogg and opus.
 
+## Transcribing a video from a link
+
+Instead of a file, paste a link to a video (YouTube and the many other
+sites yt-dlp supports) under **Or paste a link to a video** and click
+**Load**. Wortlaut downloads the audio only and then goes on as with a
+file.
+
+- The first time, Wortlaut needs the program
+  [yt-dlp](https://github.com/yt-dlp/yt-dlp) (about 36 MB). Click
+  **Download yt-dlp**; it comes from the official yt-dlp releases and is
+  checked against their checksums. Sites change often, so update it now and
+  then under **Settings → Models**.
+- You are responsible for the rights to the video; Wortlaut checks nothing.
+  Videos with copy protection (DRM), a login, private or age-restricted
+  videos don't work: Wortlaut uses no cookies and no yt-dlp configuration of
+  yours.
+- The front matter names the video: `source` is its address, plus
+  `source_title` and `source_channel`. The title of the transcript is the
+  video's title, the recording date its upload date.
+- The downloaded audio is deleted like converted audio, unless you tick
+  **Keep the audio next to the transcript** before saving. It is then saved
+  under the transcript's name (`Talk.md`, `Talk.m4a`), and you can listen to
+  it in the editor.
+
 ## Several recordings at once
 
 Choose or drop several recordings to open the **Batch**. Pick a
@@ -208,6 +232,9 @@ Wortlaut looks for the recording next to the transcript, under the file
 name in `source`. If it is somewhere else, you choose it once; Wortlaut
 remembers it on this Mac, not in the file.
 
+A video from a link plays from the audio you kept next to the transcript
+(see [Transcribing a video from a link](#transcribing-a-video-from-a-link)).
+
 A pseudonymised version has no playback: it has no `source`, and the
 recording would bring the real voices and names back. So you can delete the
 original recordings and keep working with the pseudonymised version.
@@ -230,7 +257,9 @@ opens right after the first save.
   (`pseudonyms:`) for next time.
 - Wortlaut saves a **copy** (`…-pseudonym.md`). Your transcript keeps the
   names. The copy has no `source` file name, a neutral title if the old
-  one had names in it, and `pseudonymized: true`. It has no playback (see
+  one had names in it, and `pseudonymized: true`. For a video from a link,
+  `source_title` and `source_channel` go as well, and the title becomes
+  neutral. It has no playback (see
   [Listening to the recording](#listening-to-the-recording)).
 - **The search does not find every name.** Nicknames, misrecognised names
   or details like “my boss in Hamburg” can remain. Read the copy before you
@@ -315,6 +344,9 @@ before overwriting it.
 - The app only goes online to download the models: the speech recognition
   models, the segmentation model and the optional name recognition from
   Hugging Face, the voice model from GitHub. Every file is checked against a fixed SHA-256 checksum.
+- For links, it also goes online to download yt-dlp from GitHub (checked
+  against the release's checksums) and, through yt-dlp, the audio of the
+  video you asked for.
 - While you work, the converted audio and an interim copy of the transcript
   are kept in the app's cache. The audio is deleted when you open another
   recording, at the latest on the next start; the interim copy is deleted
@@ -354,6 +386,7 @@ in **Settings → Models**.
 | pyannote-segmentation-3.0 | Speaker separation: when someone speaks | 6 MB | MIT |
 | CAM++ VoxCeleb (3D-Speaker) | Speaker separation: who speaks | 30 MB | Apache-2.0 |
 | GLiNER multi v2.1 | Name recognition for pseudonymising, optional | 596 MB | Apache-2.0 |
+| yt-dlp | Audio from a video link, optional, downloaded when you ask | 36 MB | Unlicense |
 
 Built with [Tauri](https://tauri.app), [Svelte](https://svelte.dev),
 [whisper.cpp](https://github.com/ggml-org/whisper.cpp) (via

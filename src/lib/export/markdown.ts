@@ -22,6 +22,8 @@ export interface ExportInput {
   profile?: string;
   /** Path of the recording; only its file name is written. */
   sourcePath: string;
+  /** A video from a link (#19): its address, title and channel. */
+  link?: { url: string; title: string | null; channel: string | null } | null;
   appVersion: string;
   /** ISO 8601 with offset, e.g. "2026-12-14T17:30:00+01:00". */
   created: string;
@@ -46,17 +48,18 @@ export function renderMarkdown(input: ExportInput): string {
   const withSpeakers = merged.speakers.length > 0;
   const sourceName = input.sourcePath.split(/[\\/]/).pop() ?? input.sourcePath;
 
+  const link = input.link ?? null;
   const front: Record<string, unknown> = {
-    title: fileStem(input.sourcePath),
+    title: link?.title?.trim() || fileStem(input.sourcePath),
   };
   for (const key of ["study", "participant", "moderator", "recorded"] as const) {
     const value = input.interview[key].trim();
     if (value) front[key] = value;
   }
-  Object.assign(front, {
-    source: sourceName,
-    duration: formatTimestamp(transcript.durationSeconds),
-  });
+  front.source = link ? link.url : sourceName;
+  if (link?.title) front.source_title = link.title;
+  if (link?.channel) front.source_channel = link.channel;
+  front.duration = formatTimestamp(transcript.durationSeconds);
   if (transcript.language) front.language = transcript.language;
   if (withSpeakers) {
     front.speakers = speakers(people, merged, transcript.durationSeconds, locale).map((s) => ({

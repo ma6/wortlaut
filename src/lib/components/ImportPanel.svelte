@@ -6,7 +6,10 @@
   import { revealItemInDir } from "@tauri-apps/plugin-opener";
   import { i18n, t } from "$lib/i18n/index.svelte";
   import { formatNumber, formatPercent, formatTimestamp } from "$lib/format";
-  import { AUTO, importer, shortPath } from "$lib/import/importer.svelte";
+  import { AUTO, importer, recordingName, shortPath } from "$lib/import/importer.svelte";
+  import { tool } from "$lib/link/tool.svelte";
+  import { looksLikeLink, TOOL_SIZE_BYTES } from "$lib/link/types";
+  import { formatFileSize } from "$lib/format";
   import { displayName } from "$lib/export/people";
   import { detectPlatform } from "$lib/platform";
   import PeopleList from "./PeopleList.svelte";
@@ -36,7 +39,20 @@
   let selectedTrack = $state(0);
 
   const phase = $derived(importer.phase);
-  const busy = $derived(phase.name === "probing" || phase.name === "converting" || phase.name === "transcribing");
+  const busy = $derived(
+    phase.name === "downloading" || phase.name === "probing" || phase.name === "converting" || phase.name === "transcribing",
+  );
+
+  // A video from a link (#19).
+  let linkText = $state("");
+  const linkValid = $derived(looksLikeLink(linkText));
+  async function openLink(event: SubmitEvent) {
+    event.preventDefault();
+    if (!linkValid || batch.running || !(await importer.confirmDiscard())) return;
+    const url = linkText.trim();
+    linkText = "";
+    await importer.openLink(url);
+  }
   const model = $derived(importer.model);
   const changed = $derived(importer.changed);
   const modelReady = $derived(modelStore.isInstalled(model));
@@ -59,6 +75,7 @@
     void importer.applyPreferredProfile();
     const cleanups: Promise<() => void>[] = [
       importer.init(),
+      tool.init(),
       getCurrentWebview().onDragDropEvent((event) => {
         const p = event.payload;
         if (p.type === "enter" || p.type === "over") dragging = !busy;
@@ -135,13 +152,19 @@
 {/snippet}
 
 <section class="import" aria-labelledby="import-title" aria-busy={busy}>
-  {#if phase.name === "idle" || phase.name === "error"}
+  {#if phase.name === "idle" || phase.name === "error" || phase.name === "linkError"}
     <div class="center">
       {#if phase.name === "error"}
         <div class="notice notice--error" role="alert">
           <h1 id="import-title" class="notice__title">{t("import.error.title")}</h1>
           {#if phase.path}<p class="mono selectable">{fileName(phase.path)}</p>{/if}
           <p>{errorMessage(phase.error, importer.extensions, i18n.locale)}</p>
+        </div>
+      {:else if phase.name === "linkError"}
+        <div class="notice notice--error" role="alert">
+          <h1 id="import-title" class="notice__title">{t("link.error.title")}</h1>
+          <p class="mono selectable link-url">{phase.url}</p>
+          <p>{t(`link.error.${phase.error.code}`)}</p>
         </div>
       {:else}
         <h1 id="import-title">{t("main.empty.title")}</h1>
@@ -152,6 +175,54 @@
       <p class="text-secondary hint">
         {t("import.formats", { formats: formatList(importer.extensions, i18n.locale) })}
       </p>
+      <form class="link" onsubmit={openLink}>
+        <label class="field__label" for="import-link">{t("link.label")}</label>
+        <div class="link__row">
+          <input
+            id="import-link"
+            type="url"
+            inputmode="url"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="https://"
+            aria-describedby="import-link-hint"
+            bind:value={linkText}
+          />
+          <button class="button" type="submit" disabled={!linkValid || !tool.installed || tool.installing}>
+            {t("link.load")}
+          </button>
+        </div>
+        {#if tool.status && !tool.installed}
+          <p id="import-link-hint" class="field__hint">
+            {t("link.needsTool", { size: formatFileSize(TOOL_SIZE_BYTES, i18n.locale) })}
+          </p>
+          <button class="button" type="button" disabled={tool.installing} onclick={() => tool.install()}>
+            {tool.installing ? t("link.tool.installing") : t("link.tool.load")}
+          </button>
+          {#if tool.installing}
+            <progress
+              max={tool.progress?.totalBytes ?? undefined}
+              value={tool.progress?.totalBytes ? tool.progress.receivedBytes : undefined}
+              aria-label={t("link.tool.installing")}
+            ></progress>
+          {/if}
+          {#if tool.error}<p class="field__hint link__error" role="alert">{tool.error}</p>{/if}
+        {:else}
+          <p id="import-link-hint" class="field__hint">{t("link.hint")}</p>
+        {/if}
+      </form>
+    </div>
+  {:else if phase.name === "downloading"}
+    <div class="center">
+      <h1 id="import-title">{t("link.downloadingTitle")}</h1>
+      <p class="mono selectable link-url">{phase.url}</p>
+      <p>
+        {phase.ratio === null
+          ? t("link.downloading")
+          : t("link.downloadingPercent", { percent: formatPercent(phase.ratio, i18n.locale) })}
+      </p>
+      <progress aria-label={t("link.progressLabel")} max="1" value={phase.ratio ?? undefined}></progress>
+      <button class="button" type="button" onclick={() => importer.cancelLink()}>{t("link.cancel")}</button>
     </div>
   {:else if phase.name === "probing"}
     <div class="center">
@@ -213,8 +284,17 @@
         <p class="text-secondary">{t("import.ready.text")}</p>
       {/if}
       <dl class="facts">
-        <dt>{t("import.ready.file")}</dt>
-        <dd class="mono selectable">{fileName(phase.path)}</dd>
+        {#if phase.link}
+          <dt>{t("link.video")}</dt>
+          <dd class="selectable">{recordingName(phase)}</dd>
+          {#if phase.link.channel}
+            <dt>{t("link.channel")}</dt>
+            <dd class="selectable">{phase.link.channel}</dd>
+          {/if}
+        {:else}
+          <dt>{t("import.ready.file")}</dt>
+          <dd class="mono selectable">{fileName(phase.path)}</dd>
+        {/if}
         {#if phase.audio.durationSeconds !== null}
           <dt>{t("import.ready.duration")}</dt>
           <dd class="mono">{formatTimestamp(phase.audio.durationSeconds)}</dd>
@@ -321,7 +401,7 @@
     </div>
   {:else if phase.name === "transcribing"}
     <div class="center">
-      <h1 id="import-title" class="mono selectable">{fileName(phase.path)}</h1>
+      <h1 id="import-title" class="selectable">{recordingName(phase)}</h1>
       <p>
         {phase.ratio === 0
           ? t("transcribe.preparing")
@@ -396,9 +476,29 @@
           <p>{phase.saveError}</p>
         </div>
       {/if}
+      {#if phase.link}
+        <label class="keep">
+          <input
+            type="checkbox"
+            checked={phase.keepAudio}
+            disabled={phase.keptAudio !== null}
+            onchange={(e) => importer.setKeepAudio(e.currentTarget.checked)}
+            aria-describedby="keep-audio-hint"
+          />
+          {t("link.keep")}
+        </label>
+        <p id="keep-audio-hint" class="field__hint keep__hint">
+          {phase.keptAudio ? t("link.kept", { name: fileName(phase.keptAudio) }) : t("link.keepHint")}
+        </p>
+      {/if}
       <dl class="facts">
-        <dt>{t("import.ready.file")}</dt>
-        <dd class="mono selectable">{fileName(phase.path)}</dd>
+        {#if phase.link}
+          <dt>{t("link.video")}</dt>
+          <dd class="selectable">{recordingName(phase)}</dd>
+        {:else}
+          <dt>{t("import.ready.file")}</dt>
+          <dd class="mono selectable">{fileName(phase.path)}</dd>
+        {/if}
         {#if phase.transcript.language}
           <dt>{t("transcribe.done.language")}</dt>
           <dd>{languageName(phase.transcript.language, i18n.locale)}</dd>
@@ -616,6 +716,48 @@
     display: flex;
     align-items: baseline;
     gap: var(--space-2);
+  }
+
+  .link {
+    display: grid;
+    gap: var(--space-2);
+    width: min(28rem, 80vw);
+    margin-top: var(--space-4);
+    text-align: left;
+  }
+
+  .link__row {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .link__row input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .link progress {
+    width: 100%;
+  }
+
+  .link__error {
+    color: var(--status-error);
+  }
+
+  .link-url {
+    max-width: 48ch;
+    overflow-wrap: anywhere;
+    font-size: var(--font-size-sm);
+  }
+
+  .keep {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .keep__hint {
+    margin-top: calc(-1 * var(--space-3));
   }
 
   .secondary-progress {

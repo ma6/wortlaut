@@ -6,11 +6,13 @@
   import { formatFileSize } from "$lib/format";
   import { modelStore } from "$lib/models/store.svelte";
   import { entryName, isWhisperEntry, statusText, type ModelEntry } from "$lib/models/models";
+  import { tool } from "$lib/link/tool.svelte";
+  import { TOOL_SIZE_BYTES } from "$lib/link/types";
 
   onMount(() => {
     if (!isTauri()) return;
-    const stop = modelStore.init();
-    return () => void stop.then((s) => s());
+    const stops = [modelStore.init(), tool.init()];
+    return () => stops.forEach((stop) => void stop.then((s) => s()));
   });
 
   const whisper = $derived(modelStore.entries.filter(isWhisperEntry));
@@ -94,6 +96,51 @@
       {@render row(names)}
     </div>
   {/if}
+
+  <!-- yt-dlp for links (#19): loaded from its own releases, not bundled. -->
+  <div class="group">
+    <div class="model">
+      <div class="model__text">
+        <h3>{t("link.tool.name")}</h3>
+        <p class="text-secondary">{t("link.tool.description")}</p>
+        <p class="model__status" class:model__status--ok={tool.installed}>
+          {#if tool.installing}
+            {t("link.tool.installing")}
+          {:else if tool.installed}
+            {tool.status?.version ? t("link.tool.version", { version: tool.status.version }) : t("link.tool.installed")}
+          {:else}
+            {t("link.tool.missing")}<span class="text-secondary">
+              · {t("models.size", { size: formatFileSize(TOOL_SIZE_BYTES, i18n.locale) })}</span
+            >
+          {/if}
+        </p>
+        {#if tool.installing}
+          <progress
+            max={tool.progress?.totalBytes ?? undefined}
+            value={tool.progress?.totalBytes ? tool.progress.receivedBytes : undefined}
+            aria-label={t("link.tool.installing")}
+          ></progress>
+        {/if}
+        {#if tool.error}
+          <p class="model__error" role="alert">{tool.error}</p>
+        {/if}
+      </div>
+      <div class="model__actions">
+        {#if !tool.installed}
+          <button class="button" type="button" disabled={tool.installing} onclick={() => tool.install()}>
+            {t("models.action.download")}
+          </button>
+        {:else}
+          <button class="button" type="button" disabled={tool.installing} onclick={() => tool.install()}>
+            {t("link.tool.update")}
+          </button>
+          <button class="button" type="button" disabled={tool.installing} onclick={() => tool.remove()}>
+            {t("models.action.delete")}
+          </button>
+        {/if}
+      </div>
+    </div>
+  </div>
 </section>
 
 <style>

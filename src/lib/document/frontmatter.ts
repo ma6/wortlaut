@@ -39,6 +39,8 @@ export const KEY_ORDER = [
   "moderator",
   "recorded",
   "source",
+  "source_title",
+  "source_channel",
   "duration",
   "language",
   "speakers",

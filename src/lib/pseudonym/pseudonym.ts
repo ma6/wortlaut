@@ -292,11 +292,17 @@ export function pseudonymise(input: PseudonymiseInput): string {
     front.setField("moderator", index >= 0 ? pseudonyms[index] : input.labels.roles.moderator);
   }
   const source = meta.source ?? "";
-  const stem = source.replace(/\.[^.]+$/, "");
-  if (meta.title && (mentions(meta.title) || (stem && meta.title.includes(stem)))) {
+  const fromLink = /^https?:\/\//i.test(source);
+  const stem = fromLink ? "" : source.replace(/\.[^.]+$/, "");
+  // A video's title names what was recorded (#19): it goes like the address.
+  const videoTitle = front.get(["source_title"]);
+  const isVideoTitle = fromLink && (typeof videoTitle !== "string" || meta.title === videoTitle);
+  if (meta.title && (mentions(meta.title) || (stem && meta.title.includes(stem)) || isVideoTitle)) {
     front.setField("title", input.labels.title(meta.participant));
   }
   front.deleteIn(["source"]);
+  front.deleteIn(["source_title"]);
+  front.deleteIn(["source_channel"]);
   front.deleteIn(["pseudonyms"]);
   const glossary = front.get(["transcription", "glossary"]);
   if (Array.isArray(glossary)) {

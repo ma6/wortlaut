@@ -448,6 +448,26 @@ für sich. Die `.md` ist immer die maßgebliche Fassung.
   `importer.phase` nicht `idle`/`error` und nicht gespeichert ist) und den
   Stapel (solange er Dateien hat); ein Klick führt zur Ansicht zurück.
 
+## Links mit yt-dlp (#19)
+
+- `src-tauri/src/ytdlp.rs`: yt-dlp liegt unter `<App-Daten>/tools/yt-dlp`,
+  geladen aus `github.com/yt-dlp/yt-dlp/releases/latest/download/<asset>`
+  (`asset_name` je Plattform) und geprüft gegen `SHA2-256SUMS` desselben
+  Releases. Nicht gebündelt, also nicht in den Lizenzhinweisen; geladen wird
+  nur nach einem Klick (Import oder Einstellungen → Modelle).
+- `fetch_link` startet yt-dlp ohne Shell, die URL nach `--`, mit
+  `--ignore-config --no-cookies --no-cookies-from-browser --no-playlist`,
+  Format `bestaudio[ext=m4a]/bestaudio/best` (m4a spielt WebKit selbst) und
+  dem ffmpeg-Sidecar. Fortschritt und Ergebnis kommen über eigene
+  `--progress-template`- und `--print after_move:`-Zeilen; Fehler ordnet
+  `classify` der letzten `ERROR:`-Zeile zu. Download in
+  `<Cache>/links/<Zeit>/`, beim Start geleert.
+- Danach läuft der normale Import mit der Datei (`importer.openLink`).
+  Front-Matter: `source` = URL, `source_title`, `source_channel`;
+  Pseudonymisierung entfernt alle drei. „Tonspur behalten“ kopiert beim
+  Speichern nach `<md-Name>.<ext>` (`keep_link_audio`), `find_recording`
+  sucht bei einer URL genau dort.
+
 ## Wiedergabe (#25)
 
 - `src/lib/playback/player.svelte.ts` (Store), `PlayerBar.svelte` unter
@@ -515,6 +535,7 @@ src/                     Oberfläche (SvelteKit, nur Client, kein SSR)
   lib/styles/            tokens.css, base.css, platform/<os>.css
   lib/import/            Datei öffnen: Zustände, Texte, Typen; Stapel (#16)
   lib/transcribe/        Transkription und Sprechertrennung (pipeline.ts), Texte
+  lib/link/              yt-dlp und Links (#19)
   lib/models/            Modell-Liste, Status-Texte
   lib/export/            Personen, Redeanteil, Markdown-Export
   lib/profiles/          Options-Profile: prüfen, Store über alle Fenster
@@ -524,6 +545,7 @@ static/theme-init.js     setzt Theme und Plattform vor dem ersten Zeichnen
 src-tauri/               Rust-Kern
   src/lib.rs             Fenster, Plugins, Befehle
   src/menu.rs            natives Menü, übersetzt
+  src/ytdlp.rs           yt-dlp laden, Tonspur eines Links holen (#19)
   src/migrate.rs         Umzug der Ordner von der alten Kennung (#50)
   src/audio.rs           ffprobe/ffmpeg-Sidecars: prüfen, nach WAV umwandeln
   src/models.rs          Modellkatalog, Download mit Prüfsumme und Fortsetzen

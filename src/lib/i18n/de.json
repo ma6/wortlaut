@@ -20,7 +20,8 @@
       "unsaved": "Fertig, nicht gespeichert",
       "batch": "Stapel",
       "batchRunning": "Läuft: {name} {percent}",
-      "batchDone": "{done} von {count} fertig"
+      "batchDone": "{done} von {count} fertig",
+      "downloading": "Wird geladen … {percent}"
     }
   },
   "main": {
@@ -551,6 +552,52 @@
       "running": "Wird transkribiert … {percent}",
       "done": "Gespeichert als {path}",
       "cancelled": "Abgebrochen"
+    }
+  },
+  "link": {
+    "label": "Oder Link zu einem Video einfügen",
+    "load": "Laden",
+    "hint": "Wortlaut lädt mit yt-dlp nur die Tonspur. Für die Rechte am Video bist du zuständig. Videos mit Kopierschutz (DRM) oder Anmeldung gehen nicht.",
+    "needsTool": "Für Links braucht Wortlaut das Programm yt-dlp (etwa {size}, Lizenz Unlicense). Es wird einmal geladen und lässt sich in den Einstellungen unter Modelle aktualisieren.",
+    "downloadingTitle": "Tonspur wird geladen",
+    "downloading": "Tonspur wird geladen …",
+    "downloadingPercent": "Tonspur wird geladen … {percent}",
+    "progressLabel": "Fortschritt beim Laden",
+    "cancel": "Laden abbrechen",
+    "cancelled": "Laden abgebrochen.",
+    "video": "Video",
+    "channel": "Kanal",
+    "keep": "Tonspur neben dem Transkript behalten",
+    "keepHint": "Beim Speichern kommt die Tonspur unter demselben Namen neben die .md, zum Anhören. Sonst wird sie gelöscht.",
+    "kept": "Tonspur behalten als {name}",
+    "keepFailed": "Die Tonspur ließ sich nicht behalten ({detail}).",
+    "tool": {
+      "name": "yt-dlp (für Links)",
+      "description": "Lädt die Tonspur von Videos per Link. Kommt aus den offiziellen Releases von yt-dlp, geprüft mit Prüfsumme.",
+      "missing": "Nicht geladen",
+      "installed": "Geladen",
+      "version": "Version {version}",
+      "installing": "yt-dlp wird geladen …",
+      "load": "yt-dlp laden",
+      "update": "Aktualisieren",
+      "error": {
+        "network": "yt-dlp ließ sich nicht laden. Prüf die Internetverbindung und versuch es noch einmal.",
+        "checksumMismatch": "Die Prüfsumme von yt-dlp stimmt nicht. Die Datei wurde verworfen. Versuch es später noch einmal.",
+        "failed": "yt-dlp ließ sich nicht laden. Versuch es noch einmal."
+      }
+    },
+    "error": {
+      "title": "Link lässt sich nicht laden",
+      "toolMissing": "yt-dlp fehlt. Lade es zuerst.",
+      "invalidUrl": "Das ist keine Webadresse. Füg einen Link ein, der mit https:// beginnt.",
+      "unsupported": "Unter diesem Link findet yt-dlp kein Video. Prüf den Link.",
+      "drm": "Dieses Video ist kopiergeschützt (DRM). Wortlaut kann es nicht laden.",
+      "loginRequired": "Dieses Video braucht eine Anmeldung, ist privat oder hat eine Altersgrenze. Wortlaut nutzt keine Anmeldedaten.",
+      "network": "Keine Verbindung zur Seite. Prüf die Internetverbindung und versuch es noch einmal.",
+      "alreadyRunning": "Es wird schon ein Link geladen.",
+      "checksumMismatch": "Die Prüfsumme stimmt nicht.",
+      "cancelled": "Laden abgebrochen.",
+      "failed": "Das Video ließ sich nicht laden. Versuch es noch einmal oder aktualisiere yt-dlp in den Einstellungen."
     }
   }
 }

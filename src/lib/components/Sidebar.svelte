@@ -8,7 +8,7 @@
   import { fileName } from "$lib/import/text";
   import { settings } from "$lib/settings.svelte";
   import { formatPercent } from "$lib/format";
-  import { importer } from "$lib/import/importer.svelte";
+  import { importer, recordingName } from "$lib/import/importer.svelte";
   import { batch } from "$lib/import/batch.svelte";
 
   interface Props {
@@ -31,6 +31,8 @@
     const p = importer.phase;
     const percent = (ratio: number | null) => (ratio === null || ratio === 0 ? "" : formatPercent(ratio, i18n.locale));
     switch (p.name) {
+      case "downloading":
+        return { name: p.url.replace(/^https?:\/\/(www\.)?/, ""), state: t("sidebar.work.downloading", { percent: percent(p.ratio) }).trim() };
       case "probing":
         return { name: fileName(p.path), state: t("sidebar.work.probing") };
       case "chooseTrack":
@@ -38,11 +40,11 @@
       case "converting":
         return { name: fileName(p.path), state: t("sidebar.work.converting", { percent: percent(p.ratio) }).trim() };
       case "ready":
-        return { name: fileName(p.path), state: t("sidebar.work.ready") };
+        return { name: recordingName(p), state: t("sidebar.work.ready") };
       case "transcribing":
-        return { name: fileName(p.path), state: t("sidebar.work.transcribing", { percent: percent(p.ratio) }).trim() };
+        return { name: recordingName(p), state: t("sidebar.work.transcribing", { percent: percent(p.ratio) }).trim() };
       case "transcribed":
-        return p.savedPath === null || p.dirty ? { name: fileName(p.path), state: t("sidebar.work.unsaved") } : null;
+        return p.savedPath === null || p.dirty ? { name: recordingName(p), state: t("sidebar.work.unsaved") } : null;
       default:
         return null;
     }

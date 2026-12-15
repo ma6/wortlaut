@@ -127,6 +127,9 @@ auftauchen.
 | Wiedergabe | playback | Anhören der Aufnahme ab einem Zeitstempel; Menü „Wiedergabe“ |
 | Untertitel | subtitles | Export als SRT oder WebVTT |
 | Stapel | batch | mehrere Aufnahmen nacheinander mit einem Profil transkribieren |
+| Link | link | Webadresse eines Videos; die App lädt nur die Tonspur (#19) |
+| yt-dlp | yt-dlp | Programm, das die Tonspur eines Links lädt; Name bleibt in beiden Sprachen |
+| Tonspur behalten | keep the audio | geladene Tonspur eines Links neben dem Transkript speichern |
 | Zoom | zoom | Größe des Transkripttexts im Editor, 80 bis 200 % |
 | Lesehilfen | reading aids | unsichere Stellen und Pausen im Text |
 | Unsichere Stelle | uncertain word | Wort, bei dem die Erkennung unsicher war, im Text `==Wort==` |

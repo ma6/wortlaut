@@ -20,7 +20,8 @@
       "unsaved": "Done, not saved",
       "batch": "Batch",
       "batchRunning": "Running: {name} {percent}",
-      "batchDone": "{done} of {count} done"
+      "batchDone": "{done} of {count} done",
+      "downloading": "Downloading… {percent}"
     }
   },
   "main": {
@@ -551,6 +552,52 @@
       "running": "Transcribing … {percent}",
       "done": "Saved as {path}",
       "cancelled": "Cancelled"
+    }
+  },
+  "link": {
+    "label": "Or paste a link to a video",
+    "load": "Load",
+    "hint": "Wortlaut uses yt-dlp to download the audio only. You are responsible for the rights to the video. Videos with copy protection (DRM) or a login don’t work.",
+    "needsTool": "For links, Wortlaut needs the program yt-dlp (about {size}, Unlicense). It is downloaded once and can be updated in Settings under Models.",
+    "downloadingTitle": "Downloading the audio",
+    "downloading": "Downloading the audio…",
+    "downloadingPercent": "Downloading the audio… {percent}",
+    "progressLabel": "Download progress",
+    "cancel": "Cancel download",
+    "cancelled": "Download cancelled.",
+    "video": "Video",
+    "channel": "Channel",
+    "keep": "Keep the audio next to the transcript",
+    "keepHint": "When saving, the audio goes next to the .md under the same name, for playback. Otherwise it is deleted.",
+    "kept": "Audio kept as {name}",
+    "keepFailed": "The audio could not be kept ({detail}).",
+    "tool": {
+      "name": "yt-dlp (for links)",
+      "description": "Downloads the audio of videos from a link. Comes from the official yt-dlp releases, verified by checksum.",
+      "missing": "Not downloaded",
+      "installed": "Downloaded",
+      "version": "Version {version}",
+      "installing": "Downloading yt-dlp…",
+      "load": "Download yt-dlp",
+      "update": "Update",
+      "error": {
+        "network": "yt-dlp could not be downloaded. Check the internet connection and try again.",
+        "checksumMismatch": "The checksum of yt-dlp does not match. The file was discarded. Try again later.",
+        "failed": "yt-dlp could not be downloaded. Try again."
+      }
+    },
+    "error": {
+      "title": "The link can’t be loaded",
+      "toolMissing": "yt-dlp is missing. Download it first.",
+      "invalidUrl": "This is not a web address. Paste a link that starts with https://.",
+      "unsupported": "yt-dlp finds no video at this link. Check the link.",
+      "drm": "This video is copy-protected (DRM). Wortlaut can’t download it.",
+      "loginRequired": "This video needs a login, is private or age-restricted. Wortlaut uses no login data.",
+      "network": "No connection to the site. Check the internet connection and try again.",
+      "alreadyRunning": "A link is already being downloaded.",
+      "checksumMismatch": "The checksum does not match.",
+      "cancelled": "Download cancelled.",
+      "failed": "The video could not be downloaded. Try again or update yt-dlp in Settings."
     }
   }
 }

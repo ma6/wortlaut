@@ -1,3 +1,4 @@
+import { FrontMatter } from "../document/frontmatter";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { defaultPeople, speakers, type Person } from "./people";
@@ -45,6 +46,21 @@ function input(people: Person[], overrides: Partial<ExportInput> = {}): ExportIn
 }
 
 describe("renderMarkdown", () => {
+  it("names the video of a link: address, title and channel (#19)", () => {
+    const md = renderMarkdown(
+      input([], {
+        sourcePath: "/cache/links/1/audio.m4a",
+        link: { url: "https://www.youtube.com/watch?v=abc", title: "A talk", channel: "A channel" },
+      }),
+    );
+    const front = FrontMatter.parse(md);
+    expect(front.meta().title).toBe("A talk");
+    expect(front.meta().source).toBe("https://www.youtube.com/watch?v=abc");
+    expect(front.get(["source_title"])).toBe("A talk");
+    expect(front.get(["source_channel"])).toBe("A channel");
+    expect(md.indexOf("source:")).toBeLessThan(md.indexOf("source_title:"));
+  });
+
   it("writes names, roles and speaking time", async () => {
     const people: Person[] = [
       { speaker: 0, name: "Søren Kühn", role: "moderator" },

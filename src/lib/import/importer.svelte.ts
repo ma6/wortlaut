@@ -30,16 +30,20 @@ import {
 import type { ImportError, PreparedAudio, ProbeResult, ProgressEvent, Source } from "./types";
 import { FrontMatter } from "../document/frontmatter";
 import { exportedNames, writeExports } from "../export/write";
+import { toLinkError, type Fetched, type LinkError, type LinkProgress } from "../link/types";
 
 interface Prepared {
   path: string;
   probe: ProbeResult;
   source: Source;
   audio: PreparedAudio;
+  /** The recording came from a link (#19); `path` is its download in the cache. */
+  link: Fetched | null;
 }
 
 export type ImportPhase =
   | { name: "idle" }
+  | { name: "downloading"; url: string; ratio: number | null }
   | { name: "probing"; path: string }
   | { name: "chooseTrack"; path: string; probe: ProbeResult }
   | { name: "converting"; path: string; probe: ProbeResult; track: number; ratio: number | null }
@@ -73,10 +77,15 @@ export type ImportPhase =
       savedHash: string | null;
       /** Changed since the last save. */
       dirty: boolean;
+      /** Keep the downloaded audio next to the transcript (#19). */
+      keepAudio: boolean;
+      /** Where it was kept. */
+      keptAudio: string | null;
       saving: boolean;
       saveError: string | null;
     } & Prepared)
-  | { name: "error"; path: string | null; error: ImportError };
+  | { name: "error"; path: string | null; error: ImportError }
+  | { name: "linkError"; url: string; error: LinkError };
 
 /** Language detection for the prepared recording, see detect_language in Rust. */
 export type DetectionState =
@@ -108,6 +117,8 @@ class Importer {
   extensions = $state<string[]>([]);
   private lastAnnouncedTenth = -1;
   private interimTimer: ReturnType<typeof setTimeout> | undefined;
+  /** The download behind the current recording, if it came from a link. */
+  private link: Fetched | null = null;
 
   async init(): Promise<() => void> {
     this.extensions = await invoke<string[]>("supported_extensions");
@@ -115,6 +126,9 @@ class Importer {
       listen<ProgressEvent>("import://progress", (event) => this.onProgress(event.payload)),
       listen<TranscribeProgress>("transcribe://progress", (event) => this.onTranscribeProgress(event.payload)),
       listen<TranscribeProgress>("diarize://progress", (event) => this.onSpeakersProgress(event.payload.ratio)),
+      listen<LinkProgress>("link://progress", (event) => {
+        if (this.phase.name === "downloading") this.phase = { ...this.phase, ratio: event.payload.ratio };
+      }),
     ]);
     return () => stops.forEach((stop) => stop());
   }
@@ -212,7 +226,37 @@ class Importer {
       this.fail(path, { code: "unsupportedType" });
       return;
     }
+    await this.probe(path);
+  }
 
+  /** A video from a link (#19): only its audio is downloaded, then it goes on as a file. */
+  async openLink(url: string): Promise<void> {
+    this.discardAudio();
+    await profileStore.load();
+    this.applyProfile((this.profile && profileStore.get(this.profile.id)) || profileStore.preferred);
+    this.phase = { name: "downloading", url: url.trim(), ratio: null };
+    announce(t("link.downloading"));
+    try {
+      this.link = await invoke<Fetched>("fetch_link", { url: url.trim() });
+    } catch (error) {
+      const e = toLinkError(error);
+      if (e.code === "cancelled") {
+        this.phase = { name: "idle" };
+        announce(t("link.cancelled"));
+      } else {
+        this.phase = { name: "linkError", url: url.trim(), error: e };
+        announce(t(`link.error.${e.code}`));
+      }
+      return;
+    }
+    await this.probe(this.link.path);
+  }
+
+  async cancelLink(): Promise<void> {
+    await invoke("cancel_link");
+  }
+
+  private async probe(path: string): Promise<void> {
     this.phase = { name: "probing", path };
     announce(t("import.probing"));
     try {
@@ -303,12 +347,14 @@ class Importer {
           ...EMPTY_INTERVIEW,
           study: profile?.options.study ?? "",
           moderator: profile?.options.moderator ?? "",
-          recorded: recordingDate(prepared.probe.creationTime, prepared.probe.modifiedMs),
+          recorded: prepared.link?.uploadDate ?? recordingDate(prepared.probe.creationTime, prepared.probe.modifiedMs),
         },
         interimId: crypto.randomUUID(),
         savedPath: null,
         savedHash: null,
         dirty: false,
+        keepAudio: false,
+        keptAudio: null,
         saving: false,
         saveError: null,
       };
@@ -380,7 +426,7 @@ class Importer {
     let path = p.savedPath;
     if (path === null) {
       const chosen = await saveDialog({
-        defaultPath: defaultTranscriptPath(p.path),
+        defaultPath: p.link ? `${safeFileName(p.link.title ?? "") || "Transcript"}.md` : defaultTranscriptPath(p.path),
         filters: [{ name: t("export.filterName"), extensions: ["md"] }],
       });
       if (!chosen) return null;
@@ -397,6 +443,7 @@ class Importer {
       options: p.choices,
       profile: p.profile ?? undefined,
       sourcePath: p.path,
+      link: p.link,
       appVersion: await getVersion(),
       created: isoWithOffset(new Date()),
       locale: i18n.locale,
@@ -430,8 +477,26 @@ class Importer {
       interimId: null,
     };
     announce(t("export.saved", { path: shortPath(path) }));
+    await this.keepLinkAudio(path);
     await this.writeExtraFormats(path, content, p);
     return path;
+  }
+
+  setKeepAudio(keep: boolean): void {
+    if (this.phase.name === "transcribed") this.phase = { ...this.phase, keepAudio: keep };
+  }
+
+  /** Copies the downloaded audio next to the transcript, once (#19). */
+  private async keepLinkAudio(mdPath: string): Promise<void> {
+    const p = this.phase;
+    if (p.name !== "transcribed" || !p.link || !p.keepAudio || p.keptAudio) return;
+    try {
+      const kept = await invoke<string>("keep_link_audio", { downloaded: p.link.path, mdPath });
+      if (this.phase.name === "transcribed") this.phase = { ...this.phase, keptAudio: kept };
+      announce(t("link.kept", { name: fileName(kept) }));
+    } catch (e) {
+      announce(t("link.keepFailed", { detail: describe(e) }));
+    }
   }
 
   /** SRT, WebVTT, TXT from the profile (#15), with the exact turn ends. */
@@ -479,6 +544,7 @@ class Importer {
     if (p.name !== "transcribed" || !p.interimId) return;
     const json = JSON.stringify({
       sourcePath: p.path,
+      link: p.link,
       transcript: p.transcript,
       merged: p.merged,
       people: p.people,
@@ -535,7 +601,7 @@ class Importer {
   private prepared(): Prepared | null {
     const p = this.phase;
     if (p.name !== "ready" && p.name !== "transcribing" && p.name !== "transcribed") return null;
-    return { path: p.path, probe: p.probe, source: p.source, audio: p.audio };
+    return { path: p.path, probe: p.probe, source: p.source, audio: p.audio, link: p.link };
   }
 
   /** The converted WAV is only needed for this recording; drop it with it. */
@@ -547,6 +613,8 @@ class Importer {
     }
     const prepared = this.prepared();
     if (prepared) void invoke("discard_audio", { path: prepared.audio.wavPath }).catch(() => {});
+    if (this.link) void invoke("discard_link", { path: this.link.path }).catch(() => {});
+    this.link = null;
   }
 
   private async convert(path: string, probe: ProbeResult, track: number): Promise<void> {
@@ -556,7 +624,7 @@ class Importer {
     announce(t("import.converting"));
     try {
       const audio = await invoke<PreparedAudio>("prepare_audio", { source });
-      this.phase = { name: "ready", path, probe, source, audio, error: null };
+      this.phase = { name: "ready", path, probe, source, audio, link: this.link, error: null };
       this.startDetection(audio);
       announce(t("import.ready.title"));
     } catch (error) {
@@ -608,6 +676,20 @@ class Importer {
 export function defaultTranscriptPath(recording: string): string {
   const cut = Math.max(recording.lastIndexOf("/"), recording.lastIndexOf("\\"));
   return `${recording.slice(0, cut + 1)}${fileStem(recording)}.md`;
+}
+
+/** A video title as a file name: no path separators or reserved characters. */
+export function safeFileName(title: string): string {
+  return title
+    .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 120);
+}
+
+/** What to call the recording: the video title for a link, else the file name. */
+export function recordingName(p: { path: string; link?: Fetched | null }): string {
+  return p.link?.title?.trim() || fileName(p.path);
 }
 
 /** Folder and file name, e.g. "Interviews/P07.md". */

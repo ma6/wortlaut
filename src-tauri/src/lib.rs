@@ -7,6 +7,7 @@ mod models;
 mod names;
 mod profiles;
 mod transcribe;
+mod ytdlp;
 
 use std::path::{Path, PathBuf};
 
@@ -93,12 +94,61 @@ fn find_recording(
 }
 
 /// A chosen path if it exists, else the file named `source` next to the .md.
-/// Only the file name of `source` counts, so it cannot point elsewhere.
+/// Only the file name of `source` counts, so it cannot point elsewhere. For
+/// a link (#19) it is the audio kept next to the .md under the same name.
 fn recording_candidate(md_path: &Path, source: Option<&str>, chosen: Option<PathBuf>) -> Option<PathBuf> {
     chosen.filter(|p| p.is_file()).or_else(|| {
-        let name = Path::new(source?).file_name()?;
+        let source = source?;
+        if source.starts_with("http://") || source.starts_with("https://") {
+            let stem = md_path.file_stem()?.to_str()?;
+            let dir = md_path.parent()?;
+            return audio::SUPPORTED_EXTENSIONS
+                .iter()
+                .map(|ext| dir.join(format!("{stem}.{ext}")))
+                .find(|p| p.is_file());
+        }
+        let name = Path::new(source).file_name()?;
         Some(md_path.parent()?.join(name)).filter(|p| p.is_file())
     })
+}
+
+/// Whether yt-dlp is there, and which version (#19).
+#[tauri::command]
+fn ytdlp_status(app: AppHandle) -> Result<ytdlp::ToolStatus, ytdlp::LinkError> {
+    ytdlp::status(&app)
+}
+
+/// Downloads or updates yt-dlp, checked against the release's checksums.
+#[tauri::command]
+async fn ytdlp_install(app: AppHandle) -> Result<ytdlp::ToolStatus, ytdlp::LinkError> {
+    ytdlp::install(&app).await
+}
+
+#[tauri::command]
+fn ytdlp_remove(app: AppHandle) -> Result<(), ytdlp::LinkError> {
+    ytdlp::remove(&app)
+}
+
+/// Downloads the audio of a video link. Emits `link://progress`.
+#[tauri::command]
+async fn fetch_link(app: AppHandle, url: String) -> Result<ytdlp::Fetched, ytdlp::LinkError> {
+    ytdlp::fetch(&app, url).await
+}
+
+#[tauri::command]
+fn cancel_link(app: AppHandle) {
+    ytdlp::cancel(&app);
+}
+
+#[tauri::command]
+fn discard_link(app: AppHandle, path: PathBuf) -> Result<(), ytdlp::LinkError> {
+    ytdlp::discard(&app, &path)
+}
+
+/// Keeps the downloaded audio next to the transcript ("Keep audio").
+#[tauri::command]
+fn keep_link_audio(downloaded: PathBuf, md_path: PathBuf) -> Result<String, ytdlp::LinkError> {
+    ytdlp::keep(&downloaded, &md_path).map(|p| p.to_string_lossy().into_owned())
 }
 
 /// Keeps a check mark in the View menu in step with its setting (#41, #42).
@@ -390,6 +440,7 @@ pub fn run() {
         .manage(diarize::DiarizeState::default())
         .manage(document::WatchState::default())
         .manage(names::NamesState::default())
+        .manage(ytdlp::LinkState::default())
         .setup(|app| {
             // Folders of the old identifier move first (#50), so the main
             // window, created here and not from the config, reads the moved
@@ -403,6 +454,7 @@ pub fn run() {
             whisper_rs::install_logging_hooks();
             // Converted audio from an earlier session is never reused.
             audio::clear_cache(app.handle());
+            ytdlp::clear_cache(app.handle());
 
             // The menu, like the UI, follows the system language (#30).
             let lang = sys_locale_lang();
@@ -451,6 +503,13 @@ pub fn run() {
             set_menu_checked,
             set_menu_language,
             find_recording,
+            ytdlp_status,
+            ytdlp_install,
+            ytdlp_remove,
+            fetch_link,
+            cancel_link,
+            discard_link,
+            keep_link_audio,
             open_about,
             licence_text,
             probe_file,
@@ -509,6 +568,8 @@ mod tests {
         assert_eq!(recording_candidate(&md, Some("missing.m4a"), None), None);
         assert_eq!(recording_candidate(&md, None, Some(audio.clone())), Some(audio.clone()));
         assert_eq!(recording_candidate(&md, None, Some(dir.join("gone.wav"))), None);
+        // A link: the audio kept under the transcript's name (#19).
+        assert_eq!(recording_candidate(&md, Some("https://youtu.be/x"), None), Some(audio.clone()));
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }
