@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import { isTauri, invoke } from "@tauri-apps/api/core";
   import { listen } from "@tauri-apps/api/event";
   import { open as openDialog } from "@tauri-apps/plugin-dialog";
@@ -204,13 +204,14 @@
       announce(t("batch.busy"));
       return;
     }
+    // The start page offers a file, several files or a link (#52).
+    const p = importer.phase;
+    if (p.name === "error" || p.name === "linkError" || (p.name === "transcribed" && !importer.unsaved)) {
+      importer.reset();
+    }
     view = "import";
-    const chosen = await openDialog({
-      multiple: true,
-      directory: false,
-      filters: [{ name: t("import.filterName"), extensions: importer.extensions }],
-    });
-    if (chosen && chosen.length > 0) await openPaths(chosen);
+    await tick();
+    document.querySelector<HTMLElement>("#import-start")?.focus();
   }
 
   async function onSaved(path: string) {

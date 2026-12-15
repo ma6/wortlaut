@@ -343,14 +343,14 @@ gelesen; nur eigene Begriffe werden dort unter `pseudonyms:` gespeichert.
 
 Gespeicherte Transkripte öffnet `TranscriptEditor.svelte`: links der Text in
 Milkdown (`MarkdownEditor.svelte`), ohne Werkzeugleiste, rechts die
-Seitenleiste „Angaben“ (Titel, Aufnahme, Interview, Personen). Beide scrollen
+Seitenleiste „Details“ (Titel, Aufnahme, Interview, Personen). Beide scrollen
 für sich. Die `.md` ist immer die maßgebliche Fassung.
 
-- **Angaben (#41):** `detailsOpen` in `settings.json` blendet sie ein und
-  aus, per Button in der Leiste oben oder „Darstellung → Angaben
+- **Details (#41, #52):** `detailsOpen` in `settings.json` blendet sie ein und
+  aus, per Button in der Leiste oben oder „Darstellung → Details
   einblenden“ (`CheckMenuItem`, `menu://details`). Den Haken hält das
   Hauptfenster über `set_menu_checked` synchron. Unter 46rem Breite
-  (Container Query) stehen die Angaben über dem Text, beides scrollt
+  (Container Query) stehen die Details über dem Text, beides scrollt
   gemeinsam.
 - **Quelltext (#42):** `editorView` (`formatted`/`source`) wählt zwischen
   Milkdown und `SourceEditor.svelte` (wachsende `textarea`, nur der Text
@@ -370,7 +370,7 @@ für sich. Die `.md` ist immer die maßgebliche Fassung.
   Tastendruck. Ein geleerter Name kommt zurück, Tippen darin bleibt fett.
   Der Quelltext macht dasselbe zeilenweise (`headLineAt`,
   `headNameOfLine`, `setHeadName`). `session.renameByName` führt es auf
-  `rename(index, neu)` zurück: Front-Matter, Angaben und alle Köpfe; der
+  `rename(index, neu)` zurück: Front-Matter, Details und alle Köpfe; der
   Name einer anderen Person führt beide zusammen.
 
 - **Treue:** `src/lib/document/frontmatter.ts` trennt das Front-Matter ab
@@ -589,7 +589,7 @@ nur den gewählten. `open_settings` nimmt optional `section`
 Der Import springt so bei fehlendem Modell zu „Modelle“.
 
 **Darstellung (#39):** `transcriptZoom` (0,8 bis 2, `src/lib/zoom.ts`) setzt
-CSS `zoom` um den Editortext; die Angaben behalten ihre Größe. Das Menü „Darstellung“
+CSS `zoom` um den Editortext; die Details behalten ihre Größe. Das Menü „Darstellung“
 schickt `menu://zoom` (`in`/`out`/`reset`) ans Hauptfenster. Weil ⌘= auf
 deutschen Tastaturen ⇧ braucht, fängt das Hauptfenster ⌘+/⌘=/⌘−/⌘0 auch
 selbst ab; eine zweite Aktion innerhalb von 80 ms wird verworfen, falls

@@ -170,7 +170,7 @@
         <h1 id="import-title">{t("main.empty.title")}</h1>
         <p class="text-secondary">{t("main.empty.text")}</p>
       {/if}
-      <button class="button button--primary" type="button" onclick={chooseFile}>{t("import.choose")}</button>
+      <button id="import-start" class="button button--primary" type="button" onclick={chooseFile}>{t("import.choose")}</button>
       <p class="text-secondary hint">{t("import.dropHint")}</p>
       <p class="text-secondary hint">
         {t("import.formats", { formats: formatList(importer.extensions, i18n.locale) })}

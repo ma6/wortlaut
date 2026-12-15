@@ -5,7 +5,7 @@
   "sidebar": {
     "title": "Transcripts",
     "empty": "No transcripts yet. They appear here once you save one.",
-    "new": "New Recording…",
+    "new": "New Transcript",
     "moved": "{name} at position {position} of {total}",
     "reorderHint": "Drag to sort, or use Option and the arrow keys.",
     "remove": "Remove {name} from the list",
@@ -535,7 +535,7 @@
     "cancel": "Cancel",
     "close": "Close batch",
     "open": "Open",
-    "busy": "A batch is running. You can open new recordings once it is done or cancelled.",
+    "busy": "A batch is running. You can start new transcripts once it is done or cancelled.",
     "importBusy": "A single transcription is running. Start the batch when it is done.",
     "started": "Batch started: {count} recordings.",
     "started_one": "Batch started: {count} recording.",

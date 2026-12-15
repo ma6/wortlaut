@@ -5,7 +5,7 @@
   "sidebar": {
     "title": "Transkripte",
     "empty": "Noch keine Transkripte. Sie erscheinen hier, sobald du eins speicherst.",
-    "new": "Neue Aufnahme …",
+    "new": "Neues Transkript",
     "moved": "{name} an Position {position} von {total}",
     "reorderHint": "Zum Sortieren ziehen oder Wahltaste und Pfeiltasten nutzen.",
     "remove": "{name} aus der Liste entfernen",
@@ -464,8 +464,8 @@
       "save": "Die Änderungen ließen sich nicht speichern ({detail}). Sie bleiben hier erhalten. Versuch es noch einmal."
     },
     "details": {
-      "toggle": "Angaben",
-      "label": "Angaben zum Transkript"
+      "toggle": "Details",
+      "label": "Details zum Transkript"
     },
     "view": {
       "label": "Ansicht des Texts",
@@ -535,7 +535,7 @@
     "cancel": "Abbrechen",
     "close": "Stapel schließen",
     "open": "Öffnen",
-    "busy": "Ein Stapel läuft gerade. Neue Aufnahmen kannst du öffnen, wenn er fertig ist oder du ihn abbrichst.",
+    "busy": "Ein Stapel läuft gerade. Neue Transkripte kannst du anlegen, wenn er fertig ist oder du ihn abbrichst.",
     "importBusy": "Gerade läuft eine einzelne Transkription. Starte den Stapel, wenn sie fertig ist.",
     "started": "Stapel gestartet: {count} Aufnahmen.",
     "started_one": "Stapel gestartet: {count} Aufnahme.",

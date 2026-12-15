@@ -1,7 +1,7 @@
 //! Native application menu, localized for the UI languages (de, en).
 //!
 //! macOS gets the usual app menu (About, Settings … ⌘,, Services, Hide, Quit)
-//! and a File menu with Open and New Recording. Windows and Linux put Settings
+//! and a File menu with Open and New Transcript. Windows and Linux put Settings
 //! and Quit into the File menu instead, so the menu follows each platform's
 //! convention.
 
@@ -103,7 +103,7 @@ pub fn labels(lang: Lang) -> Labels {
             about: concat!("Über ", app_name!()),
             settings: "Einstellungen …",
             open: "Öffnen …",
-            new_recording: "Neue Aufnahme …",
+            new_recording: "Neues Transkript",
             pseudonymise: "Pseudonymisierte Fassung speichern …",
             export: "Exportieren …",
             services: "Dienste",
@@ -123,7 +123,7 @@ pub fn labels(lang: Lang) -> Labels {
             zoom_in: "Vergrößern",
             zoom_out: "Verkleinern",
             actual_size: "Originalgröße",
-            show_details: "Angaben einblenden",
+            show_details: "Details einblenden",
             show_source: "Quelltext anzeigen",
             playback: "Wiedergabe",
             play_toggle: "Abspielen/Anhalten",
@@ -139,7 +139,7 @@ pub fn labels(lang: Lang) -> Labels {
             about: concat!("About ", app_name!()),
             settings: "Settings…",
             open: "Open…",
-            new_recording: "New Recording…",
+            new_recording: "New Transcript",
             pseudonymise: "Save Pseudonymised Version…",
             export: "Export…",
             services: "Services",
@@ -343,7 +343,7 @@ mod tests {
             assert_eq!(id.strip_prefix("zoom:"), Some(action));
         }
         assert_eq!(labels(Lang::De).actual_size, "Originalgröße");
-        assert_eq!(labels(Lang::De).show_details, "Angaben einblenden");
+        assert_eq!(labels(Lang::De).show_details, "Details einblenden");
         assert_eq!(labels(Lang::En).show_source, "Show Source");
         assert!(CHECK_IDS.contains(&DETAILS_ID) && CHECK_IDS.contains(&SOURCE_ID));
     }
@@ -366,9 +366,11 @@ mod tests {
         // An ellipsis signals that a further step follows (Dessau writing rule).
         for lang in [Lang::De, Lang::En] {
             let l = labels(lang);
-            for label in [l.settings, l.open, l.new_recording, l.pseudonymise, l.export] {
+            for label in [l.settings, l.open, l.pseudonymise, l.export] {
                 assert!(label.ends_with('…'), "{label}");
             }
+            // No dialog follows: it shows the start page (#52).
+            assert!(!l.new_recording.ends_with('…'));
         }
     }
 }

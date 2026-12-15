@@ -56,8 +56,8 @@ Installing with Homebrew is planned.
 
    Then click **Finish setup**. You can change both later in **Settings**
    (⌘,).
-2. **Open a recording.** Click **New Recording…** (⌘N) or drag the file
-   into the window. If a video has several audio tracks, choose the one with the
+2. **Open a recording.** Click **New Transcript** (⌘N), then **Choose
+   file…**, drag the file into the window, or paste a link. If a video has several audio tracks, choose the one with the
    interview. For several recordings, see
    [Several recordings at once](#several-recordings-at-once).
 3. **Check the settings for this recording.** They come from a

@@ -110,7 +110,7 @@ auftauchen.
 | Aufnahmedatum | recording date | Tag der Aufnahme, vorbelegt aus der Datei |
 | Einrichtung | setup | was beim ersten Start passiert: Modelle laden, Eingabesprachen wählen |
 | Fassung | version | der Stand eines Transkripts, z. B. „Fassung aus der Datei“ bei einem Konflikt |
-| Neue Aufnahme | new recording | Menü und Seitenleiste: eine Aufnahme zum Transkribieren wählen |
+| Neues Transkript | new transcript | Menü und Seitenleiste: Startseite, dort Datei, mehrere Dateien oder Link wählen |
 | Öffnen | open | Menü „Ablage“: Aufnahme oder Transkript öffnen |
 | Profil | profile | gespeicherte Sammlung von Optionen; „Standard“ ist vorinstalliert und nicht löschbar |
 | geändert | changed | Markierung: Wert weicht für diese Aufnahme vom Profil ab |
@@ -121,7 +121,7 @@ auftauchen.
 | Weitere Optionen | more options | aufklappbarer Bereich vor dem Transkribieren |
 | Darstellung | appearance / view | Bereich der Einstellungen (Farbschema, Sprache, Schrift, Zoom) und Menü für die Ansicht des Transkripts |
 | Farbschema | colour scheme | System, Hell oder Dunkel |
-| Angaben | details | Seitenleiste im Editor: Titel, Aufnahme, Interview, Personen; Menü „Angaben einblenden“ |
+| Details | details | Seitenleiste im Editor: Titel, Aufnahme, Interview, Personen; Menü „Details einblenden“ |
 | Formatiert | formatted | Ansicht des Texts im Editor mit Formatierung |
 | Quelltext | source | Ansicht des Texts als Markdown, ohne Front-Matter; Menü „Quelltext anzeigen“ |
 | Wiedergabe | playback | Anhören der Aufnahme ab einem Zeitstempel; Menü „Wiedergabe“ |
