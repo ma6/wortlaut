@@ -111,7 +111,8 @@ Bis 0.1.x hieß die Kennung `me.ma6.wortlaut` (#50). Beim Start zieht
 `src-tauri/src/migrate.rs` App-Daten (Modelle, Profile, `settings.json`)
 und Cache in die neuen Ordner um, wenn es dort noch nichts gibt. Damit das
 vor dem ersten Lesen der Einstellungen passiert, legt `setup` das
-Hauptfenster selbst an (`"create": false` in `tauri.conf.json`). Ältere
+Hauptfenster selbst an (`"create": false` in `tauri.conf.json` und
+`tauri.macos.conf.json`, das die Fensterliste ganz ersetzt). Ältere
 Daten unter `me.ma6.text-transcription` (vor #28) zieht die App nicht um.
 
 - Katalog mit URL, Größe, SHA-256 und Lizenz: `src-tauri/src/models.rs`
