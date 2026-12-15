@@ -526,6 +526,7 @@ mod tests {
             language: Some("de".into()),
             duration_seconds: 60.0,
             segments: vec![Segment {
+                language: None,
                 start: words.first().map_or(0.0, |w| w.start),
                 end: words.last().map_or(0.0, |w| w.end),
                 text: words

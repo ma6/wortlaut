@@ -96,7 +96,11 @@ fn find_recording(
 /// A chosen path if it exists, else the file named `source` next to the .md.
 /// Only the file name of `source` counts, so it cannot point elsewhere. For
 /// a link (#19) it is the audio kept next to the .md under the same name.
-fn recording_candidate(md_path: &Path, source: Option<&str>, chosen: Option<PathBuf>) -> Option<PathBuf> {
+fn recording_candidate(
+    md_path: &Path,
+    source: Option<&str>,
+    chosen: Option<PathBuf>,
+) -> Option<PathBuf> {
     chosen.filter(|p| p.is_file()).or_else(|| {
         let source = source?;
         if source.starts_with("http://") || source.starts_with("https://") {
@@ -260,6 +264,29 @@ async fn detect_language(
     allowed: Vec<String>,
 ) -> Result<transcribe::Detection, transcribe::TranscribeError> {
     transcribe::detect_language(&app, wav_path, model, allowed).await
+}
+
+/// Transcribes regions of one language each (#27). Emits `transcribe://progress`.
+#[tauri::command]
+async fn transcribe_regions(
+    app: AppHandle,
+    wav_path: std::path::PathBuf,
+    regions: Vec<transcribe::Region>,
+    model: String,
+) -> Result<transcribe::Transcript, transcribe::TranscribeError> {
+    transcribe::transcribe_regions(&app, wav_path, regions, model).await
+}
+
+/// Detects the language of some stretches together, e.g. one person (#27).
+#[tauri::command]
+async fn detect_language_in(
+    app: AppHandle,
+    wav_path: std::path::PathBuf,
+    ranges: Vec<(f64, f64)>,
+    model: String,
+    allowed: Vec<String>,
+) -> Result<transcribe::Detection, transcribe::TranscribeError> {
+    transcribe::detect_language_in(&app, wav_path, ranges, model, allowed).await
 }
 
 /// All language codes whisper can recognise.
@@ -535,6 +562,8 @@ pub fn run() {
             discard_interim,
             speaker_sample,
             detect_language,
+            detect_language_in,
+            transcribe_regions,
             whisper_languages,
             supported_extensions,
             system_locale,
@@ -562,14 +591,29 @@ mod tests {
         let md = dir.join("interview.md");
         let audio = dir.join("interview.m4a");
         std::fs::write(&audio, b"x").unwrap();
-        assert_eq!(recording_candidate(&md, Some("interview.m4a"), None), Some(audio.clone()));
+        assert_eq!(
+            recording_candidate(&md, Some("interview.m4a"), None),
+            Some(audio.clone())
+        );
         // Only the file name counts.
-        assert_eq!(recording_candidate(&md, Some("/elsewhere/interview.m4a"), None), Some(audio.clone()));
+        assert_eq!(
+            recording_candidate(&md, Some("/elsewhere/interview.m4a"), None),
+            Some(audio.clone())
+        );
         assert_eq!(recording_candidate(&md, Some("missing.m4a"), None), None);
-        assert_eq!(recording_candidate(&md, None, Some(audio.clone())), Some(audio.clone()));
-        assert_eq!(recording_candidate(&md, None, Some(dir.join("gone.wav"))), None);
+        assert_eq!(
+            recording_candidate(&md, None, Some(audio.clone())),
+            Some(audio.clone())
+        );
+        assert_eq!(
+            recording_candidate(&md, None, Some(dir.join("gone.wav"))),
+            None
+        );
         // A link: the audio kept under the transcript's name (#19).
-        assert_eq!(recording_candidate(&md, Some("https://youtu.be/x"), None), Some(audio.clone()));
+        assert_eq!(
+            recording_candidate(&md, Some("https://youtu.be/x"), None),
+            Some(audio.clone())
+        );
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

@@ -58,6 +58,10 @@ pub struct Segment {
     pub text: String,
     pub no_speech_probability: f32,
     pub words: Vec<Word>,
+    /// Set when the recording was transcribed in regions of one language
+    /// each (#27); None for a single run.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub language: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -155,6 +159,162 @@ pub async fn transcribe<R: Runtime>(
         .expect("lock")
         .take();
     result
+}
+
+// --- Regions of one language each (#27) ------------------------------------
+
+/// A stretch of the recording with its language and prompt.
+#[derive(Debug, Clone, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Region {
+    pub start: f64,
+    pub end: f64,
+    pub language: String,
+    #[serde(default)]
+    pub prompt: Option<String>,
+}
+
+/// Sample range of a stretch in seconds, clamped to the recording.
+pub fn sample_range(start: f64, end: f64, len: usize) -> std::ops::Range<usize> {
+    let at = |t: f64| ((t.max(0.0) * f64::from(SAMPLE_RATE)) as usize).min(len);
+    let (a, b) = (at(start), at(end));
+    a..b.max(a)
+}
+
+/// Moves the times of a region's transcript to the whole recording.
+pub fn shift(segments: &mut [Segment], offset: f64, language: &str) {
+    for segment in segments {
+        segment.start += offset;
+        segment.end += offset;
+        segment.language = Some(language.to_string());
+        for word in &mut segment.words {
+            word.start += offset;
+            word.end += offset;
+        }
+    }
+}
+
+/// The language spoken longest over the regions.
+pub fn main_language(regions: &[Region]) -> Option<String> {
+    let mut time: Vec<(String, f64)> = Vec::new();
+    for r in regions {
+        match time.iter_mut().find(|(l, _)| *l == r.language) {
+            Some((_, t)) => *t += r.end - r.start,
+            None => time.push((r.language.clone(), r.end - r.start)),
+        }
+    }
+    time.into_iter()
+        .max_by(|a, b| a.1.total_cmp(&b.1))
+        .map(|(l, _)| l)
+}
+
+/// Transcribes each region in its language. Emits `transcribe://progress`
+/// over the whole length; cancelled like `transcribe`.
+pub async fn transcribe_regions<R: Runtime>(
+    app: &AppHandle<R>,
+    wav_path: PathBuf,
+    regions: Vec<Region>,
+    model: String,
+) -> Result<Transcript, TranscribeError> {
+    let model_path = installed_model_path(app, &model)?;
+    let cancel = Arc::new(AtomicBool::new(false));
+    {
+        let state = app.state::<TranscribeState>();
+        let mut running = state.running.lock().expect("lock");
+        if running.is_some() {
+            return Err(TranscribeError::AlreadyRunning);
+        }
+        *running = Some(cancel.clone());
+    }
+
+    let worker_app = app.clone();
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        let ctx = cached_context(&worker_app, &model, &model_path)?;
+        let samples = read_wav(&wav_path)?;
+        let total: f64 = regions
+            .iter()
+            .map(|r| (r.end - r.start).max(0.0))
+            .sum::<f64>()
+            .max(0.001);
+        let mut done = 0.0;
+        let mut segments = Vec::new();
+        for region in &regions {
+            let range = sample_range(region.start, region.end, samples.len());
+            let length = (region.end - region.start).max(0.0);
+            // Under a tenth of a second there is nothing to recognise.
+            if range.len() < (SAMPLE_RATE / 10) as usize {
+                done += length;
+                continue;
+            }
+            let options = Options {
+                model: model.clone(),
+                language: Some(region.language.clone()),
+                prompt: region.prompt.clone(),
+            };
+            let emitter = worker_app.clone();
+            let before = done;
+            let part = run(
+                &ctx,
+                &samples[range],
+                &options,
+                cancel.clone(),
+                move |ratio| {
+                    let _ = emitter.emit(
+                        PROGRESS_EVENT,
+                        ProgressEvent {
+                            ratio: ((before + ratio * length) / total).min(1.0),
+                        },
+                    );
+                },
+            )?;
+            let mut part_segments = part.segments;
+            shift(&mut part_segments, region.start, &region.language);
+            segments.extend(part_segments);
+            done += length;
+        }
+        Ok(Transcript {
+            model: model.clone(),
+            language: main_language(&regions),
+            duration_seconds: samples.len() as f64 / f64::from(SAMPLE_RATE),
+            segments,
+        })
+    })
+    .await
+    .unwrap_or_else(|e| Err(TranscribeError::Failed(e.to_string())));
+
+    app.state::<TranscribeState>()
+        .running
+        .lock()
+        .expect("lock")
+        .take();
+    result
+}
+
+/// Detects the language of some stretches together, e.g. everything one
+/// person says (#27).
+pub async fn detect_language_in<R: Runtime>(
+    app: &AppHandle<R>,
+    wav_path: PathBuf,
+    ranges: Vec<(f64, f64)>,
+    model: String,
+    allowed: Vec<String>,
+) -> Result<Detection, TranscribeError> {
+    let model_path = installed_model_path(app, &model)?;
+    let worker_app = app.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let ctx = cached_context(&worker_app, &model, &model_path)?;
+        let samples = read_wav(&wav_path)?;
+        let joined: Vec<f32> = ranges
+            .iter()
+            .flat_map(|(a, b)| samples[sample_range(*a, *b, samples.len())].iter().copied())
+            .collect();
+        if joined.is_empty() {
+            return Ok(combine(&[], &allowed));
+        }
+        detect(&ctx, &joined, &allowed)
+    })
+    .await
+    .unwrap_or_else(|e| Err(TranscribeError::Failed(e.to_string())))
 }
 
 // --- Language detection ----------------------------------------------------
@@ -438,6 +598,7 @@ pub fn run(
             text,
             no_speech_probability: segment.no_speech_probability(),
             words: group_words(&tokens),
+            language: None,
         });
     }
 
@@ -695,13 +856,98 @@ mod tests {
         let _ = std::fs::remove_file(path);
     }
 
+    #[test]
+    fn regions_map_to_samples_and_times() {
+        assert_eq!(sample_range(1.0, 2.5, 100_000), 16_000..40_000);
+        assert_eq!(sample_range(-1.0, 10.0, 32_000), 0..32_000);
+        assert_eq!(sample_range(3.0, 2.0, 100_000), 48_000..48_000);
+
+        let mut segments = vec![Segment {
+            start: 0.5,
+            end: 1.5,
+            text: "Hallo".into(),
+            no_speech_probability: 0.0,
+            words: vec![Word {
+                start: 0.5,
+                end: 1.0,
+                text: "Hallo".into(),
+                probability: 0.9,
+            }],
+            language: None,
+        }];
+        shift(&mut segments, 10.0, "de");
+        assert_eq!((segments[0].start, segments[0].end), (10.5, 11.5));
+        assert_eq!(segments[0].words[0].start, 10.5);
+        assert_eq!(segments[0].language.as_deref(), Some("de"));
+
+        let region = |start: f64, end: f64, language: &str| Region {
+            start,
+            end,
+            language: language.into(),
+            prompt: None,
+        };
+        let regions = [
+            region(0.0, 5.0, "de"),
+            region(5.0, 9.0, "en"),
+            region(9.0, 12.0, "en"),
+        ];
+        assert_eq!(main_language(&regions).as_deref(), Some("en"));
+        assert_eq!(main_language(&[]), None);
+    }
+
+    /// testdata/mixed-interview.wav (scripts/fetch-testdata.sh): 20 s blocks,
+    /// German first, then English, six in all. Each block is detected in its
+    /// language. `cargo test --lib mixed -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn detects_the_language_of_each_block_in_a_mixed_recording() {
+        let home = std::env::var("HOME").unwrap();
+        let models =
+            PathBuf::from(home).join("Library/Application Support/com.martin-gude.wortlaut/models");
+        let spec = models::spec("large-v3-turbo").unwrap();
+        let ctx = load_context(&models.join(spec.file_name)).unwrap();
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../testdata");
+        let samples = read_wav(&root.join("mixed-interview.wav")).unwrap();
+        let allowed = vec!["de".to_string(), "en".to_string()];
+        let mut found = Vec::new();
+        for block in 0..6 {
+            let range = sample_range(
+                block as f64 * 20.0,
+                (block + 1) as f64 * 20.0,
+                samples.len(),
+            );
+            let detection = detect(&ctx, &samples[range], &allowed).unwrap();
+            let expected = if block % 2 == 0 { "de" } else { "en" };
+            println!(
+                "block {block}: {:?} {:?}",
+                detection.language,
+                detection
+                    .probabilities
+                    .iter()
+                    .map(|l| (l.code.as_str(), l.probability))
+                    .collect::<Vec<_>>()
+            );
+            let confidence = detection.probabilities.first().map_or(0.0, |l| l.probability);
+            found.push((detection.language, expected, confidence));
+        }
+        // Block 2 is German with many English words ("Heavy Metal Band") and
+        // comes out unsure. The import only switches a region's language at
+        // 0.8 or more, so only confident results have to be right.
+        let confident: Vec<_> = found.iter().filter(|(_, _, c)| *c >= 0.8).collect();
+        assert!(confident.len() >= 4, "too few confident blocks: {found:?}");
+        for (language, expected, _) in confident {
+            assert_eq!(language.as_deref(), Some(*expected));
+        }
+    }
+
     /// Needs a downloaded model and testdata (`scripts/fetch-testdata.sh`):
     /// `cargo test --release -- --ignored transcribes_testdata --nocapture`
     #[test]
     #[ignore]
     fn transcribes_testdata() {
         let home = std::env::var("HOME").unwrap();
-        let models = PathBuf::from(home).join("Library/Application Support/com.martin-gude.wortlaut/models");
+        let models =
+            PathBuf::from(home).join("Library/Application Support/com.martin-gude.wortlaut/models");
         let model = std::env::var("TT_MODEL").unwrap_or_else(|_| "large-v3-turbo".into());
         let spec = models::spec(&model).unwrap();
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../testdata");
