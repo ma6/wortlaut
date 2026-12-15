@@ -133,6 +133,7 @@
 
 <div
   class="editor selectable"
+  class:editor--playable={onplay !== undefined}
   style:--transcript-font="var(--font-transcript-{settings.transcriptFont})"
   bind:this={root}
 ></div>
@@ -152,7 +153,7 @@
   }
 
   /* A click plays the recording from there (#25). */
-  .editor :global(.timestamp) {
+  .editor--playable :global(.timestamp) {
     cursor: pointer;
   }
 

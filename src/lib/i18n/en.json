@@ -485,7 +485,8 @@
     "preparing": "Preparing the recording…",
     "notFound": "The recording is not next to the transcript. Choose it once.",
     "choose": "Choose the recording of this transcript",
-    "failed": "The recording can’t be played."
+    "failed": "The recording can’t be played.",
+    "pseudonymized": "A pseudonymised version has no playback."
   },
   "exportFormats": {
     "srt": "SRT subtitles",

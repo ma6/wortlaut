@@ -93,6 +93,7 @@ export class DocumentSession {
     language: null,
     model: null,
     speakers: [],
+    pseudonymized: false,
   });
   saveState = $state<SaveState>("saved");
   saveError = $state<string | null>(null);

@@ -29,6 +29,12 @@ describe("FrontMatter", () => {
     expect(meta.title).toBeTruthy();
     expect(meta.speakers.length).toBeGreaterThan(0);
     expect(meta.speakers[0].talkTime).toMatch(/^\d\d:\d\d:\d\d$/);
+    expect(meta.pseudonymized).toBe(false);
+  });
+
+  it("knows a pseudonymised copy", () => {
+    const text = ["---", "title: P07", "pseudonymized: true", "---", "", "Text", ""].join("\n");
+    expect(FrontMatter.parse(text).meta().pseudonymized).toBe(true);
   });
 
   it("keeps comments, order, unknown keys and quoting when changing a value", () => {

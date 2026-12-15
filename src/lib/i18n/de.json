@@ -485,7 +485,8 @@
     "preparing": "Aufnahme wird vorbereitet …",
     "notFound": "Die Aufnahme liegt nicht neben dem Transkript. Wähle sie einmal aus.",
     "choose": "Aufnahme zum Transkript wählen",
-    "failed": "Die Aufnahme lässt sich nicht abspielen."
+    "failed": "Die Aufnahme lässt sich nicht abspielen.",
+    "pseudonymized": "Die pseudonymisierte Fassung hat keine Wiedergabe."
   },
   "exportFormats": {
     "srt": "SRT-Untertitel",

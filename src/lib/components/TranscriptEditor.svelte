@@ -38,7 +38,12 @@
   }
 
   // Playback of the recording (#25): the player follows the open transcript.
+  // A pseudonymised copy has none; its recording may be deleted on purpose.
   $effect(() => {
+    if (session.meta.pseudonymized) {
+      player.setContext(null);
+      return;
+    }
     player.setContext({
       mdPath: session.path,
       source: session.meta.source,
@@ -178,7 +183,7 @@
               label={t("editor.text")}
               onchange={(md) => session.onBodyChange(md)}
               onrename={(from, to) => session.renameByName(from, to)}
-              onplay={(seconds) => void player.playFrom(seconds)}
+              onplay={session.meta.pseudonymized ? undefined : (seconds) => void player.playFrom(seconds)}
             />
           {/if}
         </div>

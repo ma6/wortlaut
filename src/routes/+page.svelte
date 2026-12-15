@@ -39,7 +39,9 @@
         if (view === "editor") editor?.openExport();
       }),
       listen<PlaybackAction>("menu://playback", (event) => {
-        if (view === "editor") void player.action(event.payload);
+        if (view !== "editor") return;
+        if (session?.meta.pseudonymized) announce(t("playback.pseudonymized"));
+        else void player.action(event.payload);
       }),
       listen("menu://details", () => void setSetting("detailsOpen", !settings.detailsOpen)),
       listen("menu://source", () =>

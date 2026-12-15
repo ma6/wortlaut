@@ -202,9 +202,12 @@ back and forward, **Play from timestamp** (at the cursor), and the time.
 | ⌥⌘← / ⌥⌘→ | Back / forward 5 seconds |
 
 Wortlaut looks for the recording next to the transcript, under the file
-name in `source`. If it is somewhere else, or the transcript is a
-pseudonymised version without `source`, you choose it once; Wortlaut
+name in `source`. If it is somewhere else, you choose it once; Wortlaut
 remembers it on this Mac, not in the file.
+
+A pseudonymised version has no playback: it has no `source`, and the
+recording would bring the real voices and names back. So you can delete the
+original recordings and keep working with the pseudonymised version.
 
 ## Pseudonymising
 
@@ -224,7 +227,8 @@ opens right after the first save.
   (`pseudonyms:`) for next time.
 - Wortlaut saves a **copy** (`…-pseudonym.md`). Your transcript keeps the
   names. The copy has no `source` file name, a neutral title if the old
-  one had names in it, and `pseudonymized: true`.
+  one had names in it, and `pseudonymized: true`. It has no playback (see
+  [Listening to the recording](#listening-to-the-recording)).
 - **The search does not find every name.** Nicknames, misrecognised names
   or details like “my boss in Hamburg” can remain. Read the copy before you
   pass it on.

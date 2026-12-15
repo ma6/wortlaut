@@ -63,6 +63,8 @@ export interface Meta extends Interview {
   language: string | null;
   model: string | null;
   speakers: Speaker[];
+  /** A pseudonymised copy (#12): it has no playback (#25). */
+  pseudonymized: boolean;
 }
 
 export class FrontMatter {
@@ -102,6 +104,7 @@ export class FrontMatter {
       duration: str(["duration"]),
       language: str(["language"]),
       model: str(["transcription", "model"]),
+      pseudonymized: this.doc.get("pseudonymized") === true,
       speakers: this.speakerItems().map((_, i) => {
         const role = str(["speakers", i, "role"]);
         const share = this.doc.getIn(["speakers", i, "talk_share"]);
