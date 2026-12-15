@@ -115,12 +115,6 @@
     margin: 0 0 var(--space-4);
   }
 
-  .editor :global(.ProseMirror:focus-visible) {
-    outline: var(--focus-width) solid var(--focus-ring);
-    outline-offset: var(--space-2);
-    border-radius: var(--radius-sm);
-  }
-
   .editor :global(.timestamp),
   .editor :global(.pause) {
     font-family: var(--font-mono);

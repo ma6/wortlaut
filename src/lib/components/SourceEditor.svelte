@@ -107,10 +107,4 @@
     overflow-wrap: anywhere;
     outline: none;
   }
-
-  .source:focus-visible {
-    outline: var(--focus-width) solid var(--focus-ring);
-    outline-offset: var(--space-2);
-    border-radius: var(--radius-sm);
-  }
 </style>
