@@ -454,6 +454,9 @@ src-tauri/               Rust-Kern
 - Komponenten verwenden nur die semantischen Variablen aus
   `src/lib/styles/tokens.css` (`--surface`, `--text`, `--accent`,
   `--space-*` …), nie feste Werte.
+- Akzentfarbe: `--accent` nur für Flächen mit `--accent-text` darauf
+  (abgedunkelt für weiße Schrift), `--accent-ink` für Text, Links und
+  Linien auf Fenster und Flächen (im Dunkelmodus aufgehellt, #45).
 - Jede Plattform hat eine eigene Theme-Datei mit hell und dunkel:
   `platform/macos.css` jetzt, `windows.css` und `linux.css` später (#20, #21).
   `data-platform` und `data-theme` am `<html>` wählen die Werte aus.

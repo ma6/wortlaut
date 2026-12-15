@@ -72,8 +72,8 @@
   --accent: #0a5fc2;
   --accent-text: #ffffff;
   --focus-ring: #0a5fc2;
-  /* Link text on window and surfaces, at least 4.5:1. */
-  --link: #0a5fc2;
+  /* Accent as text or line on window and surfaces, at least 4.5:1. */
+  --accent-ink: #0a5fc2;
   --selection: #cfe0f7;
   --status-success: #1b7a35;
   --status-warning: #8a5a00;
@@ -94,7 +94,7 @@
   --accent: #1a6fd1;
   --accent-text: #ffffff;
   --focus-ring: #6aaef5;
-  --link: #6aaef5;
+  --accent-ink: #6aaef5;
   --selection: #1f4a7a;
   --status-success: #5fd07a;
   --status-warning: #f2b544;

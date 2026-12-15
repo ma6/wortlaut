@@ -142,7 +142,7 @@
   }
 
   .links a {
-    color: var(--link);
+    color: var(--accent-ink);
   }
 
   .links span {

@@ -628,8 +628,8 @@
     place-items: center;
     font-size: var(--font-size-lg);
     font-weight: var(--font-weight-semibold);
-    color: var(--accent);
-    border: 2px dashed var(--accent);
+    color: var(--accent-ink);
+    border: 2px dashed var(--accent-ink);
     border-radius: var(--radius-lg);
     background: color-mix(in srgb, var(--surface) 85%, transparent);
     pointer-events: none;

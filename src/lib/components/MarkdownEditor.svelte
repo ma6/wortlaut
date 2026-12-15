@@ -133,7 +133,7 @@
   }
 
   .editor :global(.ProseMirror-selectednode) {
-    outline: var(--border-width) solid var(--accent);
+    outline: var(--border-width) solid var(--accent-ink);
     border-radius: var(--radius-sm);
   }
 

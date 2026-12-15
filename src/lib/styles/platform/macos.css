@@ -40,7 +40,7 @@
   --accent: color-mix(in srgb, AccentColor 82%, black);
   --accent-text: #ffffff;
   --focus-ring: color-mix(in srgb, AccentColor 70%, transparent);
-  --link: color-mix(in srgb, AccentColor 82%, black);
+  --accent-ink: color-mix(in srgb, AccentColor 82%, black);
   --selection: color-mix(in srgb, AccentColor 22%, white);
 }
 
@@ -58,8 +58,8 @@
   --accent: color-mix(in srgb, AccentColor 72%, black);
   --accent-text: #ffffff;
   --focus-ring: color-mix(in srgb, AccentColor 75%, transparent);
-  /* Links are text on a dark ground: lightened, not darkened. */
-  --link: color-mix(in srgb, AccentColor 60%, white);
+  /* Accent as text or line on a dark ground: lightened, not darkened. */
+  --accent-ink: color-mix(in srgb, AccentColor 60%, white);
   --selection: color-mix(in srgb, AccentColor 35%, black);
 }
 
@@ -68,13 +68,13 @@
   :root[data-platform="macos"] {
     --accent: #0062cc;
     --focus-ring: #0062cc99;
-    --link: #0062cc;
+    --accent-ink: #0062cc;
     --selection: #cce0ff;
   }
   :root[data-platform="macos"][data-theme="dark"] {
     --accent: #0a60c0;
     --focus-ring: #409cffaa;
-    --link: #409cff;
+    --accent-ink: #409cff;
     --selection: #1c4a80;
   }
 }
