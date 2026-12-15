@@ -119,7 +119,8 @@ auftauchen.
 | Geglättet | smoothed | Modus: Füllwörter werden beim Speichern entfernt |
 | Füllwort | filler word | „äh“, „ähm“, „uh“, „um“ und Ähnliches |
 | Weitere Optionen | more options | aufklappbarer Bereich vor dem Transkribieren |
-| Darstellung | appearance / view | Bereich der Einstellungen und Menü für Zoom und Schrift des Transkripts |
+| Darstellung | appearance / view | Bereich der Einstellungen (Farbschema, Sprache, Schrift, Zoom) und Menü für die Ansicht des Transkripts |
+| Farbschema | colour scheme | System, Hell oder Dunkel |
 | Angaben | details | Seitenleiste im Editor: Titel, Aufnahme, Interview, Personen; Menü „Angaben einblenden“ |
 | Formatiert | formatted | Ansicht des Texts im Editor mit Formatierung |
 | Quelltext | source | Ansicht des Texts als Markdown, ohne Front-Matter; Menü „Quelltext anzeigen“ |
@@ -137,4 +138,4 @@ auftauchen.
 | Eingabesprache | input language | die Sprache, die in der Aufnahme gesprochen wird |
 | Erkannte Sprache | detected language | die Eingabesprache, die die App selbst bestimmt hat |
 | Automatisch erkennen | detect automatically | die App bestimmt die Eingabesprache aus Stichproben der Aufnahme |
-| Sprache der Oberfläche | interface language | die Sprache der App selbst; folgt dem System |
+| Sprache der Oberfläche | interface language | die Sprache der App selbst; Standard „System“, unter Darstellung wählbar |

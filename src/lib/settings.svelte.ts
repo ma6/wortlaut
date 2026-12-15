@@ -15,6 +15,14 @@ export const TRANSCRIPT_FONTS: readonly TranscriptFont[] = ["system", "serif", "
 export type EditorView = "formatted" | "source";
 export const EDITOR_VIEWS: readonly EditorView[] = ["formatted", "source"];
 
+/** Light or dark (#43); "system" follows the operating system. */
+export type ColourScheme = "system" | "light" | "dark";
+export const COLOUR_SCHEMES: readonly ColourScheme[] = ["system", "light", "dark"];
+
+/** Language of the interface (#43); "system" follows the operating system. */
+export type UiLanguage = "system" | "de" | "en";
+export const UI_LANGUAGES: readonly UiLanguage[] = ["system", "de", "en"];
+
 export interface Settings {
   /** Model chosen in the setup; the starting value of the profile "Standard" (#13). */
   whisperModel: WhisperModel;
@@ -32,6 +40,8 @@ export interface Settings {
   /** The details sidebar next to the transcript text is shown (#41). */
   detailsOpen: boolean;
   editorView: EditorView;
+  colourScheme: ColourScheme;
+  uiLanguage: UiLanguage;
 }
 
 const oneOf =
@@ -60,10 +70,28 @@ const validators: { [K in keyof Settings]: (value: unknown) => value is Settings
   transcriptFont: oneOf<TranscriptFont>(TRANSCRIPT_FONTS),
   detailsOpen: (value: unknown): value is boolean => typeof value === "boolean",
   editorView: oneOf<EditorView>(EDITOR_VIEWS),
+  colourScheme: oneOf<ColourScheme>(COLOUR_SCHEMES),
+  uiLanguage: oneOf<UiLanguage>(UI_LANGUAGES),
 };
 
-/** Former settings; language and appearance now follow the system (#30). */
-const REMOVED = ["appearance", "uiLanguage"] as const;
+/** Former settings: "appearance" became "colourScheme" (#30, #43). */
+const REMOVED = ["appearance"] as const;
+
+/** Values theme-init.js reads before the first paint. */
+const MIRRORED: readonly (keyof Settings)[] = ["colourScheme", "uiLanguage"];
+
+/**
+ * Mirrored into localStorage, because the store can only be read
+ * asynchronously and theme-init.js must run before the first paint.
+ */
+function mirror<K extends keyof Settings>(key: K, value: Settings[K]) {
+  if (!MIRRORED.includes(key)) return;
+  try {
+    localStorage.setItem(key, String(value));
+  } catch {
+    // Private mode or storage disabled: only the first paint is affected.
+  }
+}
 
 export const DEFAULT_SETTINGS: Settings = {
   whisperModel: "large-v3-turbo",
@@ -75,6 +103,8 @@ export const DEFAULT_SETTINGS: Settings = {
   transcriptFont: "system",
   detailsOpen: true,
   editorView: "formatted",
+  colourScheme: "system",
+  uiLanguage: "system",
 };
 
 export const settings = $state<Settings>(structuredClone(DEFAULT_SETTINGS));
@@ -91,6 +121,7 @@ function isValid<K extends keyof Settings>(key: K, value: unknown): value is Set
 function apply<K extends keyof Settings>(key: K, value: unknown) {
   if (isValid(key, value)) {
     settings[key] = value;
+    mirror(key, value);
   }
 }
 

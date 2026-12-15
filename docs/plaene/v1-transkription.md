@@ -33,7 +33,7 @@ Svelte-UI (de/en)  ──Tauri-Commands/Events──►  Rust-Kern
 
 - **Frontend:** Svelte + TypeScript + Vite. i18n mit einfachen JSON-Wörterbüchern
   `src/lib/i18n/{de,en}.json`. Die Sprache folgt dem System (Deutsch, sonst
-  Englisch, ab dem nächsten Start; seit #30 ohne eigene Einstellung). Zahlen, Dauern, Datumswerte und Dateigrößen in der
+  Englisch) oder der Wahl unter Einstellungen › Darstellung (#43). Zahlen, Dauern, Datumswerte und Dateigrößen in der
   Oberfläche werden immer über einen Formatter je Sprache erzeugt, nie von Hand.
   Dafür wird `Intl` mit der Sprache der Oberfläche verwendet: 24-Stunden-Zeit
   und ein schmales geschütztes Leerzeichen zwischen Zahl und Einheit.
@@ -228,9 +228,9 @@ gäbe zwei Wahrheiten.
     unter ⌘,), Datei-Dialoge, Benachrichtigung, wenn eine lange
     Transkription fertig ist.
   - **Dunkelmodus:** Die App unterstützt hell und dunkel vollständig. Sie
-    folgt immer dem System, auch beim Umschalten im laufenden Betrieb (seit
-    #30 ohne eigene Einstellung); Titelleiste und Vibrancy folgen dem System
-    von selbst. Jede Farbe ist
+    folgt dem System, auch beim Umschalten im laufenden Betrieb, oder dem
+    Farbschema unter Einstellungen › Darstellung (#43); Titelleiste und
+    Vibrancy folgen mit. Jede Farbe ist
     für beide Modi definiert und auf Kontrast geprüft.
   - `prefers-reduced-motion` und erhöhter Kontrast werden respektiert.
   - Aus Dessau bleiben: Kontrast mindestens 4.5:1, jeder Status hat ein

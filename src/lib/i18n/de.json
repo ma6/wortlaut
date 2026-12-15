@@ -135,7 +135,21 @@
   },
   "appearance": {
     "title": "Darstellung",
-    "intro": "So sieht ein geöffnetes Transkript aus. Die Einstellungen gelten für alle Transkripte.",
+    "intro": "So sehen Wortlaut und ein geöffnetes Transkript aus. Die Einstellungen gelten für alle Fenster und Transkripte.",
+    "colourScheme": {
+      "label": "Farbschema",
+      "system": "System",
+      "light": "Hell",
+      "dark": "Dunkel",
+      "hint": "„System“ folgt der Einstellung deines Betriebssystems."
+    },
+    "language": {
+      "label": "Sprache der Oberfläche",
+      "hint": "Gilt für alle Fenster und das Menü.",
+      "system": "System ({language})",
+      "de": "Deutsch",
+      "en": "English"
+    },
     "font": {
       "label": "Schrift im Transkript",
       "system": "System",

@@ -267,8 +267,9 @@ the same name: they become one in the transcript.
 that is not on your list, Wortlaut offers to add it.
 
 **Which languages?** Interviews can be in any language Whisper supports
-(about 100). The app itself is in English and German and follows your
-system language, as it does light and dark mode.
+(about 100). The app itself is in English and German. It follows your
+system language and light or dark mode, unless you choose otherwise under
+**Settings → Appearance**.
 
 **Where are the models?** In
 `~/Library/Application Support/me.ma6.wortlaut/models`. You can delete them

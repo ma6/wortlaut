@@ -1,9 +1,16 @@
 <script lang="ts">
-  // Settings › Appearance: zoom of the transcript view (#39) and the font of
-  // the transcript text (#40).
-  import { i18n, t } from "$lib/i18n/index.svelte";
+  // Settings › Appearance: colour scheme and interface language (#43), zoom
+  // of the transcript view (#39) and the font of the transcript text (#40).
+  import { i18n, systemLocale, t } from "$lib/i18n/index.svelte";
   import { formatPercent } from "$lib/format";
-  import { setSetting, settings, TRANSCRIPT_FONTS } from "$lib/settings.svelte";
+  import {
+    COLOUR_SCHEMES,
+    setSetting,
+    settings,
+    TRANSCRIPT_FONTS,
+    UI_LANGUAGES,
+    type UiLanguage,
+  } from "$lib/settings.svelte";
   import { zoomed, ZOOM_MAX, ZOOM_MIN, type ZoomAction } from "$lib/zoom";
 
   const percent = $derived(formatPercent(settings.transcriptZoom, i18n.locale));
@@ -18,6 +25,46 @@
   <p class="text-secondary">{t("appearance.intro")}</p>
 
   <div class="group">
+    <fieldset class="field" aria-describedby="scheme-hint">
+      <legend class="field__label">{t("appearance.colourScheme.label")}</legend>
+      <div class="segmented">
+        {#each COLOUR_SCHEMES as scheme (scheme)}
+          <label>
+            <input
+              type="radio"
+              name="colour-scheme"
+              value={scheme}
+              checked={settings.colourScheme === scheme}
+              onchange={() => setSetting("colourScheme", scheme)}
+            />
+            {t(`appearance.colourScheme.${scheme}`)}
+          </label>
+        {/each}
+      </div>
+      <p id="scheme-hint" class="field__hint">{t("appearance.colourScheme.hint")}</p>
+    </fieldset>
+
+    <div class="field">
+      <label class="field__label" for="ui-language">{t("appearance.language.label")}</label>
+      <select
+        id="ui-language"
+        value={settings.uiLanguage}
+        aria-describedby="language-hint"
+        onchange={(e) => setSetting("uiLanguage", e.currentTarget.value as UiLanguage)}
+      >
+        {#each UI_LANGUAGES as language (language)}
+          {#if language === "system"}
+            <option value="system">
+              {t("appearance.language.system", { language: t(`appearance.language.${systemLocale()}`) })}
+            </option>
+          {:else}
+            <option value={language} lang={language}>{t(`appearance.language.${language}`)}</option>
+          {/if}
+        {/each}
+      </select>
+      <p id="language-hint" class="field__hint">{t("appearance.language.hint")}</p>
+    </div>
+
     <fieldset class="field fonts">
       <legend class="field__label">{t("appearance.font.label")}</legend>
       <div class="segmented">
@@ -71,6 +118,11 @@
 </section>
 
 <style>
+  select {
+    justify-self: start;
+    min-width: 16rem;
+  }
+
   .appearance {
     display: grid;
     gap: var(--space-3);

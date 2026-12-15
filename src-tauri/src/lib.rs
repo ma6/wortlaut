@@ -53,6 +53,27 @@ fn show_settings(app: &AppHandle, title: Option<&str>, section: Option<&str>) ->
 }
 
 /// Opens the About window with version and licences, or focuses it.
+/// Rebuilds the native menu in the chosen UI language (#43), keeping the
+/// check marks of the View menu.
+#[tauri::command]
+fn set_menu_language(app: AppHandle, lang: String) -> Result<(), String> {
+    let checked: Vec<(&str, bool)> = menu::CHECK_IDS
+        .iter()
+        .filter_map(|id| {
+            let item = app.menu()?.get(*id)?;
+            Some((*id, item.as_check_menuitem()?.is_checked().ok()?))
+        })
+        .collect();
+    let menu = menu::build(&app, menu::Lang::parse(&lang)).map_err(|e| e.to_string())?;
+    for (id, on) in checked {
+        if let Some(item) = menu.get(id).and_then(|i| i.as_check_menuitem().cloned()) {
+            let _ = item.set_checked(on);
+        }
+    }
+    app.set_menu(menu).map_err(|e| e.to_string())?;
+    Ok(())
+}
+
 /// Keeps a check mark in the View menu in step with its setting (#41, #42).
 #[tauri::command]
 fn set_menu_checked(app: AppHandle, id: String, checked: bool) {
@@ -375,6 +396,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             open_settings,
             set_menu_checked,
+            set_menu_language,
             open_about,
             licence_text,
             probe_file,

@@ -489,13 +489,20 @@ Gespeichert in `settings.json` im App-Datenordner (über
 (`defaultProfile`). Die Profile selbst liegen als eigene Dateien daneben,
 siehe „Transkription“.
 
-Sprache und hell/dunkel sind keine Einstellungen, sie folgen dem System
-(#30). Hell/dunkel liest `theme.ts` aus `prefers-color-scheme` und folgt
-Änderungen sofort. Während des Wechsels sind Übergänge abgeschaltet
+Farbschema (`colourScheme`: `system`/`light`/`dark`) und Sprache der
+Oberfläche (`uiLanguage`: `system`/`de`/`en`) stehen unter „Darstellung“,
+Standard ist jeweils „System“ (#43, nach #30). `theme.ts`
+(`applyColourScheme`) setzt `data-theme` und das native Fenster-Theme
+(`setTheme`, `null` = System) und folgt bei „System“ `prefers-color-scheme`
+live. Während des Wechsels sind Übergänge abgeschaltet
 (`data-theme-switching`), sonst bleiben Buttons in Fenstern im Hintergrund
-sekundenlang in der alten Farbe. Die Sprache meldet Rust (`system_locale`), weil
-`navigator.language` im Webview der App-Bundle-Sprache folgt; das Menü baut
-Rust beim Start in derselben Sprache. Für das erste Zeichnen spiegelt die
-App den Wert als `systemLocale` in `localStorage`, weil `theme-init.js`
-synchron laufen muss. Die früheren Werte `appearance` und `uiLanguage`
-löscht `loadSettings` beim Start.
+sekundenlang in der alten Farbe. Die Systemsprache meldet Rust
+(`system_locale`), weil `navigator.language` im Webview der
+App-Bundle-Sprache folgt. Das Menü baut Rust beim Start in der
+Systemsprache; weicht die gewählte Sprache ab oder ändert sie sich, baut
+das Hauptfenster es über `set_menu_language` neu, die Häkchen
+(`CHECK_IDS`) werden übernommen. Für das erste Zeichnen spiegelt
+`settings.svelte.ts` `colourScheme` und `uiLanguage`, `+layout` die
+Systemsprache (`systemLocale`) in `localStorage`, weil `theme-init.js`
+synchron laufen muss. Der frühere Wert `appearance` wird beim Start
+gelöscht.

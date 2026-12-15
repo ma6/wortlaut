@@ -135,7 +135,21 @@
   },
   "appearance": {
     "title": "Appearance",
-    "intro": "How an open transcript looks. The settings apply to all transcripts.",
+    "intro": "How Wortlaut and an open transcript look. The settings apply to all windows and transcripts.",
+    "colourScheme": {
+      "label": "Colour scheme",
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark",
+      "hint": "“System” follows your operating system’s setting."
+    },
+    "language": {
+      "label": "Interface language",
+      "hint": "Applies to all windows and the menu.",
+      "system": "System ({language})",
+      "de": "Deutsch",
+      "en": "English"
+    },
     "font": {
       "label": "Transcript font",
       "system": "System",
