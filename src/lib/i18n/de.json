@@ -5,7 +5,9 @@
   "sidebar": {
     "title": "Transkripte",
     "empty": "Noch keine Transkripte. Sie erscheinen hier, sobald du eins speicherst.",
-    "new": "Neue Aufnahme …"
+    "new": "Neue Aufnahme …",
+    "moved": "{name} an Position {position} von {total}",
+    "reorderHint": "Zum Sortieren ziehen oder Wahltaste und Pfeiltasten nutzen."
   },
   "main": {
     "empty": {

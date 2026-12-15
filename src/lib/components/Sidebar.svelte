@@ -1,5 +1,9 @@
 <script lang="ts">
-  // Transcripts opened or saved recently, newest first.
+  // Transcripts opened or saved recently. The list keeps its order; new ones
+  // come in on top, and the user sorts it by dragging or with ⌥↑/⌥↓ (#48).
+  import { tick } from "svelte";
+  import { announce } from "$lib/announcer.svelte";
+  import { moveRecent } from "$lib/document/session.svelte";
   import { t } from "$lib/i18n/index.svelte";
   import { fileName } from "$lib/import/text";
   import { settings } from "$lib/settings.svelte";
@@ -16,7 +20,78 @@
     const parts = path.split(/[\\/]/);
     return parts.length > 1 ? parts[parts.length - 2] : "";
   }
+
+  const label = (path: string) => fileName(path).replace(/\.md$/i, "");
+
+  let list: HTMLUListElement | undefined = $state();
+
+  /** Pixels a pointer moves before a press becomes a drag. */
+  const DRAG_START = 4;
+
+  let drag = $state<{ path: string; startY: number; active: boolean; dropAt: number } | null>(null);
+  /** A drag just ended on the item: its click must not open it. */
+  let dragged = false;
+
+  function onpointerdown(event: PointerEvent, path: string) {
+    if (event.button !== 0) return;
+    drag = { path, startY: event.clientY, active: false, dropAt: -1 };
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+  }
+
+  function onpointermove(event: PointerEvent) {
+    if (!drag || !list) return;
+    if (!drag.active && Math.abs(event.clientY - drag.startY) < DRAG_START) return;
+    drag.active = true;
+    // The gap before the first item whose middle is below the pointer.
+    const items = [...list.children] as HTMLElement[];
+    const at = items.findIndex((li) => {
+      const box = li.getBoundingClientRect();
+      return event.clientY < box.top + box.height / 2;
+    });
+    drag.dropAt = at === -1 ? items.length : at;
+  }
+
+  function onpointerup() {
+    if (!drag) return;
+    const { path, active, dropAt } = drag;
+    drag = null;
+    if (!active) return;
+    dragged = true;
+    setTimeout(() => (dragged = false), 0);
+    const from = settings.recentTranscripts.indexOf(path);
+    const to = dropAt > from ? dropAt - 1 : dropAt;
+    if (to !== from) void move(path, to);
+  }
+
+  function cancelDrag(event: KeyboardEvent) {
+    if (event.key === "Escape" && drag?.active) {
+      drag = null;
+      dragged = true;
+      setTimeout(() => (dragged = false), 0);
+    }
+  }
+
+  async function move(path: string, to: number) {
+    await moveRecent(path, to);
+    const list = settings.recentTranscripts;
+    announce(
+      t("sidebar.moved", { name: label(path), position: list.indexOf(path) + 1, total: list.length }),
+    );
+  }
+
+  async function onkeydown(event: KeyboardEvent, path: string) {
+    if (!event.altKey || (event.key !== "ArrowUp" && event.key !== "ArrowDown")) return;
+    event.preventDefault();
+    const from = settings.recentTranscripts.indexOf(path);
+    const to = from + (event.key === "ArrowUp" ? -1 : 1);
+    if (to < 0 || to >= settings.recentTranscripts.length) return;
+    await move(path, to);
+    await tick();
+    list?.querySelector<HTMLButtonElement>(`[data-path="${CSS.escape(path)}"]`)?.focus();
+  }
 </script>
+
+<svelte:window onkeydown={cancelDrag} />
 
 <nav class="sidebar" aria-labelledby="sidebar-title">
   <div class="titlebar" data-tauri-drag-region></div>
@@ -25,18 +100,32 @@
   {#if settings.recentTranscripts.length === 0}
     <p class="sidebar__empty text-secondary">{t("sidebar.empty")}</p>
   {:else}
-    <ul class="list">
-      {#each settings.recentTranscripts as path (path)}
-        <li>
+    <p id="sidebar-reorder-hint" class="visually-hidden">{t("sidebar.reorderHint")}</p>
+    <ul class="list" class:list--dragging={drag?.active} bind:this={list}>
+      {#each settings.recentTranscripts as path, i (path)}
+        <li
+          class:drop-before={drag?.active && drag.dropAt === i}
+          class:drop-after={drag?.active && drag.dropAt === settings.recentTranscripts.length && i === drag.dropAt - 1}
+          class:dragging={drag?.active && drag.path === path}
+        >
           <button
             class="item"
             class:item--active={path === active}
             type="button"
+            data-path={path}
             aria-current={path === active ? "page" : undefined}
+            aria-describedby="sidebar-reorder-hint"
             title={path}
-            onclick={() => onopen(path)}
+            onclick={() => {
+              if (!dragged) onopen(path);
+            }}
+            onpointerdown={(e) => onpointerdown(e, path)}
+            {onpointermove}
+            {onpointerup}
+            onpointercancel={() => (drag = null)}
+            onkeydown={(e) => void onkeydown(e, path)}
           >
-            <span class="item__name">{fileName(path).replace(/\.md$/i, "")}</span>
+            <span class="item__name">{label(path)}</span>
             <span class="item__folder text-secondary">{folder(path)}</span>
           </button>
         </li>
@@ -97,6 +186,27 @@
     color: var(--text);
     font: inherit;
     text-align: left;
+  }
+
+  .list--dragging {
+    cursor: grabbing;
+  }
+
+  .list--dragging .item:hover {
+    background: transparent;
+  }
+
+  .dragging {
+    opacity: 0.5;
+  }
+
+  /* Where the dragged item would land. */
+  .drop-before {
+    box-shadow: 0 -2px 0 var(--accent-ink);
+  }
+
+  .drop-after {
+    box-shadow: 0 2px 0 var(--accent-ink);
   }
 
   .item:hover {

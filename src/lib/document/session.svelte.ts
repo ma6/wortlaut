@@ -14,6 +14,7 @@ import type { Interview } from "../export/interview";
 import { suggestNames, type NameSuggestion } from "../names/detect";
 import { turnsFromBody } from "../names/turns";
 import { FrontMatter, type Meta, type OwnTerm } from "./frontmatter";
+import { withAdded, withMoved, withReplaced } from "./recent";
 
 export const AUTOSAVE_MS = 800;
 const MAX_RECENT = 10;
@@ -41,9 +42,19 @@ export interface TextHandle {
 
 export type SaveState = "saved" | "pending" | "saving" | "failed";
 
+/** New transcripts come in on top; known ones keep their place (#48). */
 export async function addRecent(path: string): Promise<void> {
-  const list = [path, ...settings.recentTranscripts.filter((p) => p !== path)].slice(0, MAX_RECENT);
-  await setSetting("recentTranscripts", list);
+  await setSetting("recentTranscripts", withAdded(settings.recentTranscripts, path, MAX_RECENT));
+}
+
+/** A transcript saved under a new path keeps its place in the list. */
+export async function replaceRecent(old: string, path: string): Promise<void> {
+  await setSetting("recentTranscripts", withReplaced(settings.recentTranscripts, old, path, MAX_RECENT));
+}
+
+/** Reordered by the user (#48). */
+export async function moveRecent(path: string, index: number): Promise<void> {
+  await setSetting("recentTranscripts", withMoved(settings.recentTranscripts, path, index));
 }
 
 export async function removeRecent(path: string): Promise<void> {
@@ -238,8 +249,7 @@ export class DocumentSession {
     await this.save(true);
     if (this.saveState === "saved") {
       await this.startWatching();
-      await removeRecent(old);
-      await addRecent(path);
+      await replaceRecent(old, path);
     }
   }
 

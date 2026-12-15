@@ -5,7 +5,9 @@
   "sidebar": {
     "title": "Transcripts",
     "empty": "No transcripts yet. They appear here once you save one.",
-    "new": "New Recording…"
+    "new": "New Recording…",
+    "moved": "{name} at position {position} of {total}",
+    "reorderHint": "Drag to sort, or use Option and the arrow keys."
   },
   "main": {
     "empty": {

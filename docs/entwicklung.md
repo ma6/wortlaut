@@ -391,6 +391,12 @@ für sich. Die `.md` ist immer die maßgebliche Fassung.
 - **Gelöscht oder verschoben:** Der Text bleibt erhalten, mit „Erneut
   speichern“ oder „Speichern unter …“.
 - **Seitenleiste:** `recentTranscripts` in `settings.json`, höchstens 10.
+  Die Liste bewegt sich nicht von selbst (#48, `src/lib/document/recent.ts`):
+  Neue Pfade kommen oben dazu, bekannte bleiben an ihrem Platz,
+  „Speichern unter“ ersetzt an derselben Stelle (`replaceRecent`).
+  Umsortieren per Ziehen (Pointer-Events, nicht HTML5-Drag-and-drop, damit
+  es nicht mit dem Datei-Drop von Tauri kollidiert) oder ⌥↑/⌥↓
+  (`moveRecent`, mit Ansage).
   Die Import-Ansicht bleibt im Hintergrund montiert, damit eine laufende
   Transkription weiterläuft, während ein Transkript offen ist.
 

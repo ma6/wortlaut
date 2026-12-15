@@ -120,6 +120,9 @@ Saved transcripts open in Wortlaut's editor: click one under
 **Transcripts** in the sidebar, or open any `.md` file with **File → Open…**
 (⌘O) or by dragging it into the window.
 
+The list in the sidebar keeps its order: new transcripts come in on top.
+Drag an entry to sort the list, or press ⌥↑ / ⌥↓ on it.
+
 - Correct the text directly. Formatting works with shortcuts and Markdown
   (`**bold**`, `*italic*`); there is no toolbar.
 - Switch between **Formatted** and **Source** at the top, or with ⌘/
