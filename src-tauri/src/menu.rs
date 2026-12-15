@@ -115,7 +115,7 @@ pub fn labels(lang: Lang) -> Labels {
             hide_others: "Andere ausblenden",
             show_all: "Alle einblenden",
             quit: concat!(app_name!(), " beenden"),
-            file: "Ablage",
+            file: "Datei",
             edit: "Bearbeiten",
             undo: "Widerrufen",
             redo: "Wiederholen",
@@ -373,6 +373,8 @@ mod tests {
             assert_eq!(id.strip_prefix("playback:"), Some(action));
         }
         assert_eq!(labels(Lang::De).playback, "Wiedergabe");
+        // Also on the Mac, the German menu is called "Datei" today (#53).
+        assert_eq!(labels(Lang::De).file, "Datei");
     }
 
     #[test]

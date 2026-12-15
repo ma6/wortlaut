@@ -394,7 +394,7 @@ gelesen; nur eigene Begriffe werden dort unter `pseudonyms:` gespeichert.
   Dateinamen wird „Interview P07“, Glossareinträge mit Namen fallen weg,
   dazu kommt `pseudonymized: true`.
 - **Ablauf** (`src/lib/pseudonym/review.svelte.ts`,
-  `PseudonymReview.svelte`): Button im Editor oder Menü „Ablage →
+  `PseudonymReview.svelte`): Button im Editor oder Menü „Datei →
   Pseudonymisierte Fassung speichern …“ (`menu://pseudonymise`), mit der
   Option „Pseudonymisierte Fassung anbieten“ auch direkt nach dem ersten
   Speichern. Die Liste entsteht sofort aus bekannten Namen, das Modell
@@ -493,7 +493,7 @@ für sich. Die `.md` ist immer die maßgebliche Fassung.
   (`write_export` in Rust nimmt nur `.srt`, `.vtt`, `.txt`; `files_exist`
   für die Rückfrage vor dem Überschreiben).
 - Wege: Option `extraFormats` in `TranscriptionOptions` (Profil, „Zusätzlich
-  speichern als“) beim Speichern im Import, und „Ablage → Exportieren …“
+  speichern als“) beim Speichern im Import, und „Datei → Exportieren …“
   (⇧⌘E, `menu://export`, `ExportDialog.svelte`) im Editor.
 
 ## Stapel (#16)
