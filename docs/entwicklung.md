@@ -225,8 +225,18 @@ auf der CPU, etwa 14 Sekunden für 4 Minuten Ton auf einem M2.
   ein bis zwei Wörter zu spät („… important. Do | you ever go …“). Ein
   Wechsel höchstens drei Wörter nach einem Satzende rückt deshalb auf das
   Satzende.
+- Satzweise geglättet (#35): Ein Lauf unter 1 s, der weder an einer
+  Satzgrenze beginnt noch endet, geht an die Nachbarperson mit dem längeren
+  Lauf (`absorb_short_runs`). In einem abgeschlossenen Satz übernimmt eine
+  Person mit mindestens 60 % der Wörter die übrigen, wenn deren Läufe
+  jeweils kürzer als 2,5 s sind (`majority_per_sentence`). Ein Satz aus
+  einem Wort („Yes.“) bleibt eigener Redebeitrag, auch beim Glätten
+  einzelner Wörter. Im englischen Testinterview: Wechsel mitten im Satz
+  von 28 auf 0, Redebeiträge von 76 auf 48.
 - Test mit echten Modellen:
-  `cd src-tauri && cargo test --release -- --ignored separates_speakers --nocapture`
+  `cd src-tauri && cargo test --release -- --ignored separates_speakers --nocapture`,
+  Wechsel mitten im Satz zählen: `TT_WAV=<16-kHz-WAV> cargo test --release
+  -- --ignored mid_sentence --nocapture`
 
 ## Einrichtung beim ersten Start
 

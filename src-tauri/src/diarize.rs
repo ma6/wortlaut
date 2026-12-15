@@ -34,6 +34,15 @@ const NEAREST_SEGMENT_SECONDS: f64 = 1.0;
 const FLICKER_SECONDS: f64 = 0.5;
 /// A change of speaker this many words after a sentence end moves back to it.
 const SNAP_WORDS: usize = 3;
+/// A run of one speaker shorter than this, inside a sentence, joins a
+/// neighbour (#35): the separation often flips for a few words mid-sentence.
+const SHORT_RUN_SECONDS: f64 = 1.0;
+/// Within a sentence, a speaker with at least this share of the words takes
+/// the rest (#35) …
+const SENTENCE_MAJORITY: f64 = 0.6;
+/// … as long as each run of the others is shorter than this; longer runs are
+/// real speech even without a full stop before them.
+const MINORITY_RUN_SECONDS: f64 = 2.5;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -224,6 +233,11 @@ pub fn run(
 /// Builds turns from the transcript and, if available, the speaker
 /// separation. Speakers are renumbered by first appearance.
 pub fn merge(transcript: &Transcript, diarization: Option<&Diarization>) -> Merged {
+    merge_with(transcript, diarization, true)
+}
+
+/// `refine` runs the sentence-level steps of #35; off only to compare.
+fn merge_with(transcript: &Transcript, diarization: Option<&Diarization>, refine: bool) -> Merged {
     let Some(diarization) = diarization.filter(|d| !d.segments.is_empty()) else {
         let turns = transcript
             .segments
@@ -261,6 +275,10 @@ pub fn merge(transcript: &Transcript, diarization: Option<&Diarization>) -> Merg
     }
     smooth(&words, &mut assigned);
     snap_to_sentences(&words, &mut assigned);
+    if refine {
+        absorb_short_runs(&words, &mut assigned);
+        majority_per_sentence(&words, &mut assigned);
+    }
 
     // Renumber: whoever speaks first is person 0; speakers without words follow.
     let mut order: Vec<u32> = Vec::new();
@@ -365,7 +383,6 @@ fn speaker_for(word: &Word, segments: &[SpeakerSegment]) -> Option<u32> {
 /// ("… it is important. Do | you ever go …"). A change up to SNAP_WORDS
 /// words after a sentence end moves back to that sentence end.
 fn snap_to_sentences(words: &[Word], assigned: &mut [Option<u32>]) {
-    let ends_sentence = |w: &Word| w.text.ends_with(['.', '?', '!', '…']);
     for i in 1..assigned.len() {
         if assigned[i] == assigned[i - 1] || ends_sentence(&words[i - 1]) {
             continue;
@@ -384,12 +401,102 @@ fn snap_to_sentences(words: &[Word], assigned: &mut [Option<u32>]) {
     }
 }
 
-/// A single short word between two words of the same other speaker joins them.
+fn ends_sentence(w: &Word) -> bool {
+    w.text.trim_end_matches(['"', '\u{201d}', '\u{201c}', ')']).ends_with(['.', '?', '!', '…'])
+}
+
+/// Runs of the same speaker as index ranges.
+fn runs(assigned: &[Option<u32>]) -> Vec<std::ops::Range<usize>> {
+    let mut out: Vec<std::ops::Range<usize>> = Vec::new();
+    for (i, speaker) in assigned.iter().enumerate() {
+        match out.last_mut() {
+            Some(run) if assigned[run.start] == *speaker => run.end = i + 1,
+            _ => out.push(i..i + 1),
+        }
+    }
+    out
+}
+
+fn seconds_of(words: &[Word], run: &std::ops::Range<usize>) -> f64 {
+    words[run.end - 1].end - words[run.start].start
+}
+
+/// A short run that neither starts nor ends at a sentence boundary joins the
+/// neighbour with the longer run: "… they shouldn't feel | bad about | it …".
+fn absorb_short_runs(words: &[Word], assigned: &mut [Option<u32>]) {
+    let all = runs(assigned);
+    for (k, run) in all.iter().enumerate() {
+        let starts_sentence = run.start == 0 || ends_sentence(&words[run.start - 1]);
+        // The end of the recording counts as a boundary too.
+        let ends = run.end == words.len() || ends_sentence(&words[run.end - 1]);
+        if starts_sentence || ends || seconds_of(words, run) >= SHORT_RUN_SECONDS {
+            continue;
+        }
+        let before = k.checked_sub(1).map(|j| &all[j]);
+        let after = all.get(k + 1);
+        let target = match (before, after) {
+            (Some(b), Some(a)) => {
+                if seconds_of(words, b) >= seconds_of(words, a) {
+                    b
+                } else {
+                    a
+                }
+            }
+            (Some(b), None) => b,
+            (None, Some(a)) => a,
+            (None, None) => continue,
+        };
+        let speaker = assigned[target.start];
+        assigned[run.clone()].fill(speaker);
+    }
+}
+
+/// Within one sentence the speaker of most words takes the short runs of the
+/// others. A sentence said by one person alone ("Yes.") is never touched.
+fn majority_per_sentence(words: &[Word], assigned: &mut [Option<u32>]) {
+    let mut start = 0;
+    for end in 1..=words.len() {
+        // Only finished sentences: the last words may end without a full stop.
+        if !ends_sentence(&words[end - 1]) {
+            continue;
+        }
+        let sentence = start..end;
+        start = end;
+        let mut counts: Vec<(Option<u32>, usize)> = Vec::new();
+        for speaker in &assigned[sentence.clone()] {
+            match counts.iter_mut().find(|(s, _)| s == speaker) {
+                Some((_, n)) => *n += 1,
+                None => counts.push((*speaker, 1)),
+            }
+        }
+        if counts.len() < 2 {
+            continue;
+        }
+        let (best, n) = *counts.iter().max_by_key(|(_, n)| *n).unwrap();
+        if (n as f64) < SENTENCE_MAJORITY * sentence.len() as f64 {
+            continue;
+        }
+        let others_short = runs(&assigned[sentence.clone()])
+            .iter()
+            .map(|r| (r.start + sentence.start)..(r.end + sentence.start))
+            .filter(|r| assigned[r.start] != best)
+            .all(|r| seconds_of(words, &r) < MINORITY_RUN_SECONDS);
+        if others_short {
+            assigned[sentence].fill(best);
+        }
+    }
+}
+
+/// A single short word between two words of the same other speaker joins
+/// them, unless it is a sentence of its own.
 fn smooth(words: &[Word], assigned: &mut [Option<u32>]) {
     for i in 1..assigned.len().saturating_sub(1) {
         let (before, after) = (assigned[i - 1], assigned[i + 1]);
+        // A whole sentence of one word ("Yes.") is a real answer (#35).
+        let own_sentence = ends_sentence(&words[i - 1]) && ends_sentence(&words[i]);
         if before == after
             && assigned[i] != before
+            && !own_sentence
             && words[i].end - words[i].start < FLICKER_SECONDS
         {
             assigned[i] = before;
@@ -537,6 +644,73 @@ mod tests {
     }
 
     #[test]
+    fn a_short_flip_inside_a_sentence_joins_its_neighbours() {
+        // Speaker 1 is heard for "feel bad" in the middle of speaker 0's sentence.
+        let t = transcript(vec![
+            word("They", 0.0, 0.3),
+            word("shouldn't", 0.3, 0.8),
+            word("feel", 0.8, 1.1),
+            word("bad", 1.1, 1.4),
+            word("about", 1.4, 1.7),
+            word("it.", 1.7, 2.0),
+        ]);
+        let d = diarization(vec![seg(0.0, 0.8, 0), seg(0.8, 1.4, 1), seg(1.4, 2.0, 0)]);
+        let m = merge(&t, Some(&d));
+        assert_eq!(m.turns.len(), 1);
+        assert_eq!(merge_with(&t, Some(&d), false).turns.len(), 3);
+    }
+
+    #[test]
+    fn the_majority_of_a_sentence_takes_its_end() {
+        // "… or anything like that." flips to speaker 1 at the end of the sentence.
+        let t = transcript(vec![
+            word("Has", 0.0, 0.3),
+            word("an", 0.3, 0.4),
+            word("accent,", 0.4, 0.9),
+            word("they", 1.0, 1.2),
+            word("shouldn't", 1.2, 1.6),
+            word("feel", 1.6, 1.9),
+            word("bad", 1.9, 2.2),
+            word("or", 2.3, 2.4),
+            word("anything", 2.4, 2.8),
+            word("like", 2.8, 3.0),
+            word("that.", 3.0, 3.3),
+            word("Okay.", 4.0, 4.5),
+        ]);
+        let d = diarization(vec![seg(0.0, 2.25, 0), seg(2.25, 3.4, 1), seg(3.9, 4.6, 1)]);
+        let texts: Vec<String> = merge(&t, Some(&d)).turns.iter().map(|t| t.text.clone()).collect();
+        assert_eq!(
+            texts,
+            vec!["Has an accent, they shouldn't feel bad or anything like that.", "Okay."]
+        );
+    }
+
+    #[test]
+    fn short_answers_and_long_runs_stay() {
+        let t = transcript(vec![
+            word("Do", 0.0, 0.2),
+            word("you", 0.2, 0.4),
+            word("agree?", 0.4, 0.8),
+            word("Yes.", 1.0, 1.3),
+            word("And", 1.5, 1.7),
+            word("then", 1.7, 1.9),
+            word("we", 1.9, 2.0),
+            word("went", 2.0, 2.2),
+            word("home", 2.2, 2.4),
+            word("and", 2.4, 2.6),
+            word("my", 2.6, 2.8),
+            word("colleague", 3.0, 4.0),
+            word("explained", 4.0, 5.0),
+            word("everything.", 5.0, 6.0),
+        ]);
+        // Speaker 1 answers "Yes."; later speaker 1 talks for three seconds.
+        let d = diarization(vec![seg(0.0, 0.9, 0), seg(0.9, 1.4, 1), seg(1.4, 2.9, 0), seg(2.9, 6.0, 1)]);
+        let texts: Vec<String> = merge(&t, Some(&d)).turns.iter().map(|t| t.text.clone()).collect();
+        assert_eq!(texts[1], "Yes.");
+        assert_eq!(texts.len(), 4, "{texts:?}");
+    }
+
+    #[test]
     fn a_single_short_word_does_not_flicker() {
         let t = transcript(vec![
             word("Das", 0.0, 0.4),
@@ -583,6 +757,63 @@ mod tests {
     fn errors_serialize_as_codes() {
         let json = serde_json::to_string(&DiarizeError::ModelsMissing).unwrap();
         assert_eq!(json, r#"{"code":"modelsMissing"}"#);
+    }
+
+    /// Counts changes of speaker in the middle of a sentence (#35), with and
+    /// without the sentence-level steps. Needs the whisper and speaker models
+    /// and a 16 kHz mono WAV:
+    /// `TT_WAV=… cargo test --release -- --ignored mid_sentence --nocapture`
+    #[test]
+    #[ignore]
+    fn mid_sentence_changes_in_a_real_interview() {
+        let home = std::env::var("HOME").unwrap();
+        let dir = PathBuf::from(home).join("Library/Application Support/me.ma6.wortlaut/models");
+        let file = |id: &str| dir.join(models::spec(id).unwrap().file_name);
+        let wav = PathBuf::from(std::env::var("TT_WAV").expect("TT_WAV"));
+        let samples = transcribe::read_wav(&wav).unwrap();
+        let ctx = transcribe::load_context(&file("large-v3-turbo")).unwrap();
+        let options = transcribe::Options {
+            model: "large-v3-turbo".into(),
+            language: Some("en".into()),
+            prompt: None,
+        };
+        let t = transcribe::run(&ctx, &samples, &options, Default::default(), |_| {}).unwrap();
+        let d = run(
+            &file(SEGMENTATION_MODEL),
+            &file(EMBEDDING_MODEL),
+            &samples,
+            Some(2),
+            |_| {},
+        )
+        .unwrap();
+        let mid = |m: &Merged| {
+            m.turns
+                .windows(2)
+                .filter(|w| !w[0].words.last().is_some_and(ends_sentence))
+                .count()
+        };
+        let before = merge_with(&t, Some(&d), false);
+        let after = merge(&t, Some(&d));
+        println!(
+            "turns {} -> {}, mid-sentence changes {} -> {}",
+            before.turns.len(),
+            after.turns.len(),
+            mid(&before),
+            mid(&after)
+        );
+        for w in after.turns.windows(2).filter(|w| !w[0].words.last().is_some_and(ends_sentence)) {
+            println!("  …{} | {}…", tail(&w[0].text), head(&w[1].text));
+        }
+        assert!(mid(&after) <= mid(&before));
+    }
+
+    fn tail(text: &str) -> String {
+        let words: Vec<&str> = text.split_whitespace().collect();
+        words[words.len().saturating_sub(6)..].join(" ")
+    }
+
+    fn head(text: &str) -> String {
+        text.split_whitespace().take(6).collect::<Vec<_>>().join(" ")
     }
 
     /// Needs the models and testdata:
