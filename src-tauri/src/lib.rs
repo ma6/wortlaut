@@ -2,6 +2,7 @@ mod audio;
 mod diarize;
 mod document;
 mod menu;
+mod migrate;
 mod models;
 mod names;
 mod profiles;
@@ -390,6 +391,14 @@ pub fn run() {
         .manage(document::WatchState::default())
         .manage(names::NamesState::default())
         .setup(|app| {
+            // Folders of the old identifier move first (#50), so the main
+            // window, created here and not from the config, reads the moved
+            // settings.
+            migrate::run(app.handle());
+            if let Some(config) = app.config().app.windows.iter().find(|w| w.label == "main") {
+                WebviewWindowBuilder::from_config(app.handle(), config)?.build()?;
+            }
+
             // whisper.cpp logs a lot to stderr; keep it quiet.
             whisper_rs::install_logging_hooks();
             // Converted audio from an earlier session is never reused.

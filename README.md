@@ -136,7 +136,7 @@ study and moderator for the interview details. Profiles fit a study or a kind of
   deleted.
 - The transcript notes the profile's name under `transcription: profile`.
 - Profiles are JSON files in
-  `~/Library/Application Support/me.ma6.wortlaut/profiles`.
+  `~/Library/Application Support/com.martin-gude.wortlaut/profiles`.
 
 ## Editing transcripts
 
@@ -342,7 +342,7 @@ system language and light or dark mode, unless you choose otherwise under
 **Settings → Appearance**.
 
 **Where are the models?** In
-`~/Library/Application Support/me.ma6.wortlaut/models`. You can delete them
+`~/Library/Application Support/com.martin-gude.wortlaut/models`. You can delete them
 in **Settings → Models**.
 
 ## Models and licences

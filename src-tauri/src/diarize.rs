@@ -767,7 +767,7 @@ mod tests {
     #[ignore]
     fn mid_sentence_changes_in_a_real_interview() {
         let home = std::env::var("HOME").unwrap();
-        let dir = PathBuf::from(home).join("Library/Application Support/me.ma6.wortlaut/models");
+        let dir = PathBuf::from(home).join("Library/Application Support/com.martin-gude.wortlaut/models");
         let file = |id: &str| dir.join(models::spec(id).unwrap().file_name);
         let wav = PathBuf::from(std::env::var("TT_WAV").expect("TT_WAV"));
         let samples = transcribe::read_wav(&wav).unwrap();
@@ -822,7 +822,7 @@ mod tests {
     #[ignore]
     fn separates_speakers_in_testdata() {
         let home = std::env::var("HOME").unwrap();
-        let dir = PathBuf::from(home).join("Library/Application Support/me.ma6.wortlaut/models");
+        let dir = PathBuf::from(home).join("Library/Application Support/com.martin-gude.wortlaut/models");
         let file = |id: &str| dir.join(models::spec(id).unwrap().file_name);
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../testdata");
         for name in ["en-interview-excerpt.wav", "de-interview-excerpt.wav"] {

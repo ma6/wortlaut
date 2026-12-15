@@ -105,16 +105,14 @@ Android- und iOS-Icons.
 
 Die Modelle werden nicht mit der App ausgeliefert, sondern in den
 Einstellungen geladen, nach `<App-Daten>/models/`, unter macOS
-`~/Library/Application Support/me.ma6.wortlaut/models/`.
+`~/Library/Application Support/com.martin-gude.wortlaut/models/`.
 
-Bis #28 hieß die App „text-transcription“ und speicherte unter
-`me.ma6.text-transcription`. Auf einem Rechner, auf dem sie damals lief,
-einmal umziehen, damit Modelle und Einstellungen erhalten bleiben:
-
-```sh
-mv ~/Library/Application\ Support/me.ma6.text-transcription \
-   ~/Library/Application\ Support/me.ma6.wortlaut
-```
+Bis 0.1.x hieß die Kennung `me.ma6.wortlaut` (#50). Beim Start zieht
+`src-tauri/src/migrate.rs` App-Daten (Modelle, Profile, `settings.json`)
+und Cache in die neuen Ordner um, wenn es dort noch nichts gibt. Damit das
+vor dem ersten Lesen der Einstellungen passiert, legt `setup` das
+Hauptfenster selbst an (`"create": false` in `tauri.conf.json`). Ältere
+Daten unter `me.ma6.text-transcription` (vor #28) zieht die App nicht um.
 
 - Katalog mit URL, Größe, SHA-256 und Lizenz: `src-tauri/src/models.rs`
   (`CATALOG`). Ein neues Modell braucht alle vier Angaben; ein Test prüft
@@ -526,6 +524,7 @@ static/theme-init.js     setzt Theme und Plattform vor dem ersten Zeichnen
 src-tauri/               Rust-Kern
   src/lib.rs             Fenster, Plugins, Befehle
   src/menu.rs            natives Menü, übersetzt
+  src/migrate.rs         Umzug der Ordner von der alten Kennung (#50)
   src/audio.rs           ffprobe/ffmpeg-Sidecars: prüfen, nach WAV umwandeln
   src/models.rs          Modellkatalog, Download mit Prüfsumme und Fortsetzen
   src/transcribe.rs      Spracherkennung mit whisper.cpp, Wörter mit Zeiten

@@ -36,7 +36,7 @@ the cost, and it is not one this project is set up to carry.
 
 Good — that is what the licence is for. Things worth knowing before you do:
 
-- **Change the identifier.** `me.ma6.wortlaut` in
+- **Change the identifier.** `com.martin-gude.wortlaut` in
   `src-tauri/tauri.conf.json` decides where settings, profiles and models
   live. Keep it and your build shares them with Wortlaut.
 - **Keep ffmpeg LGPL and separate.** `scripts/fetch-ffmpeg.sh` builds it

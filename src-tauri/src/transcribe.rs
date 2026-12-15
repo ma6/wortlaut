@@ -701,7 +701,7 @@ mod tests {
     #[ignore]
     fn transcribes_testdata() {
         let home = std::env::var("HOME").unwrap();
-        let models = PathBuf::from(home).join("Library/Application Support/me.ma6.wortlaut/models");
+        let models = PathBuf::from(home).join("Library/Application Support/com.martin-gude.wortlaut/models");
         let model = std::env::var("TT_MODEL").unwrap_or_else(|_| "large-v3-turbo".into());
         let spec = models::spec(&model).unwrap();
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../testdata");
