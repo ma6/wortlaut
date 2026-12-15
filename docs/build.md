@@ -55,8 +55,10 @@ Die erste Release-Build dauert wegen whisper.cpp einige Minuten.
 - `Resources/`: `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/ffmpeg/`,
   `licenses/onnxruntime/`
 
-„Über Wortlaut“ (App-Menü) zeigt Version, Lizenz und Drittlizenzen aus
-`Resources/` (Befehl `licence_text`).
+„Über Wortlaut“ (App-Menü) zeigt Icon (`static/app-icon.png`, Kopie von
+`src-tauri/icons/128x128@2x.png`), Version, Links zu GitHub und
+martin-gude.com (`src/lib/links.ts`, öffnen im Browser) sowie Lizenz und
+Drittlizenzen aus `Resources/` (Befehl `licence_text`).
 
 ## Signatur
 

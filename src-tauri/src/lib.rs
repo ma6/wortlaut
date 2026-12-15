@@ -102,8 +102,10 @@ fn show_about(app: &AppHandle, title: Option<&str>) -> tauri::Result<()> {
     }
     WebviewWindowBuilder::new(app, ABOUT_WINDOW, WebviewUrl::App("about".into()))
         .title(title.unwrap_or("About Wortlaut"))
-        .inner_size(560.0, 520.0)
-        .min_inner_size(420.0, 360.0)
+        // Compact at first; the page fits the height to its content and
+        // grows the window while a licence text is shown (#44).
+        .inner_size(560.0, 420.0)
+        .min_inner_size(420.0, 300.0)
         .resizable(true)
         .minimizable(false)
         .maximizable(false)

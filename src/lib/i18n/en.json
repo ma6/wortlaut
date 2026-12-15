@@ -459,6 +459,9 @@
     "licence": "© 2026 Martin Gude. Released under the MIT License.",
     "showLicense": "Show Licence",
     "showNotices": "Show Third-Party Licences",
-    "unavailable": "The text could not be loaded. You can also find it in the app under Contents/Resources."
+    "unavailable": "The text could not be loaded. You can also find it in the app under Contents/Resources.",
+    "github": "Wortlaut on GitHub",
+    "website": "martin-gude.com",
+    "opensInBrowser": "Opens in your browser"
   }
 }

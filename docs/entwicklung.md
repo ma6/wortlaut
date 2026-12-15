@@ -419,7 +419,8 @@ src/                     Oberfläche (SvelteKit, nur Client, kein SSR)
   routes/+layout.svelte  lädt Styles, Einstellungen, Theme, Sprache
   routes/+page.svelte    Hauptfenster
   routes/settings/       Einstellungsfenster (eigenes natives Fenster)
-  routes/about/          „Über Wortlaut“: Version, Lizenz, Drittlizenzen
+  routes/about/          „Über Wortlaut“: Icon, Version, Links, Lizenz, Drittlizenzen
+  lib/links.ts           Adressen außerhalb der App (GitHub, Website)
   lib/i18n/              Texte de/en, t()
   lib/format.ts          Zahlen, Größen, Zeiten je Sprache
   lib/settings.svelte.ts Einstellungen (tauri-plugin-store, fensterübergreifend)
