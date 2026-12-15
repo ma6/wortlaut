@@ -25,6 +25,7 @@
   import { zoomActionForKey, zoomed, type ZoomAction } from "$lib/zoom";
   import { formatPercent } from "$lib/format";
   import { player, type PlaybackAction } from "$lib/playback/player.svelte";
+  import { UPDATE_FOUND, updater } from "$lib/update/updater.svelte";
 
   onMount(() => {
     if (!isTauri()) return;
@@ -53,11 +54,30 @@
       listen("menu://new-recording", () => void newRecording()),
       listen("menu://import-transcript", () => void chooseTranscript()),
       listen("menu://pseudonymise", () => openReview()),
+      listen(UPDATE_FOUND, () => void updater.check(true)),
       modelStore.init(),
       batch.init(),
     ];
     return () => cleanups.forEach((c) => void c.then((stop) => stop()));
   });
+
+  // Updates (#56): asked once per launch, not in development. A restart
+  // must not lose work: running and unsaved work is asked about first.
+  let updateChecked = false;
+  $effect(() => {
+    if (updateChecked || !isTauri() || !settingsMeta.loaded) return;
+    updateChecked = true;
+    if (settings.checkForUpdates && !import.meta.env.DEV) void updater.check(true);
+  });
+  updater.busy = () => {
+    const p = importer.phase.name;
+    if (batch.running || p === "downloading" || p === "converting" || p === "transcribing") return "running";
+    if (importer.unsaved || textImport.phase.name === "ready") return "unsaved";
+    return null;
+  };
+  updater.beforeRestart = async () => {
+    await session?.flush();
+  };
 
   // The check marks in the View menu follow the settings (#41, #42).
   $effect(() => {

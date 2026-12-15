@@ -152,3 +152,6 @@ auftauchen.
 | Beitrag | turn | ein Absatz einer Person mit Zeitmarke |
 | Neu transkribieren | transcribe again | nach dem Ändern der Sprache einer Person nur ihre Teile erneut transkribieren |
 | Sprache der Oberfläche | interface language | die Sprache der App selbst; Standard „System“, unter Darstellung wählbar |
+| Update | update | eine neue Version von Wortlaut, die die App selbst lädt und installiert |
+| Nach Updates suchen | check for updates | bei GitHub nach einer neuen Version fragen; beim Start oder mit „Jetzt suchen“ |
+| Neuerungen | what’s new | die Release-Notes einer Version auf GitHub |

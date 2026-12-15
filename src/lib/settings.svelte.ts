@@ -44,6 +44,8 @@ export interface Settings {
   uiLanguage: UiLanguage;
   /** Recordings chosen by hand for playback (#25): .md path → recording. */
   recordings: Record<string, string>;
+  /** Ask GitHub for a new version at launch (#56). */
+  checkForUpdates: boolean;
 }
 
 const oneOf =
@@ -80,6 +82,7 @@ const validators: { [K in keyof Settings]: (value: unknown) => value is Settings
     !Array.isArray(value) &&
     Object.keys(value).length <= 500 &&
     Object.values(value).every((v) => typeof v === "string" && v.length > 0),
+  checkForUpdates: (value: unknown): value is boolean => typeof value === "boolean",
 };
 
 /** Former settings: "appearance" became "colourScheme" (#30, #43). */
@@ -114,6 +117,7 @@ export const DEFAULT_SETTINGS: Settings = {
   colourScheme: "system",
   uiLanguage: "system",
   recordings: {},
+  checkForUpdates: true,
 };
 
 export const settings = $state<Settings>(structuredClone(DEFAULT_SETTINGS));

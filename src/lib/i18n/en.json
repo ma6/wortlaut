@@ -660,5 +660,38 @@
       "unreadable": "The file cannot be read. Save it as .txt, .md, .docx, .rtf or .vtt and try again.",
       "sameFile": "Choose another name, otherwise the imported file is overwritten."
     }
+  },
+  "update": {
+    "title": "Updates",
+    "intro": "Wortlaut can download and install new versions by itself. Your transcripts and settings are kept.",
+    "auto": {
+      "label": "Check for updates at launch",
+      "hint": "Wortlaut asks GitHub for the latest version. Nothing about you or your recordings is sent."
+    },
+    "current": "Installed: version {version}",
+    "checkNow": "Check Now",
+    "checking": "Checking for updates…",
+    "upToDate": "Wortlaut is up to date.",
+    "available": "Version {version} is available",
+    "installHint": "Install it from the sidebar of the main window.",
+    "install": "Install",
+    "notes": "What’s New",
+    "downloading": "Downloading version {version}… {percent}",
+    "restarting": "Update installed. Wortlaut restarts.",
+    "retry": "Try Again",
+    "busy": {
+      "title": "Restart Wortlaut?",
+      "running": "A transcription is running. Restarting stops it, and you need to start it again later.",
+      "unsaved": "A transcript is not saved yet. Restarting loses it.",
+      "confirm": "Restart Anyway",
+      "cancel": "Later"
+    },
+    "error": {
+      "check": "Wortlaut could not check for updates. Check your internet connection and try again.",
+      "readOnly": "Wortlaut runs straight from the .dmg and cannot be replaced there. Drag Wortlaut to your Applications folder and open it from there.",
+      "permission": "Wortlaut may not replace itself. Download the new version as a .dmg from GitHub and install it by hand.",
+      "signature": "The update is not signed correctly and was not installed. Download the new version as a .dmg from GitHub.",
+      "other": "The update did not work. Try again later or download the new version as a .dmg from GitHub."
+    }
   }
 }

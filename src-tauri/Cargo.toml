@@ -46,6 +46,8 @@ ort = { version = "=2.0.0-rc.9", default-features = false, features = ["load-dyn
 orp = "1.0.0"
 zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 quick-xml = "0.42.0"
+tauri-plugin-updater = "2"
+tauri-plugin-process = "2"
 
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration

@@ -598,7 +598,8 @@ src/                     Oberfläche (SvelteKit, nur Client, kein SSR)
   routes/+page.svelte    Hauptfenster
   routes/settings/       Einstellungsfenster (eigenes natives Fenster)
   routes/about/          „Über Wortlaut“: Icon, Version, Links, Lizenz, Drittlizenzen
-  lib/links.ts           Adressen außerhalb der App (GitHub, Website)
+  lib/links.ts           Adressen außerhalb der App (GitHub, Website, Release)
+  lib/update/            Updates: suchen, laden, neu starten (#56)
   lib/i18n/              Texte de/en, t()
   lib/format.ts          Zahlen, Größen, Zeiten je Sprache
   lib/settings.svelte.ts Einstellungen (tauri-plugin-store, fensterübergreifend)
@@ -653,9 +654,9 @@ src-tauri/               Rust-Kern
 ## Einstellungen
 
 Das Fenster (`routes/settings/+page.svelte`, #38) hat links die Bereiche
-Profile, Eingabesprachen, Modelle und Darstellung (ARIA-Tabs, ↑/↓, Pos1, Ende), rechts
+Profile, Eingabesprachen, Modelle, Darstellung und Updates (ARIA-Tabs, ↑/↓, Pos1, Ende), rechts
 nur den gewählten. `open_settings` nimmt optional `section`
-(`profiles`, `languages`, `models`, `appearance`): Ein neues Fenster öffnet
+(`profiles`, `languages`, `models`, `appearance`, `updates`): Ein neues Fenster öffnet
 `settings?section=…`, ein offenes bekommt das Event `settings://section`.
 Der Import springt so bei fehlendem Modell zu „Modelle“.
 
@@ -694,3 +695,19 @@ das Hauptfenster es über `set_menu_language` neu, die Häkchen
 Systemsprache (`systemLocale`) in `localStorage`, weil `theme-init.js`
 synchron laufen muss. Der frühere Wert `appearance` wird beim Start
 gelöscht.
+
+**Updates (#56):** `checkForUpdates` (Standard an). `lib/update/updater.svelte.ts`
+hält den Zustand (`idle`, `checking`, `current`, `available`,
+`downloading`, `ready`, `failed`) und ruft `check()` von
+`@tauri-apps/plugin-updater` auf. Das Hauptfenster sucht einmal nach dem
+Laden der Einstellungen, still und nicht im Dev-Modus; ein Fehler (offline)
+zeigt nichts. Der Hinweis steht unten in der Seitenleiste. Vor dem
+Neustart fragt `install()` nach, wenn eine Transkription, ein Stapel oder
+ein Download läuft (`running`) oder ein Transkript ungespeichert ist
+(`unsaved`), und schreibt den offenen Editor (`session.flush()`). Danach
+`download()`, `install()`, `relaunch()` (`tauri-plugin-process`). Fehler
+werden nach Ursache erklärt (`.dmg` schreibgeschützt, fehlende Rechte,
+Signatur). „Jetzt suchen“ im Einstellungsfenster sucht dort; findet es
+etwas, schickt es `update://found` ans Hauptfenster, das dann selbst sucht
+und den Hinweis zeigt. Schlüssel, `latest.json` und Release: siehe
+[build.md](build.md#updates).

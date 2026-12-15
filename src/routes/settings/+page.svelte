@@ -9,12 +9,14 @@
   import InputLanguagesSection from "$lib/components/InputLanguagesSection.svelte";
   import ProfilesSection from "$lib/components/ProfilesSection.svelte";
   import AppearanceSection from "$lib/components/AppearanceSection.svelte";
+  import UpdatesSection from "$lib/components/UpdatesSection.svelte";
 
   const SECTIONS = [
     { id: "profiles", label: "profiles.title" },
     { id: "languages", label: "settings.inputLanguages.title" },
     { id: "models", label: "models.title" },
     { id: "appearance", label: "appearance.title" },
+    { id: "updates", label: "update.title" },
   ] as const;
   type SectionId = (typeof SECTIONS)[number]["id"];
 
@@ -100,8 +102,10 @@
         <InputLanguagesSection />
       {:else if active === "models"}
         <ModelsSection />
-      {:else}
+      {:else if active === "appearance"}
         <AppearanceSection />
+      {:else}
+        <UpdatesSection />
       {/if}
     </div>
   </main>

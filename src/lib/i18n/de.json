@@ -660,5 +660,38 @@
       "unreadable": "Die Datei lässt sich nicht lesen. Speichere sie als .txt, .md, .docx, .rtf oder .vtt und versuch es noch einmal.",
       "sameFile": "Wähle einen anderen Namen, sonst wird die importierte Datei überschrieben."
     }
+  },
+  "update": {
+    "title": "Updates",
+    "intro": "Wortlaut kann neue Versionen selbst laden und installieren. Deine Transkripte und Einstellungen bleiben dabei erhalten.",
+    "auto": {
+      "label": "Beim Start nach Updates suchen",
+      "hint": "Dafür fragt Wortlaut bei GitHub nach der neuesten Version. Dabei wird nichts über dich oder deine Aufnahmen gesendet."
+    },
+    "current": "Installiert: Version {version}",
+    "checkNow": "Jetzt suchen",
+    "checking": "Suche nach Updates …",
+    "upToDate": "Wortlaut ist aktuell.",
+    "available": "Version {version} ist verfügbar",
+    "installHint": "Du installierst sie über die Seitenleiste im Hauptfenster.",
+    "install": "Installieren",
+    "notes": "Neuerungen",
+    "downloading": "Version {version} wird geladen … {percent}",
+    "restarting": "Update installiert. Wortlaut startet neu.",
+    "retry": "Erneut versuchen",
+    "busy": {
+      "title": "Wortlaut neu starten?",
+      "running": "Gerade läuft eine Transkription. Beim Neustart bricht sie ab, und du musst sie später noch einmal starten.",
+      "unsaved": "Ein Transkript ist noch nicht gespeichert. Beim Neustart geht es verloren.",
+      "confirm": "Trotzdem neu starten",
+      "cancel": "Später"
+    },
+    "error": {
+      "check": "Wortlaut konnte nicht nach Updates suchen. Prüf deine Internetverbindung und versuch es noch einmal.",
+      "readOnly": "Wortlaut läuft direkt aus der .dmg und lässt sich dort nicht ersetzen. Zieh Wortlaut in den Ordner Programme und starte die App von dort.",
+      "permission": "Wortlaut darf sich nicht selbst ersetzen. Lade die neue Version als .dmg von GitHub und installiere sie von Hand.",
+      "signature": "Das Update ist nicht richtig signiert und wurde nicht installiert. Lade die neue Version als .dmg von GitHub.",
+      "other": "Das Update hat nicht geklappt. Versuch es später noch einmal oder lade die neue Version als .dmg von GitHub."
+    }
   }
 }

@@ -18,7 +18,7 @@ const SETTINGS_WINDOW: &str = "settings";
 const ABOUT_WINDOW: &str = "about";
 
 /// Sections of the settings window, see routes/settings/+page.svelte.
-const SETTINGS_SECTIONS: [&str; 4] = ["profiles", "languages", "models", "appearance"];
+const SETTINGS_SECTIONS: [&str; 5] = ["profiles", "languages", "models", "appearance", "updates"];
 
 /// Opens the settings window, or focuses it if it is already open; with
 /// `section`, at that section.
@@ -475,6 +475,8 @@ pub fn run() {
         .plugin(tauri_plugin_store::Builder::default().build())
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .manage(audio::ImportState::default())
         .manage(models::ModelState::default())
         .manage(transcribe::TranscribeState::default())

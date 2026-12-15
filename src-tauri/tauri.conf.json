@@ -33,6 +33,7 @@
   "bundle": {
     "active": true,
     "targets": ["app", "dmg"],
+    "createUpdaterArtifacts": true,
     "category": "Productivity",
     "shortDescription": "Transkribiert Interviews lokal als Markdown",
     "copyright": "© 2026 Martin Gude, MIT License",
@@ -59,5 +60,13 @@
       "binaries/ffmpeg",
       "binaries/ffprobe"
     ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEYzOEIyODQ2NUYzODkzRDkKUldUWmt6aGZSaWlMOHhTdUFVK2pxcEx3dE1PRGEydEVOdkgrUlVvZU95clJCRFJBZ3pJbno1WmwK",
+      "endpoints": [
+        "https://github.com/ma6/wortlaut/releases/latest/download/latest.json"
+      ]
+    }
   }
 }

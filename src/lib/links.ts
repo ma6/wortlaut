@@ -5,3 +5,6 @@ export const REPO_URL = "https://github.com/ma6/wortlaut";
 
 /** The author's website. */
 export const WEBSITE_URL = "https://martin-gude.com";
+
+/** Notes of the newest release (#56). */
+export const RELEASES_URL = `${REPO_URL}/releases/latest`;
