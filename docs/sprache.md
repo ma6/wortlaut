@@ -43,13 +43,15 @@ Nutzende ist. Sie nutzt die englischen Begriffe aus dem Glossar und
 | Element | Regel | Beispiel |
 |---|---|---|
 | Button | Verb, das die Handlung nennt. Kein „OK“, „Ja“, „Bestätigen“. | „Transkript speichern“ |
-| Button mit Folgeschritt | endet mit „…“ | „Einstellungen …“, „Datei auswählen …“ |
+| Button mit Folgeschritt | endet mit „…“ | „Einstellungen …“, „Datei auswählen …“ |
+| Auslassungspunkte | vor „…“ steht ein schmales geschütztes Leerzeichen (U+202F), nie ein normales: Abstand wie im Duden, aber kein Umbruch davor. Ein Test in `i18n.test.ts` und im Menü prüft das. | „Öffnen …“ |
+| Umbruch in Buttons | Beschriftungen brechen nie um (`white-space: nowrap` in `base.css`); wird es eng, bricht die Reihe der Buttons als Ganzes um | |
 | Beschriftung | Nomen, keine Frage, nie nur Platzhalter | „Eingabesprache“ |
 | Pflichtfeld | in Worten markieren: „(erforderlich)“ | |
 | Hinweis | Regel oder Format vorher nennen, nicht die Beschriftung wiederholen | „Wer zuerst spricht, wird Person 1.“ |
 | Fehler | erst was nicht geht, dann was zu tun ist; sagen, ob Eingaben erhalten bleiben | „Diese Datei enthält keine Tonspur. Wähle eine Audio- oder Videodatei mit Ton.“ |
-| Laden | sagen, was passiert, und in der Live-Region ansagen | „Tonspur wird umgewandelt …“ |
-| Leerer Zustand | Zweck erklären und erste Handlung anbieten | „Noch kein Transkript …“ |
+| Laden | sagen, was passiert, und in der Live-Region ansagen | „Tonspur wird umgewandelt …“ |
+| Leerer Zustand | Zweck erklären und erste Handlung anbieten | „Noch kein Transkript …“ |
 | Löschen | kein „Sind Sie sicher?“; Umfang und Folge nennen; Abbrechen sagt, was stattdessen passiert | „Profil ‚Onboarding‘ löschen“ / „Profil behalten“ |
 | Erfolg | bestätigen, was passiert ist und wo das Ergebnis liegt | „Transkript gespeichert in Interviews/P07.md“ |
 

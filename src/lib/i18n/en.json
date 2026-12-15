@@ -319,7 +319,7 @@
     "roleOf": "Role, {name}",
     "language": "Language",
     "languageOf": "Language, {name}",
-    "relanguaging": "Transcribing again … {percent}",
+    "relanguaging": "Transcribing again … {percent}",
     "relanguageCancel": "Cancel",
     "relanguageDone": "Transcribed again.",
     "relanguageCancelled": "Transcribing again was cancelled. The language is back as before.",
@@ -561,7 +561,7 @@
     "state": {
       "waiting": "Waiting",
       "preparing": "Preparing…",
-      "running": "Transcribing … {percent}",
+      "running": "Transcribing … {percent}",
       "done": "Saved as {path}",
       "cancelled": "Cancelled"
     }
@@ -616,7 +616,7 @@
     "filterName": "Transcripts",
     "paste": "Paste Text…",
     "pasteLabel": "Transcript as text",
-    "pasteHint": "For example from Google Meet, Zoom or Teams. Each line starts with “Name: …”; timestamps may stand in between.",
+    "pasteHint": "For example from Google Meet, Zoom or Teams. Each line starts with “Name: …”; timestamps may stand in between.",
     "take": "Continue",
     "cancel": "Cancel",
     "back": "Back",

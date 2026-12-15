@@ -29,7 +29,7 @@ describe("models", () => {
 
   it("describes progress with locale formatting", () => {
     const d = toEntries(models)[2];
-    expect(statusText(d, "de")).toBe(`Wird geladen … 50${NNBSP}% (18${NNBSP}MB von 36${NNBSP}MB)`);
+    expect(statusText(d, "de")).toBe(`Wird geladen${NNBSP}… 50${NNBSP}% (18${NNBSP}MB von 36${NNBSP}MB)`);
     expect(statusText(toEntries(models)[0], "en")).toBe("Downloaded");
   });
 

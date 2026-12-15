@@ -195,6 +195,7 @@
 
   .model__actions {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--space-2);
     flex: none;
   }

@@ -104,12 +104,12 @@ pub fn labels(lang: Lang) -> Labels {
     match lang {
         Lang::De => Labels {
             about: concat!("Über ", app_name!()),
-            settings: "Einstellungen …",
-            open: "Öffnen …",
+            settings: "Einstellungen\u{202f}…",
+            open: "Öffnen\u{202f}…",
             new_recording: "Neues Transkript",
-            import_transcript: "Transkript importieren …",
-            pseudonymise: "Pseudonymisierte Fassung speichern …",
-            export: "Exportieren …",
+            import_transcript: "Transkript importieren\u{202f}…",
+            pseudonymise: "Pseudonymisierte Fassung speichern\u{202f}…",
+            export: "Exportieren\u{202f}…",
             services: "Dienste",
             hide: concat!(app_name!(), " ausblenden"),
             hide_others: "Andere ausblenden",
@@ -384,6 +384,8 @@ mod tests {
             let l = labels(lang);
             for label in [l.settings, l.open, l.import_transcript, l.pseudonymise, l.export] {
                 assert!(label.ends_with('…'), "{label}");
+                // Narrow no-break space, never a plain one (#54).
+                assert!(!label.ends_with(" …"), "{label}");
             }
             // No dialog follows: it shows the start page (#52).
             assert!(!l.new_recording.ends_with('…'));

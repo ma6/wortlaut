@@ -95,6 +95,12 @@ p {
 }
 
 /* Buttons */
+/* Labels stay on one line (#54); a row of buttons may wrap as a whole. */
+button,
+.button {
+  white-space: nowrap;
+}
+
 .button {
   display: inline-flex;
   align-items: center;

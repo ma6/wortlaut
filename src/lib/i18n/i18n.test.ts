@@ -24,6 +24,14 @@ describe("i18n", () => {
     }
   });
 
+  it("keeps the ellipsis with its word: narrow no-break space, never a plain one (#54)", () => {
+    for (const locale of ["de", "en"] as const) {
+      for (const key of keysOf(dictionaries[locale])) {
+        expect(t(key, undefined, locale), `${locale}:${key}`).not.toMatch(/[ \u00a0]\u2026/);
+      }
+    }
+  });
+
   it("maps language tags to supported locales", () => {
     expect(toLocale("de-AT")).toBe("de");
     expect(toLocale("en-GB")).toBe("en");
