@@ -203,6 +203,40 @@ dauert das einige Minuten.
   (Modell per `TT_MODEL=small` wählbar). Auf einem M2 braucht turbo für
   4 Minuten Ton etwa 25 Sekunden.
 
+## Gemischte Sprachen (#27)
+
+Option `mixedLanguages` (Profil, `OptionsForm`). Ablauf in
+`src/lib/transcribe/pipeline.ts`, `transcribeMixed`:
+
+1. Erst die Sprechertrennung abwarten (sonst laufen beide wie gewohnt
+   parallel). Schlägt sie fehl, geht es ohne Personen in einer Sprache
+   weiter.
+2. Pro Person `detect_language_in` über alles, was sie sagt, nur unter den
+   Eingabesprachen.
+3. `buildRegions` (`src/lib/transcribe/regions.ts`): die Abschnitte bekommen
+   die Sprache ihrer Person, gleiche Nachbarn werden eins, Stücke unter 3 s
+   gehen an den längeren Nachbarn, Grenzen liegen in der Mitte der Lücke,
+   die Bereiche decken 0 bis Ende ab.
+4. Bereiche ab 20 s werden nochmal erkannt; die Sprache wechselt nur ab
+   0,8 Wahrscheinlichkeit und nur zu einer Eingabesprache (Deutsch mit
+   vielen englischen Wörtern landet sonst schnell bei Englisch).
+5. `transcribe_regions` (Rust) transkribiert jeden Bereich in seiner Sprache
+   mit eigenem Prompt, verschiebt die Zeiten und setzt `Segment.language`.
+   Bei nur einer Sprache läuft das normale `transcribe`.
+
+Die Sprache einer Person ändern (`importer.setLanguage`): Bereiche neu
+bauen, nur die geänderten (`changedRegions`) neu transkribieren, ihre
+Segmente ersetzen (`replaceSegments`), neu zusammenführen. Dafür hält der
+Importer Diarisierung, Bereiche und Sprachen pro Person (`MixedResult`) bis
+zum Verwerfen. Erneute Prüfungen aus Schritt 4 gehen dabei verloren.
+
+Front-Matter: `language` ist die längste Sprache, `languages` alle (nur bei
+mehr als einer), `speakers[].language`, `transcription.mixed_languages`.
+Füllwörter richten sich nach der Sprache der Person.
+
+Integrationstest: `cargo test --release --lib mixed -- --ignored --nocapture`
+mit `testdata/mixed-interview.wav`.
+
 ## Sprechertrennung
 
 `src-tauri/src/diarize.rs` erkennt mit sherpa-onnx (pyannote-Segmentierung +
@@ -502,7 +536,10 @@ scripts/fetch-testdata.sh
 
 Lädt zwei Interviews (Deutsch, Englisch; Creative Commons BY) sowie ein
 Video mit und eines ohne Ton nach `testdata/`, dazu WAV-Ausschnitte von
-4 Minuten und eine kaputte Datei. `testdata/` ist in `.gitignore` und darf
+4 Minuten, `mixed-interview.wav` (abwechselnd je 20 s Deutsch und Englisch,
+#27) und eine kaputte Datei. Das schlanke ffmpeg hat keinen `concat`-Filter
+und kein Roh-PCM; das Skript hängt deshalb die Samples von WAV-Stücken
+hinter einen Kopf und lässt ffmpeg die Länge korrigieren. `testdata/` ist in `.gitignore` und darf
 nicht eingecheckt werden. Ein Rust-Test (`sidecars_probe_and_convert_testdata`)
 nutzt die Dateien und überspringt sich, wenn sie fehlen.
 
@@ -537,7 +574,7 @@ src/                     Oberfläche (SvelteKit, nur Client, kein SSR)
   lib/platform.ts        Plattform-Erkennung und Verhaltensunterschiede
   lib/styles/            tokens.css, base.css, platform/<os>.css
   lib/import/            Datei öffnen: Zustände, Texte, Typen; Stapel (#16)
-  lib/transcribe/        Transkription und Sprechertrennung (pipeline.ts), Texte
+  lib/transcribe/        Transkription und Sprechertrennung (pipeline.ts), Bereiche je Sprache (regions.ts), Texte
   lib/link/              yt-dlp und Links (#19)
   lib/models/            Modell-Liste, Status-Texte
   lib/export/            Personen, Redeanteil, Markdown-Export

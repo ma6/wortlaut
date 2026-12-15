@@ -116,6 +116,10 @@
       "label": "Offer a pseudonymised version",
       "hint": "After saving, the review list opens for a copy without names. The transcript itself keeps the names."
     },
+    "mixed": {
+      "label": "Mixed languages",
+      "hint": "For interviews in which people speak different languages. Each person's language is detected from your input languages. This needs speaker separation and takes a little longer."
+    },
     "formats": {
       "label": "Also save as",
       "hint": "Written next to the .md when saving, with the times from the transcription."
@@ -256,6 +260,7 @@
       "title": "Transcription finished",
       "text": "This is the recognised text, separated by person.",
       "language": "Language",
+      "languages": "Languages",
       "duration": "Recording length",
       "took": "Time taken",
       "segments": "Recognised text",
@@ -312,6 +317,13 @@
     "talkShare": "Talk share",
     "nameOf": "Name, {name}",
     "roleOf": "Role, {name}",
+    "language": "Language",
+    "languageOf": "Language, {name}",
+    "relanguaging": "Transcribing again … {percent}",
+    "relanguageCancel": "Cancel",
+    "relanguageDone": "Transcribed again.",
+    "relanguageCancelled": "Transcribing again was cancelled. The language is back as before.",
+    "relanguageFailed": "Transcribing again did not work. The language is back as before.",
     "sample": "Voice sample",
     "sampleOf": "Voice sample, {name}",
     "stopSample": "Stop",

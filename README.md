@@ -142,12 +142,35 @@ back.
 - While a batch runs, you can read and edit transcripts, but not start
   another transcription.
 
+## Interviews in more than one language
+
+Sometimes the moderator asks in German and the participant answers in
+English. Turn on **Mixed languages** before you transcribe (it is also part
+of a profile):
+
+- Wortlaut first separates the people, then detects each person's
+  language from your input languages. Each part of the recording is
+  transcribed in the language of the person speaking. If someone clearly
+  switches language for a longer stretch (20 seconds or more), that stretch
+  gets its own language.
+- This needs speaker separation and takes a little longer, because the
+  people have to be known before transcribing starts.
+- **Wrong language for a person?** After transcribing, **People** has a
+  **Language** for each person. Change it, and only that person's parts are
+  transcribed again. **Cancel** keeps the language as it was.
+- Smoothed mode leaves out the filler words of each person's language.
+- The transcript notes the language spoken longest as `language`, all
+  languages as `languages`, each person's `language` under `speakers`, and
+  `mixed_languages: true` under `transcription`.
+- Short interjections (under 3 seconds, like “okay”) are transcribed in the
+  language around them.
+
 ## Profiles
 
 A profile remembers everything you choose before transcribing: input
 language, model, number of people, the role of each person (in the order
 they first speak), filler words, glossary, reading aids, whether to offer a
-pseudonymised version, extra formats to save (SRT, WebVTT, TXT), and the
+pseudonymised version, mixed languages, extra formats to save (SRT, WebVTT, TXT), and the
 study and moderator for the interview details. Profiles fit a study or a kind of interview, for example
 “Onboarding 2027” or “Interview EN smoothed”.
 
@@ -332,6 +355,9 @@ Also meistens [Pause 4 s] schaue ich zuerst in die ==Wunschliste==.
   many editors show it highlighted. `[Pause 4 s]` is a silence.
 - `role` is `moderator`, `participant` or `observer`, and is left out if you
   don't set one.
+- With [mixed languages](#interviews-in-more-than-one-language),
+  `languages` lists all languages, longest first, and each person has a
+  `language`.
 - Each paragraph starts with the person and the time it begins (`hh:mm:ss`).
   Without speaker separation, paragraphs only have the time.
 
@@ -367,7 +393,9 @@ the same name: they become one in the transcript.
 **Wrong language?** Choose the **Input language** yourself instead of
 **Detect automatically**, or remove languages you don't need under
 **Settings → Input languages**. If a recording seems to be in a language
-that is not on your list, Wortlaut offers to add it.
+that is not on your list, Wortlaut offers to add it. If people speak
+different languages, see
+[Interviews in more than one language](#interviews-in-more-than-one-language).
 
 **Which languages?** Interviews can be in any language Whisper supports
 (about 100). The app itself is in English and German. It follows your

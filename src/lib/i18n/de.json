@@ -116,6 +116,10 @@
       "label": "Pseudonymisierte Fassung anbieten",
       "hint": "Nach dem Speichern öffnet sich die Prüfliste für eine Kopie ohne Namen. Das Transkript selbst behält die Namen."
     },
+    "mixed": {
+      "label": "Gemischte Sprachen",
+      "hint": "Für Interviews, in denen Personen verschiedene Sprachen sprechen. Die Sprache jeder Person wird aus deinen Eingabesprachen erkannt. Das braucht die Sprechertrennung und dauert etwas länger."
+    },
     "formats": {
       "label": "Zusätzlich speichern als",
       "hint": "Wird beim Speichern neben die .md geschrieben, mit den Zeiten aus der Transkription."
@@ -256,6 +260,7 @@
       "title": "Transkription fertig",
       "text": "Das ist der erkannte Text, nach Personen getrennt.",
       "language": "Sprache",
+      "languages": "Sprachen",
       "duration": "Dauer der Aufnahme",
       "took": "Benötigte Zeit",
       "segments": "Erkannter Text",
@@ -312,6 +317,13 @@
     "talkShare": "Redeanteil",
     "nameOf": "Name, {name}",
     "roleOf": "Rolle, {name}",
+    "language": "Sprache",
+    "languageOf": "Sprache, {name}",
+    "relanguaging": "Wird neu transkribiert … {percent}",
+    "relanguageCancel": "Abbrechen",
+    "relanguageDone": "Neu transkribiert.",
+    "relanguageCancelled": "Neu transkribieren abgebrochen. Die Sprache ist wieder wie vorher.",
+    "relanguageFailed": "Neu transkribieren hat nicht geklappt. Die Sprache ist wieder wie vorher.",
     "sample": "Hörprobe",
     "sampleOf": "Hörprobe, {name}",
     "stopSample": "Anhalten",

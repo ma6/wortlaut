@@ -13,7 +13,8 @@ import { fileStem, renderMarkdown } from "../export/markdown";
 import { defaultPeople, type Person, type Role } from "../export/people";
 import { DEFAULT_OPTIONS, type TranscriptionOptions } from "../options";
 import { buildPrompt } from "../transcribe/prompt";
-import { transcribeAndSeparate } from "../transcribe/pipeline";
+import { numbered, transcribeAndSeparate, type MixedResult } from "../transcribe/pipeline";
+import { buildRegions, changedRegions, mainLanguage, replaceSegments } from "../transcribe/regions";
 import { EMPTY_INTERVIEW, recordingDate, type Interview } from "../export/interview";
 import { errorMessage, extensionOf, fileName, toImportError } from "./text";
 import { toTranscribeError, transcribeErrorMessage } from "../transcribe/text";
@@ -62,6 +63,10 @@ export type ImportPhase =
       merged: Merged;
       /** Speaker separation was wanted but failed. */
       speakersFailed: boolean;
+      /** Languages per person (#27); needed to change one later. */
+      mixed: MixedResult | null;
+      /** A person's language was changed and their regions are transcribed again. */
+      relanguage: { speaker: number; previous: string; ratio: number } | null;
       elapsedSeconds: number;
       people: Person[];
       /** The options this transcript was made with. */
@@ -121,6 +126,8 @@ class Importer {
   private link: Fetched | null = null;
   /** "Keep the audio", chosen before or after transcribing (#19). */
   keepLinkAudio = $state(false);
+  /** Cancel was pressed; checked between the steps of mixed languages. */
+  private cancelRequested = false;
 
   async init(): Promise<() => void> {
     this.extensions = await invoke<string[]>("supported_extensions");
@@ -315,13 +322,22 @@ class Importer {
       speakersRatio: separate ? 0 : null,
     };
     this.lastAnnouncedTenth = 0;
+    this.cancelRequested = false;
     announce(t("transcribe.preparing"));
 
     try {
-      const { transcript, merged, speakersFailed } = await transcribeAndSeparate({
+      const { transcript, merged, speakersFailed, mixed } = await transcribeAndSeparate({
         wavPath: prepared.audio.wavPath,
         speakers: this.speakers,
         separate,
+        mixed: choices.mixedLanguages
+          ? {
+              allowed: [...settings.inputLanguages],
+              durationSeconds: prepared.audio.durationSeconds,
+              prompt: (language) => buildPrompt(choices.mode, choices.glossary, language),
+              cancelled: () => this.cancelRequested,
+            }
+          : null,
         onSpeakersDone: () => this.onSpeakersProgress(1),
         onTranscribed: () => {
           if (this.phase.name === "transcribing" && this.phase.speakersRatio !== null && this.phase.speakersRatio < 1) {
@@ -342,8 +358,13 @@ class Importer {
         transcript,
         merged,
         speakersFailed,
+        mixed,
+        relanguage: null,
         elapsedSeconds: (Date.now() - startedAt) / 1000,
-        people: defaultPeople(merged, profile?.options.roles),
+        people: defaultPeople(merged, profile?.options.roles).map((person) => ({
+          ...person,
+          language: mixed?.speakerLanguages[person.speaker] ?? null,
+        })),
         choices,
         profile: profile?.name ?? null,
         interview: {
@@ -399,6 +420,68 @@ class Importer {
 
   setRole(speaker: number, role: Role | null): void {
     this.updatePerson(speaker, { role });
+  }
+
+  /**
+   * Changes a person's language (#27) and transcribes the regions that change
+   * again. On failure or cancel the language goes back.
+   */
+  async setLanguage(speaker: number, language: string): Promise<void> {
+    const p = this.phase;
+    if (p.name !== "transcribed" || !p.mixed || p.relanguage) return;
+    const previous = p.mixed.speakerLanguages[speaker];
+    if (!previous || previous === language) return;
+    const speakerLanguages = { ...p.mixed.speakerLanguages, [speaker]: language };
+    const fallback = p.transcript.language ?? language;
+    const regions = buildRegions(
+      p.mixed.diarization.segments,
+      new Map(numbered(speakerLanguages)),
+      p.transcript.durationSeconds,
+      fallback,
+    );
+    const changed = changedRegions(p.mixed.regions, regions);
+    this.updatePerson(speaker, { language });
+    if (changed.length === 0) {
+      this.finishRelanguage({ ...p.mixed, speakerLanguages, regions }, null);
+      return;
+    }
+    if (this.phase.name !== "transcribed") return;
+    this.phase = { ...this.phase, relanguage: { speaker, previous, ratio: 0 } };
+    this.cancelRequested = false;
+    this.lastAnnouncedTenth = 0;
+    announce(t("people.relanguaging", { percent: formatPercent(0, i18n.locale) }));
+    try {
+      const { mode, glossary } = p.choices;
+      const part = await invoke<Transcript>("transcribe_regions", {
+        wavPath: p.audio.wavPath,
+        regions: changed.map((r) => ({ ...r, prompt: buildPrompt(mode, glossary, r.language) })),
+        model: p.transcript.model,
+      });
+      if (this.phase.name !== "transcribed") return;
+      const segments = replaceSegments(this.phase.transcript.segments, changed, part.segments);
+      const transcript = { ...this.phase.transcript, segments, language: mainLanguage(regions) };
+      const merged = await invoke<Merged>("merge_transcript", { transcript, diarization: p.mixed.diarization });
+      if (this.phase.name !== "transcribed") return;
+      this.phase = { ...this.phase, transcript, merged };
+      this.finishRelanguage({ ...p.mixed, speakerLanguages, regions }, null);
+      announce(t("people.relanguageDone"));
+    } catch (error) {
+      if (this.phase.name !== "transcribed") return;
+      this.updatePerson(speaker, { language: previous });
+      const cancelled = toTranscribeError(error).code === "cancelled";
+      this.finishRelanguage(p.mixed, cancelled ? "people.relanguageCancelled" : "people.relanguageFailed");
+    }
+  }
+
+  private finishRelanguage(mixed: MixedResult, message: string | null): void {
+    if (this.phase.name !== "transcribed") return;
+    this.phase = { ...this.phase, mixed, relanguage: null, dirty: true };
+    this.scheduleInterim();
+    if (message) announce(t(message));
+  }
+
+  async cancelRelanguage(): Promise<void> {
+    await invoke("cancel_transcription");
   }
 
   setInterview(change: Partial<Interview>): void {
@@ -551,6 +634,7 @@ class Importer {
       link: p.link,
       transcript: p.transcript,
       merged: p.merged,
+      mixed: p.mixed,
       people: p.people,
       interview: p.interview,
       choices: p.choices,
@@ -599,6 +683,7 @@ class Importer {
   }
 
   async cancelTranscription(): Promise<void> {
+    this.cancelRequested = true;
     await Promise.all([invoke("cancel_transcription"), invoke("cancel_diarization")]);
   }
 
@@ -612,6 +697,7 @@ class Importer {
   private discardAudio(): void {
     this.resetDetection();
     clearTimeout(this.interimTimer);
+    if (this.phase.name === "transcribed" && this.phase.relanguage) void invoke("cancel_transcription");
     if (this.phase.name === "transcribed" && this.phase.interimId) {
       void invoke("discard_interim", { id: this.phase.interimId }).catch(() => {});
     }
@@ -656,6 +742,15 @@ class Importer {
   }
 
   private onTranscribeProgress(progress: TranscribeProgress): void {
+    if (this.phase.name === "transcribed" && this.phase.relanguage) {
+      this.phase = { ...this.phase, relanguage: { ...this.phase.relanguage, ratio: progress.ratio } };
+      const tenth = Math.floor(progress.ratio * 10);
+      if (tenth > this.lastAnnouncedTenth) {
+        this.lastAnnouncedTenth = tenth;
+        announce(t("people.relanguaging", { percent: formatPercent(progress.ratio, i18n.locale) }));
+      }
+      return;
+    }
     if (this.phase.name !== "transcribing") return;
     this.phase = { ...this.phase, ratio: progress.ratio };
     const tenth = Math.floor(progress.ratio * 10);

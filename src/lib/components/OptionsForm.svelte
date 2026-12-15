@@ -150,6 +150,19 @@
     </label>
     <p class="field__hint" id="{id}-pseudonymize-hint">{t("options.pseudonymize.hint")}</p>
   </div>
+
+  <div class="field">
+    <label class="check">
+      <input
+        type="checkbox"
+        checked={options.mixedLanguages}
+        aria-describedby="{id}-mixed-hint"
+        onchange={(e) => onchange({ mixedLanguages: e.currentTarget.checked })}
+      />
+      <span class="field__label">{t("options.mixed.label")}{@render mark(["mixedLanguages"])}</span>
+    </label>
+    <p class="field__hint" id="{id}-mixed-hint">{t("options.mixed.hint")}</p>
+  </div>
 </div>
 
 <style>

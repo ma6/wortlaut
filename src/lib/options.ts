@@ -19,6 +19,8 @@ export interface TranscriptionOptions {
   pseudonymize: boolean;
   /** Also written next to the .md when saving (#15). */
   extraFormats: ExportFormat[];
+  /** One language per person, from the input languages (#27). */
+  mixedLanguages: boolean;
 }
 
 export const DEFAULT_OPTIONS: TranscriptionOptions = {
@@ -28,6 +30,7 @@ export const DEFAULT_OPTIONS: TranscriptionOptions = {
   pausesFrom: 3,
   pseudonymize: false,
   extraFormats: [],
+  mixedLanguages: false,
 };
 
 /** Glossary entries from text with one term per line (or comma). */

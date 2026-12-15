@@ -43,6 +43,7 @@ export const KEY_ORDER = [
   "source_channel",
   "duration",
   "language",
+  "languages",
   "speakers",
   "transcription",
   "pseudonyms",

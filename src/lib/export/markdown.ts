@@ -61,10 +61,13 @@ export function renderMarkdown(input: ExportInput): string {
   if (link?.channel) front.source_channel = link.channel;
   front.duration = formatTimestamp(transcript.durationSeconds);
   if (transcript.language) front.language = transcript.language;
+  const languages = spokenLanguages(transcript);
+  if (languages.length > 1) front.languages = languages;
   if (withSpeakers) {
     front.speakers = speakers(people, merged, transcript.durationSeconds, locale).map((s) => ({
       name: s.name,
       ...(s.role ? { role: s.role } : {}),
+      ...(languages.length > 1 && s.language ? { language: s.language } : {}),
       talk_time: formatTimestamp(s.talkSeconds),
       talk_share: Math.round(s.talkShare * 100) / 100,
     }));
@@ -81,6 +84,7 @@ export function renderMarkdown(input: ExportInput): string {
     ...(glossary.length > 0 ? { glossary: [...glossary] } : {}),
     ...(Object.keys(readingAids).length > 0 ? { reading_aids: readingAids } : {}),
     ...(withSpeakers ? { diarization: DIARIZATION } : {}),
+    ...(input.options.mixedLanguages ? { mixed_languages: true } : {}),
     app: `Wortlaut ${input.appVersion}`,
     created: input.created,
   };
@@ -90,17 +94,28 @@ export function renderMarkdown(input: ExportInput): string {
   const yaml = stringify(front, { version: "1.1", lineWidth: 0 });
 
   const names = new Map(people.map((p) => [p.speaker, boldSafe(displayName(p, locale))]));
+  const languageOf = new Map(people.map((p) => [p.speaker, p.language ?? transcript.language]));
   const body = merged.turns
     .map((turn, i) => {
       const stamp = `[${formatTimestamp(turn.start)}]`;
       const head =
         turn.speaker === null ? stamp : `**${names.get(turn.speaker) ?? `Person ${turn.speaker + 1}`}** ${stamp}`;
       const previousEnd = i > 0 ? merged.turns[i - 1].end : null;
-      return `${head}\n${turnText(turn, input.options, transcript.language, previousEnd)}`;
+      const language = turn.speaker === null ? transcript.language : (languageOf.get(turn.speaker) ?? transcript.language);
+      return `${head}\n${turnText(turn, input.options, language, previousEnd)}`;
     })
     .join("\n\n");
 
   return `---\n${yaml}---\n\n${body}\n`;
+}
+
+/** Languages of a transcript made region by region (#27), longest first. */
+export function spokenLanguages(transcript: Transcript): string[] {
+  const time = new Map<string, number>();
+  for (const s of transcript.segments) {
+    if (s.language) time.set(s.language, (time.get(s.language) ?? 0) + (s.end - s.start));
+  }
+  return [...time.entries()].sort((a, b) => b[1] - a[1]).map(([language]) => language);
 }
 
 /** Words of the turn with timing; turns from tests may only have text. */

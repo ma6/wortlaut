@@ -96,6 +96,55 @@ describe("renderMarkdown", () => {
   });
 });
 
+describe("mixed languages (#27)", () => {
+  const segment = (start: number, end: number, language: string) => ({
+    start,
+    end,
+    text: "",
+    noSpeechProbability: 0,
+    words: [],
+    language,
+  });
+  const mixed: Transcript = {
+    ...transcript,
+    language: "en",
+    segments: [segment(0, 10, "de"), segment(10, 40, "en"), segment(40, 45, "de")],
+  };
+  const fillers: Merged = {
+    turns: [turn(0, 0, "Ähm, wie war das?"), turn(1, 10, "Um, it was fine.")],
+    speakers: merged.speakers,
+  };
+  const people: Person[] = [
+    { speaker: 0, name: "", role: "moderator", language: "de" },
+    { speaker: 1, name: "", role: "participant", language: "en" },
+  ];
+
+  it("lists the languages and each person's language", () => {
+    const options = { ...DEFAULT_OPTIONS, mixedLanguages: true };
+    const md = renderMarkdown(input(people, { transcript: mixed, merged: fillers, options }));
+    const front = parse(md.split("---")[1]);
+    expect(front.language).toBe("en");
+    expect(front.languages).toEqual(["en", "de"]);
+    expect(front.speakers.map((s: { language: string }) => s.language)).toEqual(["de", "en"]);
+    expect(front.transcription.mixed_languages).toBe(true);
+    expect(md.indexOf("\nlanguage:")).toBeLessThan(md.indexOf("\nlanguages:"));
+  });
+
+  it("leaves out the filler words of each person's language", () => {
+    const options = { ...DEFAULT_OPTIONS, mode: "smoothed" as const, mixedLanguages: true };
+    const md = renderMarkdown(input(people, { transcript: mixed, merged: fillers, options }));
+    expect(md).toContain("\nWie war das?\n");
+    expect(md).toContain("\nIt was fine.\n");
+  });
+
+  it("writes no language list for a single language", () => {
+    const md = renderMarkdown(input(defaultPeople(merged)));
+    const front = parse(md.split("---")[1]);
+    expect(front.languages).toBeUndefined();
+    expect(front.transcription.mixed_languages).toBeUndefined();
+  });
+});
+
 describe("speakers", () => {
   it("merges people with the same name and adds up their time", () => {
     const people: Person[] = [
@@ -112,8 +161,8 @@ describe("speakers", () => {
       ],
     };
     expect(speakers(people, three, 100, "de")).toEqual([
-      { name: "Anna", role: "moderator", talkSeconds: 40, talkShare: 0.4 },
-      { name: "Ben", role: "participant", talkSeconds: 50, talkShare: 0.5 },
+      { name: "Anna", role: "moderator", language: null, talkSeconds: 40, talkShare: 0.4 },
+      { name: "Ben", role: "participant", language: null, talkSeconds: 50, talkShare: 0.5 },
     ]);
   });
 

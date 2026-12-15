@@ -1,10 +1,13 @@
 <script lang="ts">
   // People of a transcript: voice sample, name, role and talk share.
   // Renaming only changes the display and the export, never the transcription.
+  // With mixed languages (#27) each person also has a language; changing it
+  // transcribes that person's parts again.
   import { onDestroy } from "svelte";
   import { invoke } from "@tauri-apps/api/core";
   import { i18n, t } from "$lib/i18n/index.svelte";
   import { formatPercent, formatTimestamp } from "$lib/format";
+  import { languageOptions } from "$lib/languages";
   import { announce } from "$lib/announcer.svelte";
   import { ROLES, type Person, type Role } from "$lib/export/people";
   import type { Merged } from "$lib/transcribe/types";
@@ -20,9 +23,35 @@
     suggestions?: Map<number, NameSuggestion>;
     onname: (speaker: number, name: string) => void;
     onrole: (speaker: number, role: Role | null) => void;
+    /** Languages to choose from; the column only shows with mixed languages. */
+    languages?: readonly string[];
+    onlanguage?: (speaker: number, language: string) => void;
+    /** A language change being transcribed again. */
+    relanguage?: { speaker: number; ratio: number } | null;
+    oncancelrelanguage?: () => void;
   }
 
-  let { people, merged, wavPath, durationSeconds, suggestions, onname, onrole }: Props = $props();
+  let {
+    people,
+    merged,
+    wavPath,
+    durationSeconds,
+    suggestions,
+    onname,
+    onrole,
+    languages = [],
+    onlanguage,
+    relanguage = null,
+    oncancelrelanguage,
+  }: Props = $props();
+
+  const withLanguages = $derived(onlanguage !== undefined && people.some((p) => p.language));
+
+  /** The input languages, plus the person's own if it is not one of them. */
+  function languageChoices(own: string | null | undefined) {
+    const codes = own && !languages.includes(own) ? [...languages, own] : [...languages];
+    return languageOptions(codes, i18n.locale);
+  }
 
   /** Only for empty fields, and not for a name someone else already has. */
   function suggestionFor(speaker: number, name: string): NameSuggestion | undefined {
@@ -96,6 +125,9 @@
         <th scope="col"><span class="visually-hidden">{t("people.sample")}</span></th>
         <th scope="col">{t("people.name")}</th>
         <th scope="col">{t("people.role")}</th>
+        {#if withLanguages}
+          <th scope="col">{t("people.language")}</th>
+        {/if}
         <th scope="col">{t("people.talkShare")}</th>
       </tr>
     </thead>
@@ -146,6 +178,22 @@
               <option value="">{t("people.roles.none")}</option>
             </select>
           </td>
+          {#if withLanguages}
+            <td>
+              {#if person.language}
+                <select
+                  aria-label={t("people.languageOf", { name: who })}
+                  value={person.language}
+                  disabled={relanguage !== null}
+                  onchange={(e) => onlanguage?.(person.speaker, e.currentTarget.value)}
+                >
+                  {#each languageChoices(person.language) as option (option.code)}
+                    <option value={option.code}>{option.name}</option>
+                  {/each}
+                </select>
+              {/if}
+            </td>
+          {/if}
           <td class="share">
             {formatPercent(durationSeconds > 0 ? time / durationSeconds : 0, i18n.locale)}
             <span class="text-secondary mono">· {formatTimestamp(time)}</span>
@@ -154,6 +202,15 @@
       {/each}
     </tbody>
   </table>
+  {#if relanguage}
+    <div class="relanguage">
+      <label for="people-relanguage">
+        {t("people.relanguaging", { percent: formatPercent(relanguage.ratio, i18n.locale) })}
+      </label>
+      <progress id="people-relanguage" max="1" value={relanguage.ratio}></progress>
+      <button class="button" type="button" onclick={() => oncancelrelanguage?.()}>{t("people.relanguageCancel")}</button>
+    </div>
+  {/if}
 </section>
 
 <style>
@@ -201,5 +258,16 @@
 
   .share {
     white-space: nowrap;
+  }
+
+  .relanguage {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+  }
+
+  .relanguage progress {
+    flex: 1 1 8rem;
   }
 </style>

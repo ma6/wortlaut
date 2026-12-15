@@ -22,6 +22,8 @@ export interface Segment {
   text: string;
   noSpeechProbability: number;
   words: Word[];
+  /** Set when regions were transcribed in different languages (#27). */
+  language?: string | null;
 }
 
 export interface Transcript {

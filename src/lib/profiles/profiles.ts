@@ -80,6 +80,7 @@ export function validateProfile(raw: unknown, fallbackModel: WhisperModel): Prof
     extraFormats: Array.isArray(o.extraFormats)
       ? EXPORT_FORMATS.filter((f) => (o.extraFormats as unknown[]).includes(f))
       : d.extraFormats,
+    mixedLanguages: typeof o.mixedLanguages === "boolean" ? o.mixedLanguages : d.mixedLanguages,
     language:
       o.language === AUTO_LANGUAGE || (typeof o.language === "string" && /^[a-z]{2,3}$/.test(o.language))
         ? o.language
@@ -105,6 +106,7 @@ export function transcriptionOptions(o: ProfileOptions): TranscriptionOptions {
     pausesFrom: o.pausesFrom,
     pseudonymize: o.pseudonymize,
     extraFormats: [...o.extraFormats],
+    mixedLanguages: o.mixedLanguages,
   };
 }
 

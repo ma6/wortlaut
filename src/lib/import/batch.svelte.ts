@@ -157,10 +157,18 @@ class Batch {
     try {
       if (this.cancelled) throw { code: "cancelled" };
       const choices = transcriptionOptions(o);
-      const { transcript, merged } = await transcribeAndSeparate({
+      const { transcript, merged, mixed } = await transcribeAndSeparate({
         wavPath: audio.wavPath,
         speakers: o.speakers,
         separate,
+        mixed: choices.mixedLanguages
+          ? {
+              allowed: [...settings.inputLanguages],
+              durationSeconds: audio.durationSeconds,
+              prompt: (language) => buildPrompt(choices.mode, choices.glossary, language),
+              cancelled: () => this.cancelled,
+            }
+          : null,
         options: async () => {
           let language = o.language === AUTO_LANGUAGE ? null : o.language;
           if (language === null) {
@@ -180,7 +188,10 @@ class Batch {
       const content = renderMarkdown({
         transcript,
         merged,
-        people: defaultPeople(merged, o.roles),
+        people: defaultPeople(merged, o.roles).map((person) => ({
+          ...person,
+          language: mixed?.speakerLanguages[person.speaker] ?? null,
+        })),
         interview: {
           ...EMPTY_INTERVIEW,
           study: o.study,

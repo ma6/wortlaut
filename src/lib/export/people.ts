@@ -14,6 +14,8 @@ export interface Person {
   /** As typed; empty means "Person n". */
   name: string;
   role: Role | null;
+  /** Language of this person with mixed languages (#27). */
+  language?: string | null;
 }
 
 /**
@@ -35,6 +37,7 @@ export function displayName(person: Person, locale: Locale): string {
 export interface Speaker {
   name: string;
   role: Role | null;
+  language: string | null;
   talkSeconds: number;
   /** Share of the recording's duration, 0 to 1. */
   talkShare: number;
@@ -53,8 +56,9 @@ export function speakers(people: readonly Person[], merged: Merged, durationSeco
     if (existing) {
       existing.talkSeconds += seconds;
       existing.role ??= person.role;
+      existing.language ??= person.language ?? null;
     } else {
-      result.push({ name, role: person.role, talkSeconds: seconds, talkShare: 0 });
+      result.push({ name, role: person.role, language: person.language ?? null, talkSeconds: seconds, talkShare: 0 });
     }
   }
   for (const s of result) s.talkShare = durationSeconds > 0 ? s.talkSeconds / durationSeconds : 0;

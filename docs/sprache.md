@@ -144,4 +144,6 @@ auftauchen.
 | Eingabesprache | input language | die Sprache, die in der Aufnahme gesprochen wird |
 | Erkannte Sprache | detected language | die Eingabesprache, die die App selbst bestimmt hat |
 | Automatisch erkennen | detect automatically | die App bestimmt die Eingabesprache aus Stichproben der Aufnahme |
+| Gemischte Sprachen | mixed languages | Option: jede Person bekommt ihre eigene Eingabesprache |
+| Neu transkribieren | transcribe again | nach dem Ändern der Sprache einer Person nur ihre Teile erneut transkribieren |
 | Sprache der Oberfläche | interface language | die Sprache der App selbst; Standard „System“, unter Darstellung wählbar |

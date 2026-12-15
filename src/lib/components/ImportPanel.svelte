@@ -11,6 +11,7 @@
   import { looksLikeLink, TOOL_SIZE_BYTES } from "$lib/link/types";
   import { formatFileSize } from "$lib/format";
   import { displayName } from "$lib/export/people";
+  import { spokenLanguages } from "$lib/export/markdown";
   import { detectPlatform } from "$lib/platform";
   import PeopleList from "./PeopleList.svelte";
   import InterviewForm from "./InterviewForm.svelte";
@@ -130,6 +131,13 @@
       ? new Map(phase.people.map((p) => [p.speaker, displayName(p, i18n.locale)]))
       : new Map<number, string>(),
   );
+  /** Language of each person with mixed languages (#27). */
+  const personLanguages = $derived(
+    phase.name === "transcribed"
+      ? new Map(phase.people.flatMap((p) => (p.language ? [[p.speaker, p.language] as const] : [])))
+      : new Map<number, string>(),
+  );
+  const languages = $derived(phase.name === "transcribed" ? spokenLanguages(phase.transcript) : []);
 
   // Names from the introductions (#34); computed once per transcript.
   const suggestions = $derived(
@@ -513,7 +521,10 @@
           <dt>{t("import.ready.file")}</dt>
           <dd class="mono selectable">{fileName(phase.path)}</dd>
         {/if}
-        {#if phase.transcript.language}
+        {#if languages.length > 1}
+          <dt>{t("transcribe.done.languages")}</dt>
+          <dd>{formatList(languages.map((code) => languageName(code, i18n.locale)), i18n.locale)}</dd>
+        {:else if phase.transcript.language}
           <dt>{t("transcribe.done.language")}</dt>
           <dd>{languageName(phase.transcript.language, i18n.locale)}</dd>
         {/if}
@@ -538,6 +549,10 @@
           {suggestions}
           onname={(speaker, name) => importer.setName(speaker, name)}
           onrole={(speaker, role) => importer.setRole(speaker, role)}
+          languages={settings.inputLanguages}
+          onlanguage={phase.mixed ? (speaker, language) => importer.setLanguage(speaker, language) : undefined}
+          relanguage={phase.relanguage}
+          oncancelrelanguage={() => importer.cancelRelanguage()}
         />
       {/if}
       <h2 class="text-heading">{t("transcribe.done.segments")}</h2>
@@ -549,7 +564,7 @@
       {:else}
         <ol class="turns selectable" lang={phase.transcript.language ?? undefined}>
           {#each phase.merged.turns as turn, i (i)}
-            <li>
+            <li lang={turn.speaker === null ? undefined : personLanguages.get(turn.speaker)}>
               <p class="turn__head">
                 {#if turn.speaker !== null}
                   <strong>{names.get(turn.speaker) ?? t("transcribe.speakers.person", { number: turn.speaker + 1 })}</strong>
