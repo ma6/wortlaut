@@ -284,6 +284,10 @@ pub fn fetch_args(output: &Path, ffmpeg_dir: Option<&Path>, url: &str) -> Vec<st
         "--no-playlist",
         "--no-mtime",
         "--no-simulate",
+        // Fixups call ffmpeg with options the slim LGPL build lacks; the
+        // import converts the audio with it anyway.
+        "--fixup",
+        "never",
         "--progress",
         "--newline",
         "-f",
@@ -619,6 +623,7 @@ mod tests {
         assert_eq!(args[n - 1], "https://x.org/v");
         assert!(args.iter().any(|a| a == "--ignore-config"));
         assert!(args.iter().any(|a| a == "--no-cookies"));
+        assert!(args.windows(2).any(|w| w[0] == "--fixup" && w[1] == "never"));
     }
 
     #[test]

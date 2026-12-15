@@ -458,6 +458,8 @@ für sich. Die `.md` ist immer die maßgebliche Fassung.
   nur nach einem Klick (Import oder Einstellungen → Modelle).
 - `fetch_link` startet yt-dlp ohne Shell, die URL nach `--`, mit
   `--ignore-config --no-cookies --no-cookies-from-browser --no-playlist`,
+  `--fixup never` (die Fixups brauchen ffmpeg-Optionen, die der schlanke
+  LGPL-Build nicht hat),
   Format `bestaudio[ext=m4a]/bestaudio/best` (m4a spielt WebKit selbst) und
   dem ffmpeg-Sidecar. Fortschritt und Ergebnis kommen über eigene
   `--progress-template`- und `--print after_move:`-Zeilen; Fehler ordnet
