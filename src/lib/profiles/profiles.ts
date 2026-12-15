@@ -2,6 +2,7 @@
 // transcription. Pure and unit-tested; the store reads and writes the files.
 
 import { DEFAULT_OPTIONS, MODES, type TranscriptionOptions } from "../options";
+import { EXPORT_FORMATS } from "../export/subtitles";
 import { ROLES, type Role } from "../export/people";
 import type { WhisperModel } from "../settings.svelte";
 
@@ -76,6 +77,9 @@ export function validateProfile(raw: unknown, fallbackModel: WhisperModel): Prof
       o.uncertainBelow === null ? null : inRange(o.uncertainBelow, 0.05, 0.95) ? o.uncertainBelow : d.uncertainBelow,
     pausesFrom: o.pausesFrom === null ? null : inRange(o.pausesFrom, 1, 60) ? Math.round(o.pausesFrom) : d.pausesFrom,
     pseudonymize: typeof o.pseudonymize === "boolean" ? o.pseudonymize : d.pseudonymize,
+    extraFormats: Array.isArray(o.extraFormats)
+      ? EXPORT_FORMATS.filter((f) => (o.extraFormats as unknown[]).includes(f))
+      : d.extraFormats,
     language:
       o.language === AUTO_LANGUAGE || (typeof o.language === "string" && /^[a-z]{2,3}$/.test(o.language))
         ? o.language
@@ -100,6 +104,7 @@ export function transcriptionOptions(o: ProfileOptions): TranscriptionOptions {
     uncertainBelow: o.uncertainBelow,
     pausesFrom: o.pausesFrom,
     pseudonymize: o.pseudonymize,
+    extraFormats: [...o.extraFormats],
   };
 }
 

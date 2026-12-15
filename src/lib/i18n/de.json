@@ -102,6 +102,10 @@
     "pseudonymize": {
       "label": "Pseudonymisierte Fassung anbieten",
       "hint": "Nach dem Speichern öffnet sich die Prüfliste für eine Kopie ohne Namen. Das Transkript selbst behält die Namen."
+    },
+    "formats": {
+      "label": "Zusätzlich speichern als",
+      "hint": "Wird beim Speichern neben die .md geschrieben, mit den Zeiten aus der Transkription."
     }
   },
   "profiles": {
@@ -481,5 +485,21 @@
     "notFound": "Die Aufnahme liegt nicht neben dem Transkript. Wähle sie einmal aus.",
     "choose": "Aufnahme zum Transkript wählen",
     "failed": "Die Aufnahme lässt sich nicht abspielen."
+  },
+  "exportFormats": {
+    "srt": "SRT-Untertitel",
+    "vtt": "WebVTT-Untertitel",
+    "txt": "Text (TXT)",
+    "title": "Transkript exportieren",
+    "intro": "Die Dateien landen neben dem Transkript, mit demselben Namen.",
+    "estimated": "Die Zeiten innerhalb eines Redebeitrags sind geschätzt: Wortlaut verteilt die Zeit bis zum nächsten Zeitstempel nach der Länge der Sätze.",
+    "export": "Exportieren",
+    "cancel": "Abbrechen",
+    "done": "Exportiert: {names}",
+    "failed": "Der Export ließ sich nicht speichern ({detail}).",
+    "overwriteTitle": "Dateien überschreiben?",
+    "overwrite": "{names} gibt es schon. Überschreibst du sie, gehen sie verloren.",
+    "overwriteConfirm": "Überschreiben",
+    "overwriteCancel": "Behalten"
   }
 }

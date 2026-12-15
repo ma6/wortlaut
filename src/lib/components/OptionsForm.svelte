@@ -3,6 +3,7 @@
   // transcribing and, with #13, to edit profiles.
   import { t } from "$lib/i18n/index.svelte";
   import { DEFAULT_OPTIONS, MODES, parseGlossary, type TranscriptionOptions } from "$lib/options";
+  import { EXPORT_FORMATS } from "$lib/export/subtitles";
 
   interface Props {
     options: TranscriptionOptions;
@@ -115,6 +116,28 @@
     <p class="field__hint">{t("options.aids.hint")}</p>
   </fieldset>
 
+  <fieldset class="field" aria-describedby="{id}-formats-hint">
+    <legend class="field__label">{t("options.formats.label")}{@render mark(["extraFormats"])}</legend>
+    <div class="formats">
+      {#each EXPORT_FORMATS as format (format)}
+        <label>
+          <input
+            type="checkbox"
+            checked={options.extraFormats.includes(format)}
+            onchange={(e) =>
+              onchange({
+                extraFormats: EXPORT_FORMATS.filter((f) =>
+                  f === format ? e.currentTarget.checked : options.extraFormats.includes(f),
+                ),
+              })}
+          />
+          {t(`exportFormats.${format}`)}
+        </label>
+      {/each}
+    </div>
+    <p class="field__hint" id="{id}-formats-hint">{t("options.formats.hint")}</p>
+  </fieldset>
+
   <div class="field">
     <label class="check">
       <input
@@ -134,6 +157,12 @@
     display: grid;
     gap: var(--space-4);
     text-align: left;
+  }
+
+  .formats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
   }
 
   .aid {

@@ -413,6 +413,24 @@ für sich. Die `.md` ist immer die maßgebliche Fassung.
   Die Import-Ansicht bleibt im Hintergrund montiert, damit eine laufende
   Transkription weiterläuft, während ein Transkript offen ist.
 
+## Untertitel und Text (#15)
+
+- `src/lib/export/cues.ts` liest Redebeiträge aus dem Markdown-Body
+  (`turnBlocks`, Kopf `**Name** [hh:mm:ss]` oder nur `[hh:mm:ss]`), macht
+  daraus Klartext (ohne `==`, Fett, Pausen) und teilt in Stücke von
+  höchstens 2 × 42 Zeichen: an Satzgrenzen, dann an Kommas, dann an
+  Wörtern. Die Zeit eines Beitrags wird nach Zeichen auf die Stücke
+  verteilt. Ein Beitrag endet am nächsten Zeitstempel, der letzte bei
+  `duration`; direkt nach der Transkription an seinem echten Ende
+  (`ends` aus `merged.turns`).
+- `subtitles.ts`: SRT (`Name: ` am ersten Stück eines Beitrags), WebVTT
+  (`<v Name>` an jedem Stück), TXT. `write.ts` schreibt neben die `.md`
+  (`write_export` in Rust nimmt nur `.srt`, `.vtt`, `.txt`; `files_exist`
+  für die Rückfrage vor dem Überschreiben).
+- Wege: Option `extraFormats` in `TranscriptionOptions` (Profil, „Zusätzlich
+  speichern als“) beim Speichern im Import, und „Ablage → Exportieren …“
+  (⇧⌘E, `menu://export`, `ExportDialog.svelte`) im Editor.
+
 ## Wiedergabe (#25)
 
 - `src/lib/playback/player.svelte.ts` (Store), `PlayerBar.svelte` unter

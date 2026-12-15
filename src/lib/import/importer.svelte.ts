@@ -27,6 +27,8 @@ import {
   type ProfileOptions,
 } from "../profiles/profiles";
 import type { ImportError, PreparedAudio, ProbeResult, ProgressEvent, Source } from "./types";
+import { FrontMatter } from "../document/frontmatter";
+import { exportedNames, writeExports } from "../export/write";
 
 interface Prepared {
   path: string;
@@ -436,7 +438,30 @@ class Importer {
       interimId: null,
     };
     announce(t("export.saved", { path: shortPath(path) }));
+    await this.writeExtraFormats(path, content, p);
     return path;
+  }
+
+  /** SRT, WebVTT, TXT from the profile (#15), with the exact turn ends. */
+  private async writeExtraFormats(path: string, content: string, p: { choices: TranscriptionOptions; transcript: Transcript; merged: Merged }) {
+    if (p.choices.extraFormats.length === 0) return;
+    try {
+      const front = FrontMatter.parse(content);
+      const written = await writeExports(
+        {
+          mdPath: path,
+          body: front.body,
+          title: front.meta().title,
+          duration: p.transcript.durationSeconds,
+          ends: p.merged.turns.map((turn) => turn.end),
+        },
+        p.choices.extraFormats,
+        "ask",
+      );
+      if (written.length > 0) announce(t("exportFormats.done", { names: exportedNames(written) }));
+    } catch (e) {
+      announce(t("exportFormats.failed", { detail: describe(e) }));
+    }
   }
 
   /** Returns the new hash, or null if the user keeps a file changed elsewhere. */

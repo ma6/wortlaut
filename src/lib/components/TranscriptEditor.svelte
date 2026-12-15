@@ -15,6 +15,7 @@
   import MarkdownEditor from "./MarkdownEditor.svelte";
   import SourceEditor from "./SourceEditor.svelte";
   import PlayerBar from "./PlayerBar.svelte";
+  import ExportDialog from "./ExportDialog.svelte";
   import { player } from "$lib/playback/player.svelte";
   import { importer } from "$lib/import/importer.svelte";
   import InterviewForm from "./InterviewForm.svelte";
@@ -28,6 +29,13 @@
   $effect(() => {
     if (text) session.attach(text);
   });
+
+  let exportDialog: ExportDialog | undefined = $state();
+
+  /** File › Export… (#15). */
+  export function openExport() {
+    exportDialog?.open();
+  }
 
   // Playback of the recording (#25): the player follows the open transcript.
   $effect(() => {
@@ -261,6 +269,7 @@
   </div>
 
   <PlayerBar />
+  <ExportDialog bind:this={exportDialog} {session} />
 </article>
 
 <style>

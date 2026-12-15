@@ -62,20 +62,32 @@ pub struct Loaded {
     pub hash: String,
 }
 
-fn ensure_markdown(path: &Path) -> Result<(), DocumentError> {
-    if path
-        .extension()
+fn extension_of(path: &Path) -> Option<String> {
+    path.extension()
         .and_then(|e| e.to_str())
         .map(str::to_ascii_lowercase)
-        .as_deref()
-        == Some("md")
-    {
+}
+
+fn ensure_markdown(path: &Path) -> Result<(), DocumentError> {
+    if extension_of(path).as_deref() == Some("md") {
         Ok(())
     } else {
         Err(DocumentError::NotAllowed(
             "transcripts are .md files".into(),
         ))
     }
+}
+
+/// Subtitles and plain text exported from a transcript (#15).
+pub const EXPORT_EXTENSIONS: [&str; 3] = ["srt", "vtt", "txt"];
+
+/// Writes an export (SRT, WebVTT, TXT) atomically, like a transcript.
+pub fn write_export(path: &Path, content: &str) -> Result<(), DocumentError> {
+    match extension_of(path) {
+        Some(ext) if EXPORT_EXTENSIONS.contains(&ext.as_str()) => {}
+        _ => return Err(DocumentError::NotAllowed("exports are .srt, .vtt or .txt files".into())),
+    }
+    write_atomically(path, content)
 }
 
 /// Reads a transcript with its SHA-256. Reading never changes the file.
@@ -111,6 +123,12 @@ pub fn write_transcript(
         }
     }
 
+    write_atomically(path, content)?;
+    Ok(hash(content.as_bytes()))
+}
+
+/// A temporary file next to the target, then rename.
+fn write_atomically(path: &Path, content: &str) -> Result<(), DocumentError> {
     let dir = path
         .parent()
         .ok_or_else(|| DocumentError::NotAllowed("no folder".into()))?;
@@ -126,7 +144,7 @@ pub fn write_transcript(
         let _ = std::fs::remove_file(&tmp);
         return Err(e.into());
     }
-    Ok(hash(content.as_bytes()))
+    Ok(())
 }
 
 // --- Watching the open file ----------------------------------------------------
@@ -317,6 +335,23 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
+    }
+
+    #[test]
+    fn writes_exports_only_as_subtitles_or_text() {
+        let dir = std::env::temp_dir().join(format!("tt-export-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for name in ["a.srt", "a.VTT", "a.txt"] {
+            write_export(&dir.join(name), "x").unwrap();
+            assert_eq!(std::fs::read_to_string(dir.join(name)).unwrap(), "x");
+        }
+        for name in ["a.md", "a.sh", "a"] {
+            assert!(matches!(
+                write_export(&dir.join(name), "x"),
+                Err(DocumentError::NotAllowed(_))
+            ));
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

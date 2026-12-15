@@ -12,6 +12,8 @@ pub const SETTINGS_ID: &str = "settings";
 pub const OPEN_ID: &str = "open";
 pub const NEW_RECORDING_ID: &str = "new-recording";
 pub const PSEUDONYMISE_ID: &str = "pseudonymise";
+/// Subtitles and text from the open transcript (#15).
+pub const EXPORT_ID: &str = "export";
 /// Our own About window: the standard panel cannot show the licence texts.
 pub const ABOUT_ID: &str = "about";
 /// Zoom of the transcript view (#39); the id after the prefix is the action.
@@ -56,6 +58,7 @@ pub struct Labels {
     pub open: &'static str,
     pub new_recording: &'static str,
     pub pseudonymise: &'static str,
+    pub export: &'static str,
     pub services: &'static str,
     pub hide: &'static str,
     pub hide_others: &'static str,
@@ -102,6 +105,7 @@ pub fn labels(lang: Lang) -> Labels {
             open: "Öffnen …",
             new_recording: "Neue Aufnahme …",
             pseudonymise: "Pseudonymisierte Fassung speichern …",
+            export: "Exportieren …",
             services: "Dienste",
             hide: concat!(app_name!(), " ausblenden"),
             hide_others: "Andere ausblenden",
@@ -137,6 +141,7 @@ pub fn labels(lang: Lang) -> Labels {
             open: "Open…",
             new_recording: "New Recording…",
             pseudonymise: "Save Pseudonymised Version…",
+            export: "Export…",
             services: "Services",
             hide: concat!("Hide ", app_name!()),
             hide_others: "Hide Others",
@@ -182,6 +187,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
     )?;
 
     let pseudonymise = MenuItem::with_id(app, PSEUDONYMISE_ID, l.pseudonymise, true, None::<&str>)?;
+    let export = MenuItem::with_id(app, EXPORT_ID, l.export, true, Some("Shift+CmdOrCtrl+E"))?;
     let about = MenuItem::with_id(app, ABOUT_ID, l.about, true, None::<&str>)?;
 
     let edit = Submenu::with_items(
@@ -252,6 +258,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
             &open,
             &PredefinedMenuItem::separator(app)?,
             &pseudonymise,
+            &export,
         ],
     )?;
 
@@ -285,6 +292,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
             &open,
             &PredefinedMenuItem::separator(app)?,
             &pseudonymise,
+            &export,
             &PredefinedMenuItem::separator(app)?,
             &settings,
             &about,
@@ -358,7 +366,7 @@ mod tests {
         // An ellipsis signals that a further step follows (Dessau writing rule).
         for lang in [Lang::De, Lang::En] {
             let l = labels(lang);
-            for label in [l.settings, l.open, l.new_recording, l.pseudonymise] {
+            for label in [l.settings, l.open, l.new_recording, l.pseudonymise, l.export] {
                 assert!(label.ends_with('…'), "{label}");
             }
         }

@@ -1,6 +1,8 @@
 // Options for one transcription. Tickets #10 to #12 add their fields here;
 // profiles (#13) store exactly this structure.
 
+import type { ExportFormat } from "./export/subtitles";
+
 /** Verbatim keeps filler words, smoothed leaves them out of the export (#10). */
 export type Mode = "verbatim" | "smoothed";
 export const MODES: readonly Mode[] = ["verbatim", "smoothed"];
@@ -15,6 +17,8 @@ export interface TranscriptionOptions {
   pausesFrom: number | null;
   /** Offer a pseudonymised copy right after the first save (#12). */
   pseudonymize: boolean;
+  /** Also written next to the .md when saving (#15). */
+  extraFormats: ExportFormat[];
 }
 
 export const DEFAULT_OPTIONS: TranscriptionOptions = {
@@ -23,6 +27,7 @@ export const DEFAULT_OPTIONS: TranscriptionOptions = {
   uncertainBelow: 0.5,
   pausesFrom: 3,
   pseudonymize: false,
+  extraFormats: [],
 };
 
 /** Glossary entries from text with one term per line (or comma). */

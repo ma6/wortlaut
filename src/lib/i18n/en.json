@@ -102,6 +102,10 @@
     "pseudonymize": {
       "label": "Offer a pseudonymised version",
       "hint": "After saving, the review list opens for a copy without names. The transcript itself keeps the names."
+    },
+    "formats": {
+      "label": "Also save as",
+      "hint": "Written next to the .md when saving, with the times from the transcription."
     }
   },
   "profiles": {
@@ -481,5 +485,21 @@
     "notFound": "The recording is not next to the transcript. Choose it once.",
     "choose": "Choose the recording of this transcript",
     "failed": "The recording can’t be played."
+  },
+  "exportFormats": {
+    "srt": "SRT subtitles",
+    "vtt": "WebVTT subtitles",
+    "txt": "Text (TXT)",
+    "title": "Export Transcript",
+    "intro": "The files are saved next to the transcript, with the same name.",
+    "estimated": "Times within a turn are estimated: Wortlaut spreads the time up to the next timestamp by the length of the sentences.",
+    "export": "Export",
+    "cancel": "Cancel",
+    "done": "Exported: {names}",
+    "failed": "The export could not be saved ({detail}).",
+    "overwriteTitle": "Replace files?",
+    "overwrite": "{names} already exist. If you replace them, they are lost.",
+    "overwriteConfirm": "Replace",
+    "overwriteCancel": "Keep"
   }
 }

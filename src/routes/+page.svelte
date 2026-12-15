@@ -33,6 +33,9 @@
       }),
       listen<ZoomAction>("menu://zoom", (event) => zoom(event.payload)),
       listen("menu://open", () => void chooseAny()),
+      listen("menu://export", () => {
+        if (view === "editor") editor?.openExport();
+      }),
       listen<PlaybackAction>("menu://playback", (event) => {
         if (view === "editor") void player.action(event.payload);
       }),
@@ -115,6 +118,7 @@
     view = session ? "editor" : "import";
   }
   let openError = $state<string | null>(null);
+  let editor: TranscriptEditor | undefined = $state();
 
   async function openTranscript(path: string) {
     openError = null;
@@ -225,7 +229,7 @@
         <!-- Hidden, not removed, so the text keeps its state and undo history. -->
         <div class="pane" class:pane--hidden={view !== "editor"}>
           {#key session}
-            <TranscriptEditor {session} onpseudonymise={openReview} />
+            <TranscriptEditor bind:this={editor} {session} onpseudonymise={openReview} />
           {/key}
         </div>
       {/if}

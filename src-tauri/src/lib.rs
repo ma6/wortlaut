@@ -279,6 +279,18 @@ fn write_transcript(
     document::write_transcript(&path, &content, expected_hash.as_deref())
 }
 
+/// Which of these files exist already, to ask before replacing them (#15).
+#[tauri::command]
+fn files_exist(paths: Vec<PathBuf>) -> Vec<bool> {
+    paths.iter().map(|p| p.exists()).collect()
+}
+
+/// Saves an export of a transcript: .srt, .vtt or .txt (#15).
+#[tauri::command]
+fn write_export(path: PathBuf, content: String) -> Result<(), document::DocumentError> {
+    document::write_export(&path, &content)
+}
+
 #[tauri::command]
 fn read_transcript(path: std::path::PathBuf) -> Result<document::Loaded, document::DocumentError> {
     document::read_transcript(&path)
@@ -421,6 +433,8 @@ pub fn run() {
                 }
             } else if event.id() == menu::PSEUDONYMISE_ID {
                 let _ = app.emit_to("main", "menu://pseudonymise", ());
+            } else if event.id() == menu::EXPORT_ID {
+                let _ = app.emit_to("main", "menu://export", ());
             }
         })
         .invoke_handler(tauri::generate_handler![
@@ -444,6 +458,8 @@ pub fn run() {
             delete_profile,
             merge_transcript,
             write_transcript,
+            write_export,
+            files_exist,
             read_transcript,
             watch_transcript,
             unwatch_transcript,

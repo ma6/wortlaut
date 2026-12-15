@@ -98,8 +98,8 @@ ogg and opus.
 A profile remembers everything you choose before transcribing: input
 language, model, number of people, the role of each person (in the order
 they first speak), filler words, glossary, reading aids, whether to offer a
-pseudonymised version, and the study and moderator for the interview
-details. Profiles fit a study or a kind of interview, for example
+pseudonymised version, extra formats to save (SRT, WebVTT, TXT), and the
+study and moderator for the interview details. Profiles fit a study or a kind of interview, for example
 “Onboarding 2027” or “Interview EN smoothed”.
 
 - **For one recording:** choose a profile above the settings, then change
@@ -149,6 +149,22 @@ entry takes it off the list; the file stays where it is.
   the size.
 - Choose the font of the transcript text under **Settings → Appearance**:
   System, Serif, Rounded or Monospace.
+
+## Subtitles and plain text
+
+Besides the Markdown file, Wortlaut writes SRT and WebVTT subtitles and
+plain text (TXT), next to the transcript and with the same name:
+
+- **When saving:** tick the formats under **Also save as** before
+  transcribing (or in a profile). They use the exact times of the
+  transcription.
+- **From any transcript:** **File → Export…** (⇧⌘E) in the editor. Times
+  within a turn are estimated from the length of its sentences, because
+  an edited `.md` only keeps the timestamp at the start of each turn.
+
+Subtitles have at most two lines of about 42 characters; the speaker's
+name starts each turn (`Name: …` in SRT, a voice tag in WebVTT). Wortlaut
+asks before it replaces a file.
 
 ## Listening to the recording
 
