@@ -91,25 +91,48 @@ xattr -w com.apple.quarantine "0081;$(printf %x $(date +%s));Safari;" /Applicati
 
 ## Ausliefern
 
-Releases gibt es auf GitHub (Repo privat: nur mit Zugriff sichtbar). Es
-gibt keinen automatischen Workflow; eine Release entsteht von Hand und nur
-nach ausdrücklicher Zustimmung:
+Releases gibt es auf GitHub, installiert wird über die `.dmg` oder den
+Homebrew-Tap `ma6/homebrew-tap` (#23). Eine Release entsteht lokal mit
+einem Skript und nur nach ausdrücklicher Zustimmung:
 
-1. Version gleich halten in `src-tauri/tauri.conf.json`,
-   `src-tauri/Cargo.toml` und `package.json`.
-2. Bauen (siehe oben) und die `.dmg` testen, auch mit Quarantäne-Flag.
-3. Tag auf genau den gebauten Commit und pushen:
-   ```sh
-   git tag -a vX.Y.Z <commit> -m "Wortlaut X.Y.Z"
-   git push origin vX.Y.Z
+1. Version gleich setzen in `src-tauri/tauri.conf.json`,
+   `src-tauri/Cargo.toml` und `package.json` (mit `Cargo.lock` und
+   `package-lock.json`), dazu Release-Notes `docs/releases/X.Y.Z.md`
+   (englisch, nur die Neuerungen). Committen und pushen.
+2. ```sh
+   scripts/release.sh X.Y.Z
    ```
-4. Release mit der `.dmg` und ihrer SHA-256 in den Notes (englisch):
-   ```sh
-   shasum -a 256 src-tauri/target/release/bundle/dmg/Wortlaut_X.Y.Z_aarch64.dmg
-   gh release create vX.Y.Z src-tauri/target/release/bundle/dmg/Wortlaut_X.Y.Z_aarch64.dmg \
-     --title "Wortlaut X.Y.Z" --notes-file notes.md --verify-tag
-   ```
-5. Prüfen: `gh release download vX.Y.Z` und die SHA-256 vergleichen.
+   Das Skript prüft zuerst: `main` sauber und gleich `origin/main`, Tag und
+   Release gibt es noch nicht, Versionen gleich, Notes vorhanden,
+   `scripts/check-licenses.sh`. Dann baut es, prüft die Signatur und bildet
+   die SHA-256. Erst nach der Rückfrage „veröffentlichen? [j/N]“:
+   - Tag `vX.Y.Z` setzen und pushen,
+   - Release mit der `.dmg`; an die Notes hängt es Installation und SHA-256,
+   - die `.dmg` wieder laden und die SHA-256 vergleichen,
+   - `scripts/update-cask.sh` schreibt den Cask in den Tap und pusht.
+3. Testen: `brew update`, `brew install --cask ma6/tap/wortlaut` (oder
+   `brew upgrade --cask wortlaut`), starten mit „Dennoch öffnen“.
+
+### Homebrew-Tap
+
+- Repo `ma6/homebrew-tap`, Cask `Casks/wortlaut.rb`. Installiert wird mit
+  `brew install --cask ma6/tap/wortlaut`.
+- Die Vorlage liegt hier in `packaging/homebrew/wortlaut.rb.template`
+  (`@VERSION@`, `@SHA256@`). Änderungen am Cask nur dort, dann
+  `scripts/update-cask.sh X.Y.Z <sha256>` mit der aktuellen Version, um ihn
+  neu zu schreiben.
+- Prüfen ohne Push:
+  ```sh
+  scripts/update-cask.sh --dry-run /tmp/tap X.Y.Z <sha256>
+  brew style /tmp/tap/Casks/wortlaut.rb
+  ```
+  Nach einer Release zusätzlich `brew audit --cask --online ma6/tap/wortlaut`.
+- Der Cask entfernt das Quarantäne-Flag nicht. macOS fragt deshalb nach
+  jeder Installation oder jedem Update einmal nach („Dennoch öffnen“), der
+  Cask sagt das in `caveats`.
+- `zap` löscht Modelle, Profile und Einstellungen
+  (`~/Library/Application Support/com.martin-gude.wortlaut` und Co.), nicht
+  die Transkripte.
 
 Notarisierung bräuchte einen Apple-Developer-Account und wäre ein eigenes
 Ticket.
