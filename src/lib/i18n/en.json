@@ -37,7 +37,7 @@
   "import": {
     "choose": "Choose file…",
     "chooseAnother": "Choose another file…",
-    "dropHint": "Or drag an audio or video file into this window.",
+    "dropHint": "Or drag one or more audio or video files into this window.",
     "formats": "Supported formats: {formats}",
     "filterName": "Audio and video",
     "dropOverlay": "Drop file here",
@@ -74,7 +74,7 @@
       "noSuchTrack": "This audio track no longer exists in the file. Choose the file again.",
       "conversionFailed": "The audio track could not be converted. Try again or choose a different file.",
       "internal": "The file could not be opened. Try again.",
-      "multipleFiles": "Drop a single file. Several files at once are not supported yet."
+      "multipleFiles": "Drop a single file."
     }
   },
   "options": {
@@ -501,5 +501,44 @@
     "overwrite": "{names} already exist. If you replace them, they are lost.",
     "overwriteConfirm": "Replace",
     "overwriteCancel": "Keep"
+  },
+  "batch": {
+    "title": "Batch",
+    "intro": "Transcribe {count} recordings one after another. Each transcript is saved right away; set names and roles in the editor afterwards.",
+    "intro_one": "Transcribe {count} recording. The transcript is saved right away; set names and roles in the editor afterwards.",
+    "profileHint": "Language, model, number of people, roles and study come from this profile.",
+    "target": {
+      "legend": "Save",
+      "beside": "Next to the recording",
+      "folder": "In a folder…",
+      "change": "Choose another folder…",
+      "hint": "Existing files are kept. If the name is taken, the new transcript gets a number, e.g. “P07 2.md”."
+    },
+    "files": "Files",
+    "start": "Transcribe all",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "close": "Close batch",
+    "open": "Open",
+    "back": "Back to the batch",
+    "backRunning": "To the running batch",
+    "busy": "A batch is running. You can open new recordings once it is done or cancelled.",
+    "importBusy": "A single transcription is running. Start the batch when it is done.",
+    "started": "Batch started: {count} recordings.",
+    "started_one": "Batch started: {count} recording.",
+    "running": "Transcribing {name}…",
+    "saved": "Saved: {name}",
+    "finished": "Batch finished: {done} of {count} done.",
+    "saveFailed": "The transcript could not be saved ({detail}).",
+    "noFreeName": "There is no free file name left for {name}.",
+    "firstTrack": "The recording has {count} audio tracks; the first one was transcribed.",
+    "progressLabel": "Progress for {name}",
+    "state": {
+      "waiting": "Waiting",
+      "preparing": "Preparing…",
+      "running": "Transcribing … {percent}",
+      "done": "Saved as {path}",
+      "cancelled": "Cancelled"
+    }
   }
 }

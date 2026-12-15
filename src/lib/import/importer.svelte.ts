@@ -13,10 +13,11 @@ import { fileStem, renderMarkdown } from "../export/markdown";
 import { defaultPeople, type Person, type Role } from "../export/people";
 import { DEFAULT_OPTIONS, type TranscriptionOptions } from "../options";
 import { buildPrompt } from "../transcribe/prompt";
+import { transcribeAndSeparate } from "../transcribe/pipeline";
 import { EMPTY_INTERVIEW, recordingDate, type Interview } from "../export/interview";
 import { errorMessage, extensionOf, fileName, toImportError } from "./text";
 import { toTranscribeError, transcribeErrorMessage } from "../transcribe/text";
-import type { Detection, Diarization, Merged, Options, Transcript, TranscribeProgress } from "../transcribe/types";
+import type { Detection, Merged, Options, Transcript, TranscribeProgress } from "../transcribe/types";
 import { setSetting, settings, type WhisperModel } from "../settings.svelte";
 import { profileStore } from "../profiles/store.svelte";
 import {
@@ -269,39 +270,31 @@ class Importer {
     this.lastAnnouncedTenth = 0;
     announce(t("transcribe.preparing"));
 
-    const diarizing: Promise<Diarization | "failed" | "cancelled" | null> = separate
-      ? invoke<Diarization>("diarize", { wavPath: prepared.audio.wavPath, speakers: this.speakers })
-          .then((d) => {
-            this.onSpeakersProgress(1);
-            return d;
-          })
-          .catch((error: unknown) =>
-            toTranscribeError(error).code === "cancelled" ? ("cancelled" as const) : ("failed" as const),
-          )
-      : Promise.resolve(null);
-
     try {
-      // Detection and transcription share the model; let detection finish first.
-      const detection = await this.detecting;
-      options.language = this.language === AUTO ? (detection?.language ?? null) : this.language;
-      options.prompt = buildPrompt(choices.mode, choices.glossary, options.language);
-      const transcript = await invoke<Transcript>("transcribe", { wavPath: prepared.audio.wavPath, options });
-      if (this.phase.name === "transcribing" && this.phase.speakersRatio !== null && this.phase.speakersRatio < 1) {
-        announce(t("transcribe.speakers.waiting"));
-      }
-      const diarization = await diarizing;
-      // Cancelled while waiting for the speakers: the transcript is dropped too.
-      if (diarization === "cancelled") throw { code: "cancelled" };
-      const merged = await invoke<Merged>("merge_transcript", {
-        transcript,
-        diarization: diarization === "failed" ? null : diarization,
+      const { transcript, merged, speakersFailed } = await transcribeAndSeparate({
+        wavPath: prepared.audio.wavPath,
+        speakers: this.speakers,
+        separate,
+        onSpeakersDone: () => this.onSpeakersProgress(1),
+        onTranscribed: () => {
+          if (this.phase.name === "transcribing" && this.phase.speakersRatio !== null && this.phase.speakersRatio < 1) {
+            announce(t("transcribe.speakers.waiting"));
+          }
+        },
+        // Detection and transcription share the model; let detection finish first.
+        options: async () => {
+          const detection = await this.detecting;
+          options.language = this.language === AUTO ? (detection?.language ?? null) : this.language;
+          options.prompt = buildPrompt(choices.mode, choices.glossary, options.language);
+          return options;
+        },
       });
       this.phase = {
         name: "transcribed",
         ...prepared,
         transcript,
         merged,
-        speakersFailed: diarization === "failed",
+        speakersFailed,
         elapsedSeconds: (Date.now() - startedAt) / 1000,
         people: defaultPeople(merged, profile?.options.roles),
         choices,
@@ -322,7 +315,6 @@ class Importer {
       void this.saveInterim();
       announce(t("transcribe.done.title"));
     } catch (error) {
-      void invoke("cancel_diarization");
       const e = toTranscribeError(error);
       if (e.code === "cancelled") {
         this.phase = { name: "ready", ...prepared, error: null };

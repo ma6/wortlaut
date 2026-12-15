@@ -21,15 +21,18 @@
   import { modelStore } from "$lib/models/store.svelte";
   import { entryName } from "$lib/models/models";
   import { settings } from "$lib/settings.svelte";
+  import { batch } from "$lib/import/batch.svelte";
 
   interface Props {
     /** Files dropped on the window: recordings or transcripts. */
     onopen: (paths: string[]) => void;
     /** The transcript was saved for the first time; it opens in the editor. */
     onsaved: (path: string) => void;
+    /** Back to the batch (#16) while it has files. */
+    onbatch: () => void;
   }
 
-  let { onopen, onsaved }: Props = $props();
+  let { onopen, onsaved, onbatch }: Props = $props();
 
   let dragging = $state(false);
   let selectedTrack = $state(0);
@@ -73,13 +76,13 @@
   });
 
   async function chooseFile() {
-    if (!(await importer.confirmDiscard())) return;
-    const path = await openDialog({
-      multiple: false,
+    // The page asks before an unsaved transcript is dropped.
+    const chosen = await openDialog({
+      multiple: true,
       directory: false,
       filters: [{ name: t("import.filterName"), extensions: importer.extensions }],
     });
-    if (typeof path === "string") await importer.open([path]);
+    if (chosen && chosen.length > 0) onopen(chosen);
   }
 
   $effect(() => {
@@ -148,6 +151,11 @@
       {/if}
       <button class="button button--primary" type="button" onclick={chooseFile}>{t("import.choose")}</button>
       <p class="text-secondary hint">{t("import.dropHint")}</p>
+      {#if batch.items.length > 0}
+        <button class="button" type="button" onclick={onbatch}>
+          {batch.running ? t("batch.backRunning") : t("batch.back")}
+        </button>
+      {/if}
       <p class="text-secondary hint">
         {t("import.formats", { formats: formatList(importer.extensions, i18n.locale) })}
       </p>
@@ -308,7 +316,7 @@
       <div class="actions">
         <button class="button" type="button" onclick={chooseFile}>{t("import.chooseAnother")}</button>
         {#if modelReady}
-          <button class="button button--primary" type="button" onclick={startTranscription}>
+          <button class="button button--primary" type="button" disabled={batch.running} onclick={startTranscription}>
             {t("transcribe.start")}
           </button>
         {:else}

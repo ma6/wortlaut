@@ -431,6 +431,22 @@ für sich. Die `.md` ist immer die maßgebliche Fassung.
   speichern als“) beim Speichern im Import, und „Ablage → Exportieren …“
   (⇧⌘E, `menu://export`, `ExportDialog.svelte`) im Editor.
 
+## Stapel (#16)
+
+- `src/lib/import/batch.svelte.ts`: Liste mit Zustand pro Datei
+  (`waiting`, `running`, `done`, `failed`, `skipped`, `cancelled`), läuft
+  nacheinander: `probe_file` → `prepare_audio` (Spur 0) →
+  `transcribeAndSeparate` (`src/lib/transcribe/pipeline.ts`, gemeinsam mit
+  dem Einzelimport; bei Sprache „automatisch“ vorher `detect_language`) →
+  `renderMarkdown` → `write_transcript` → Zusatzformate mit
+  `writeExports(…, "never")` → `discard_audio`.
+- Ziel und Name: `batch-paths.ts` (`batchTarget`, `candidates`), der erste
+  freie Name laut `files_exist`, nie überschreiben.
+- Mehr als eine Aufnahme (Dialog oder Ablegen) öffnet in `+page.svelte`
+  die Ansicht `batch` (`BatchPanel.svelte`). Solange der Stapel läuft,
+  startet keine Einzeltranskription und umgekehrt; whisper und die
+  Sprechertrennung laufen nur einmal gleichzeitig.
+
 ## Wiedergabe (#25)
 
 - `src/lib/playback/player.svelte.ts` (Store), `PlayerBar.svelte` unter
@@ -491,7 +507,8 @@ src/                     Oberfläche (SvelteKit, nur Client, kein SSR)
   lib/theme.ts           hell/dunkel nach dem System
   lib/platform.ts        Plattform-Erkennung und Verhaltensunterschiede
   lib/styles/            tokens.css, base.css, platform/<os>.css
-  lib/import/            Datei öffnen: Zustände, Texte, Typen
+  lib/import/            Datei öffnen: Zustände, Texte, Typen; Stapel (#16)
+  lib/transcribe/        Transkription und Sprechertrennung (pipeline.ts), Texte
   lib/models/            Modell-Liste, Status-Texte
   lib/export/            Personen, Redeanteil, Markdown-Export
   lib/profiles/          Options-Profile: prüfen, Store über alle Fenster

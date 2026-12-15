@@ -58,7 +58,8 @@ Installing with Homebrew is planned.
    (⌘,).
 2. **Open a recording.** Click **New Recording…** (⌘N) or drag the file
    into the window. If a video has several audio tracks, choose the one with the
-   interview.
+   interview. For several recordings, see
+   [Several recordings at once](#several-recordings-at-once).
 3. **Check the settings for this recording.** They come from a
    **Profile**: **Standard** at first, or one you saved (see
    [Profiles](#profiles)). **Input language** is detected automatically;
@@ -92,6 +93,26 @@ Installing with Homebrew is planned.
 
 Supported formats: mp4, mov, m4v, mkv, webm, avi, m4a, mp3, wav, aac, flac,
 ogg and opus.
+
+## Several recordings at once
+
+Choose or drop several recordings to open the **Batch**. Pick a
+**Profile**, choose where to save (**Next to the recording** or **In a
+folder…**) and click **Transcribe all**. Wortlaut transcribes the files
+one after another and saves each transcript right away, plus the
+subtitle and text formats the profile asks for. The list shows how far
+each file is; **Open** takes a finished one into the editor.
+
+- People are called “Person 1”, “Person 2” and so on, with the roles from
+  the profile. Name them afterwards in the editor.
+- Existing files are never replaced: if `P07.md` exists, the new one is
+  saved as `P07 2.md`.
+- With several audio tracks, the first one is transcribed; the list says
+  so.
+- **Cancel** stops the current file and all after it. **Try again**
+  picks up the cancelled and failed ones.
+- While a batch runs, you can read and edit transcripts, but not start
+  another transcription.
 
 ## Profiles
 

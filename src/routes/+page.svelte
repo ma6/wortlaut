@@ -10,6 +10,8 @@
   import Sidebar from "$lib/components/Sidebar.svelte";
   import TranscriptEditor from "$lib/components/TranscriptEditor.svelte";
   import PseudonymReview from "$lib/components/PseudonymReview.svelte";
+  import BatchPanel from "$lib/components/BatchPanel.svelte";
+  import { batch } from "$lib/import/batch.svelte";
   import { Review } from "$lib/pseudonym/review.svelte";
   import { importer } from "$lib/import/importer.svelte";
   import { extensionOf } from "$lib/import/text";
@@ -46,6 +48,7 @@
       listen("menu://new-recording", () => void newRecording()),
       listen("menu://pseudonymise", () => openReview()),
       modelStore.init(),
+      batch.init(),
     ];
     return () => cleanups.forEach((c) => void c.then((stop) => stop()));
   });
@@ -91,7 +94,7 @@
   });
 
   // The import keeps running in the background while a transcript is open.
-  let view = $state<"import" | "editor" | "review">("import");
+  let view = $state<"import" | "editor" | "review" | "batch">("import");
   let session = $state<DocumentSession | null>(null);
   /** The review for a pseudonymised copy of the open transcript (#12). */
   let review = $state<Review | null>(null);
@@ -160,36 +163,52 @@
     await removeRecent(path);
   }
 
-  /** Recordings go to the import, transcripts to the editor. */
+  /** Recordings go to the import, several to the batch (#16), transcripts to the editor. */
   async function openPaths(paths: string[]) {
     if (paths.length === 1 && extensionOf(paths[0]) === "md") {
       await openTranscript(paths[0]);
       return;
     }
     openError = null;
+    if (batch.running) {
+      // One transcription at a time; the batch stays as it is.
+      view = "batch";
+      announce(t("batch.busy"));
+      return;
+    }
+    const recordings = paths.filter((path) => extensionOf(path) !== "md");
+    if (recordings.length > 1) {
+      await batch.setFiles(recordings);
+      view = "batch";
+      return;
+    }
     view = "import";
-    if (await importer.confirmDiscard()) await importer.open(paths);
+    if (await importer.confirmDiscard()) await importer.open(recordings.length === 1 ? recordings : paths);
   }
 
   async function chooseAny() {
-    const path = await openDialog({
-      multiple: false,
+    const chosen = await openDialog({
+      multiple: true,
       directory: false,
       filters: [{ name: t("open.filterName"), extensions: [...importer.extensions, "md"] }],
     });
-    if (typeof path === "string") await openPaths([path]);
+    if (chosen && chosen.length > 0) await openPaths(chosen);
   }
 
   async function newRecording() {
     openError = null;
+    if (batch.running) {
+      view = "batch";
+      announce(t("batch.busy"));
+      return;
+    }
     view = "import";
-    if (!(await importer.confirmDiscard())) return;
-    const path = await openDialog({
-      multiple: false,
+    const chosen = await openDialog({
+      multiple: true,
       directory: false,
       filters: [{ name: t("import.filterName"), extensions: importer.extensions }],
     });
-    if (typeof path === "string") await importer.open([path]);
+    if (chosen && chosen.length > 0) await openPaths(chosen);
   }
 
   async function onSaved(path: string) {
@@ -205,7 +224,7 @@
 
 <div class="app">
   <Sidebar
-    active={view !== "import" ? (session?.path ?? null) : null}
+    active={view === "editor" || view === "review" ? (session?.path ?? null) : null}
     onopen={(path) => void openTranscript(path)}
     onnew={() => void newRecording()}
     onremove={removeFromList}
@@ -223,7 +242,11 @@
       <div class="scroll"><SetupPanel onfinish={() => (showSetup = false)} /></div>
     {:else if showSetup === false}
       <div class="pane" class:pane--hidden={view !== "import"}>
-        <ImportPanel onopen={(paths) => void openPaths(paths)} onsaved={(path) => void onSaved(path)} />
+        <ImportPanel
+          onopen={(paths) => void openPaths(paths)}
+          onsaved={(path) => void onSaved(path)}
+          onbatch={() => (view = "batch")}
+        />
       </div>
       {#if session}
         <!-- Hidden, not removed, so the text keeps its state and undo history. -->
@@ -231,6 +254,17 @@
           {#key session}
             <TranscriptEditor bind:this={editor} {session} onpseudonymise={openReview} />
           {/key}
+        </div>
+      {/if}
+      {#if view === "batch"}
+        <div class="pane">
+          <BatchPanel
+            onopen={(path) => void openTranscript(path)}
+            onclose={() => {
+              batch.clear();
+              view = "import";
+            }}
+          />
         </div>
       {/if}
       {#if review && view === "review"}

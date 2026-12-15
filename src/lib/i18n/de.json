@@ -37,7 +37,7 @@
   "import": {
     "choose": "Datei auswählen …",
     "chooseAnother": "Andere Datei auswählen …",
-    "dropHint": "Oder zieh eine Audio- oder Videodatei in dieses Fenster.",
+    "dropHint": "Oder zieh eine oder mehrere Audio- oder Videodateien in dieses Fenster.",
     "formats": "Unterstützte Formate: {formats}",
     "filterName": "Audio und Video",
     "dropOverlay": "Datei hier ablegen",
@@ -74,7 +74,7 @@
       "noSuchTrack": "Diese Tonspur gibt es in der Datei nicht mehr. Wähle die Datei erneut aus.",
       "conversionFailed": "Die Tonspur ließ sich nicht umwandeln. Versuch es noch einmal oder wähle eine andere Datei.",
       "internal": "Die Datei ließ sich nicht öffnen. Versuch es noch einmal.",
-      "multipleFiles": "Leg eine einzelne Datei ab. Mehrere Dateien auf einmal werden noch nicht unterstützt."
+      "multipleFiles": "Leg eine einzelne Datei ab."
     }
   },
   "options": {
@@ -501,5 +501,44 @@
     "overwrite": "{names} gibt es schon. Überschreibst du sie, gehen sie verloren.",
     "overwriteConfirm": "Überschreiben",
     "overwriteCancel": "Behalten"
+  },
+  "batch": {
+    "title": "Stapel",
+    "intro": "{count} Aufnahmen nacheinander transkribieren. Jedes Transkript wird sofort gespeichert; Namen und Rollen vergibst du danach im Editor.",
+    "intro_one": "{count} Aufnahme transkribieren. Das Transkript wird sofort gespeichert; Namen und Rollen vergibst du danach im Editor.",
+    "profileHint": "Sprache, Modell, Anzahl der Personen, Rollen und Studie kommen aus diesem Profil.",
+    "target": {
+      "legend": "Speichern",
+      "beside": "Neben der Aufnahme",
+      "folder": "In einem Ordner …",
+      "change": "Anderen Ordner wählen …",
+      "hint": "Vorhandene Dateien bleiben erhalten. Gibt es den Namen schon, bekommt das neue Transkript eine Nummer, z. B. „P07 2.md“."
+    },
+    "files": "Dateien",
+    "start": "Alle transkribieren",
+    "retry": "Erneut versuchen",
+    "cancel": "Abbrechen",
+    "close": "Stapel schließen",
+    "open": "Öffnen",
+    "back": "Zurück zum Stapel",
+    "backRunning": "Zum laufenden Stapel",
+    "busy": "Ein Stapel läuft gerade. Neue Aufnahmen kannst du öffnen, wenn er fertig ist oder du ihn abbrichst.",
+    "importBusy": "Gerade läuft eine einzelne Transkription. Starte den Stapel, wenn sie fertig ist.",
+    "started": "Stapel gestartet: {count} Aufnahmen.",
+    "started_one": "Stapel gestartet: {count} Aufnahme.",
+    "running": "Transkribiere {name} …",
+    "saved": "Gespeichert: {name}",
+    "finished": "Stapel beendet: {done} von {count} fertig.",
+    "saveFailed": "Das Transkript ließ sich nicht speichern ({detail}).",
+    "noFreeName": "Für {name} ist kein freier Dateiname mehr da.",
+    "firstTrack": "Die Aufnahme hat {count} Tonspuren, transkribiert ist die erste.",
+    "progressLabel": "Fortschritt für {name}",
+    "state": {
+      "waiting": "Wartet",
+      "preparing": "Wird vorbereitet …",
+      "running": "Wird transkribiert … {percent}",
+      "done": "Gespeichert als {path}",
+      "cancelled": "Abgebrochen"
+    }
   }
 }
