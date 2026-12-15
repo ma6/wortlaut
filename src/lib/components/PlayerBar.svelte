@@ -21,7 +21,7 @@
 <audio bind:this={audio} preload="auto"></audio>
 
 {#if player.available}
-  <div class="bar" role="group" aria-label={t("playback.label")}>
+  <div class="bar player" role="group" aria-label={t("playback.label")}>
     <button
       class="button"
       type="button"

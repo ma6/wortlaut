@@ -288,6 +288,24 @@
     min-height: 0;
   }
 
+  /* Fixed rows: without notices the text would take the notice row, and
+     the playback bar the text row, where it gets no height (#25). */
+  .doc > .bar {
+    grid-row: 1;
+  }
+
+  .doc > .notices {
+    grid-row: 2;
+  }
+
+  .doc > .body {
+    grid-row: 3;
+  }
+
+  .doc > :global(.player) {
+    grid-row: 4;
+  }
+
   .bar {
     display: flex;
     flex-wrap: wrap;
