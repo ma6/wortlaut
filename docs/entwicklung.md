@@ -396,7 +396,10 @@ für sich. Die `.md` ist immer die maßgebliche Fassung.
   „Speichern unter“ ersetzt an derselben Stelle (`replaceRecent`).
   Umsortieren per Ziehen (Pointer-Events, nicht HTML5-Drag-and-drop, damit
   es nicht mit dem Datei-Drop von Tauri kollidiert) oder ⌥↑/⌥↓
-  (`moveRecent`, mit Ansage).
+  (`moveRecent`, mit Ansage). Das × nimmt einen Eintrag aus der Liste
+  (#49, `removeFromList` in `+page.svelte`): Ein offenes Transkript wird
+  vorher gespeichert und geschlossen (`session.close()` speichert per
+  `flush`), die Datei bleibt.
   Die Import-Ansicht bleibt im Hintergrund montiert, damit eine laufende
   Transkription weiterläuft, während ein Transkript offen ist.
 

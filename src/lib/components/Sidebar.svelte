@@ -12,9 +12,24 @@
     active: string | null;
     onopen: (path: string) => void;
     onnew: () => void;
+    /** Takes a transcript off the list; the file stays (#49). */
+    onremove: (path: string) => Promise<void>;
   }
 
-  let { active, onopen, onnew }: Props = $props();
+  let { active, onopen, onnew, onremove }: Props = $props();
+
+  let newButton: HTMLButtonElement | undefined = $state();
+
+  /** Removes the entry and keeps the focus in the list. */
+  async function remove(path: string) {
+    const index = settings.recentTranscripts.indexOf(path);
+    await onremove(path);
+    announce(t("sidebar.removed", { name: label(path) }));
+    await tick();
+    const next = settings.recentTranscripts[Math.min(index, settings.recentTranscripts.length - 1)];
+    const target = next ? list?.querySelector<HTMLButtonElement>(`[data-path="${CSS.escape(next)}"]`) : newButton;
+    target?.focus();
+  }
 
   function folder(path: string): string {
     const parts = path.split(/[\\/]/);
@@ -95,7 +110,7 @@
 
 <nav class="sidebar" aria-labelledby="sidebar-title">
   <div class="titlebar" data-tauri-drag-region></div>
-  <button class="button new" type="button" onclick={onnew}>{t("sidebar.new")}</button>
+  <button class="button new" type="button" bind:this={newButton} onclick={onnew}>{t("sidebar.new")}</button>
   <h2 id="sidebar-title" class="sidebar__title">{t("sidebar.title")}</h2>
   {#if settings.recentTranscripts.length === 0}
     <p class="sidebar__empty text-secondary">{t("sidebar.empty")}</p>
@@ -128,6 +143,13 @@
             <span class="item__name">{label(path)}</span>
             <span class="item__folder text-secondary">{folder(path)}</span>
           </button>
+          <button
+            class="remove"
+            type="button"
+            aria-label={t("sidebar.remove", { name: label(path) })}
+            title={t("sidebar.remove", { name: label(path) })}
+            onclick={() => void remove(path)}>×</button
+          >
         </li>
       {/each}
     </ul>
@@ -188,6 +210,50 @@
     text-align: left;
   }
 
+  .list li {
+    position: relative;
+  }
+
+  /* Remove from the list (#49): on hover, for the open entry and with focus. */
+  .remove {
+    position: absolute;
+    top: 50%;
+    right: var(--space-1);
+    translate: 0 -50%;
+    display: grid;
+    place-items: center;
+    width: 1.375rem;
+    height: 1.375rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: var(--font-size-md);
+    line-height: 1;
+    opacity: 0;
+  }
+
+  li:hover .remove,
+  li:focus-within .remove,
+  .item--active + .remove {
+    opacity: 1;
+  }
+
+  .remove:hover {
+    color: var(--text);
+    background: color-mix(in srgb, var(--text) 10%, transparent);
+  }
+
+  .remove:focus-visible {
+    outline: var(--focus-width) solid var(--focus-ring);
+    outline-offset: -2px;
+  }
+
+  .list--dragging .remove {
+    display: none;
+  }
+
   .list--dragging {
     cursor: grabbing;
   }
@@ -220,6 +286,11 @@
   .item:focus-visible {
     outline: var(--focus-width) solid var(--focus-ring);
     outline-offset: -2px;
+  }
+
+  /* Room for the remove button. */
+  .item {
+    padding-right: calc(var(--space-1) + 1.5rem);
   }
 
   .item__name,

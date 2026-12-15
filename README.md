@@ -121,7 +121,8 @@ Saved transcripts open in Wortlaut's editor: click one under
 (⌘O) or by dragging it into the window.
 
 The list in the sidebar keeps its order: new transcripts come in on top.
-Drag an entry to sort the list, or press ⌥↑ / ⌥↓ on it.
+Drag an entry to sort the list, or press ⌥↑ / ⌥↓ on it. The × next to an
+entry takes it off the list; the file stays where it is.
 
 - Correct the text directly. Formatting works with shortcuts and Markdown
   (`**bold**`, `*italic*`); there is no toolbar.

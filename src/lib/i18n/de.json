@@ -7,7 +7,9 @@
     "empty": "Noch keine Transkripte. Sie erscheinen hier, sobald du eins speicherst.",
     "new": "Neue Aufnahme …",
     "moved": "{name} an Position {position} von {total}",
-    "reorderHint": "Zum Sortieren ziehen oder Wahltaste und Pfeiltasten nutzen."
+    "reorderHint": "Zum Sortieren ziehen oder Wahltaste und Pfeiltasten nutzen.",
+    "remove": "{name} aus der Liste entfernen",
+    "removed": "{name} aus der Liste entfernt"
   },
   "main": {
     "empty": {

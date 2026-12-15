@@ -7,7 +7,9 @@
     "empty": "No transcripts yet. They appear here once you save one.",
     "new": "New Recording…",
     "moved": "{name} at position {position} of {total}",
-    "reorderHint": "Drag to sort, or use Option and the arrow keys."
+    "reorderHint": "Drag to sort, or use Option and the arrow keys.",
+    "remove": "Remove {name} from the list",
+    "removed": "{name} removed from the list"
   },
   "main": {
     "empty": {

@@ -138,6 +138,20 @@
     if (old && old.path !== next.path) void old.close();
   }
 
+  /** Takes a transcript off the sidebar (#49); an open one is saved and closed. */
+  async function removeFromList(path: string) {
+    if (session?.path === path) {
+      const old = session;
+      // Save while the editor is still there, then let it go.
+      await old.close();
+      review?.dispose();
+      review = null;
+      session = null;
+      view = "import";
+    }
+    await removeRecent(path);
+  }
+
   /** Recordings go to the import, transcripts to the editor. */
   async function openPaths(paths: string[]) {
     if (paths.length === 1 && extensionOf(paths[0]) === "md") {
@@ -186,6 +200,7 @@
     active={view !== "import" ? (session?.path ?? null) : null}
     onopen={(path) => void openTranscript(path)}
     onnew={() => void newRecording()}
+    onremove={removeFromList}
   />
 
   <main class="content">
