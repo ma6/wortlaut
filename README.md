@@ -40,6 +40,11 @@ Update with `brew upgrade --cask wortlaut`. `brew uninstall --zap --cask
 wortlaut` also removes the models, profiles and settings (not your
 transcripts).
 
+Wortlaut is not notarised by Apple. So that macOS does not block it after
+every install and update, the cask removes the quarantine flag from
+`Wortlaut.app`, and Wortlaut opens without asking. Homebrew shows this note
+when installing.
+
 **Or by hand:**
 
 1. Download `Wortlaut_<version>_aarch64.dmg` from
@@ -47,8 +52,8 @@ transcripts).
    [build it yourself](#build-from-source).
 2. Open the `.dmg` and drag Wortlaut into your Applications folder.
 
-**First start:** Wortlaut is not notarised by Apple, so macOS blocks it the
-first time you open it, also after an update. Click **Done** in the
+**First start without Homebrew:** Wortlaut is not notarised by Apple, so
+macOS blocks it the first time you open it, also after an update. Click **Done** in the
 warning, then open **System Settings → Privacy & Security**, scroll down and
 click **Open Anyway** next to Wortlaut. Confirm with your password. On
 macOS 13 and 14, right-clicking the app and choosing **Open** also works.

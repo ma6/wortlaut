@@ -62,7 +62,7 @@ brew install --cask ma6/tap/wortlaut
 
 Or download \`Wortlaut_${version}_aarch64.dmg\` below, open it and drag Wortlaut into Applications.
 
-Wortlaut is not notarised by Apple, so macOS blocks it the first time. Click **Done**, then open **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to Wortlaut.
+Wortlaut is not notarised by Apple. The Homebrew cask removes the quarantine flag, so Wortlaut opens without asking. With the \`.dmg\`, macOS blocks it the first time: click **Done**, then open **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to Wortlaut.
 
 SHA-256 of the \`.dmg\`:
 

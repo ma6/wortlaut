@@ -19,6 +19,14 @@ cask "wortlaut" do
 
   app "Wortlaut.app"
 
+  # Not notarised: without this, macOS blocks the app after every install
+  # and update until "Open Anyway" in System Settings. Said in the caveats.
+  postflight_steps do
+    run "/usr/bin/xattr",
+        args:           ["-dr", "com.apple.quarantine", "{{appdir}}/Wortlaut.app"],
+        writable_paths: ["{{appdir}}/Wortlaut.app"]
+  end
+
   zap trash: [
     "~/Library/Application Support/com.martin-gude.wortlaut",
     "~/Library/Caches/com.martin-gude.wortlaut",
@@ -28,9 +36,8 @@ cask "wortlaut" do
   ]
 
   caveats <<~EOS
-    Wortlaut is not notarised by Apple, so macOS blocks it the first time
-    you open it. Click Done in the warning, then open
-    System Settings > Privacy & Security, scroll down and click
-    Open Anyway next to Wortlaut. You only need to do this once per version.
+    Wortlaut is not notarised by Apple. This cask removes the quarantine
+    flag from Wortlaut.app, so macOS opens it without asking. Install it
+    only if you trust github.com/ma6/wortlaut.
   EOS
 end

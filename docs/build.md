@@ -111,7 +111,7 @@ einem Skript und nur nach ausdrücklicher Zustimmung:
    - die `.dmg` wieder laden und die SHA-256 vergleichen,
    - `scripts/update-cask.sh` schreibt den Cask in den Tap und pusht.
 3. Testen: `brew update`, `brew install --cask ma6/tap/wortlaut` (oder
-   `brew upgrade --cask wortlaut`), starten mit „Dennoch öffnen“.
+   `brew upgrade --cask wortlaut`). Wortlaut muss ohne Rückfrage starten.
 
 ### Homebrew-Tap
 
@@ -127,9 +127,13 @@ einem Skript und nur nach ausdrücklicher Zustimmung:
   brew style /tmp/tap/Casks/wortlaut.rb
   ```
   Nach einer Release zusätzlich `brew audit --cask --online ma6/tap/wortlaut`.
-- Der Cask entfernt das Quarantäne-Flag nicht. macOS fragt deshalb nach
-  jeder Installation oder jedem Update einmal nach („Dennoch öffnen“), der
-  Cask sagt das in `caveats`.
+- Der Cask entfernt im `postflight` das Quarantäne-Flag
+  (`xattr -dr com.apple.quarantine`), sonst müsste man nach jeder
+  Installation und jedem Update „Dennoch öffnen“ wählen. Wer den Tap
+  installiert, hat sich für die Quelle entschieden; die Prüfsumme im Cask
+  sichert den Download. `caveats` und README sagen es offen. Die `.dmg` von
+  Hand behält das Flag. In `homebrew/cask` käme so ein Cask nicht, das
+  bräuchte ohnehin Notarisierung.
 - `zap` löscht Modelle, Profile und Einstellungen
   (`~/Library/Application Support/com.martin-gude.wortlaut` und Co.), nicht
   die Transkripte.
