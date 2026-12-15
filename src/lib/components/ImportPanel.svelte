@@ -304,6 +304,20 @@
           <dd>{trackLabel(phase.probe.audioTracks[phase.source.track], i18n.locale)}</dd>
         {/if}
       </dl>
+      {#if phase.link}
+        <div class="keep-block">
+          <label class="keep">
+            <input
+              type="checkbox"
+              checked={importer.keepLinkAudio}
+              onchange={(e) => importer.setKeepAudio(e.currentTarget.checked)}
+              aria-describedby="keep-audio-ready-hint"
+            />
+            {t("link.keep")}
+          </label>
+          <p id="keep-audio-ready-hint" class="field__hint">{t("link.keepHint")}</p>
+        </div>
+      {/if}
       <ProfilePicker />
       <div class="field language">
         <label class="field__label" for="input-language">
@@ -754,6 +768,11 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
+  }
+
+  .keep-block {
+    width: min(24rem, 80vw);
+    text-align: left;
   }
 
   .keep__hint {

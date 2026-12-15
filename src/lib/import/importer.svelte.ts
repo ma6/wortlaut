@@ -119,6 +119,8 @@ class Importer {
   private interimTimer: ReturnType<typeof setTimeout> | undefined;
   /** The download behind the current recording, if it came from a link. */
   private link: Fetched | null = null;
+  /** "Keep the audio", chosen before or after transcribing (#19). */
+  keepLinkAudio = $state(false);
 
   async init(): Promise<() => void> {
     this.extensions = await invoke<string[]>("supported_extensions");
@@ -234,6 +236,7 @@ class Importer {
     this.discardAudio();
     await profileStore.load();
     this.applyProfile((this.profile && profileStore.get(this.profile.id)) || profileStore.preferred);
+    this.keepLinkAudio = false;
     this.phase = { name: "downloading", url: url.trim(), ratio: null };
     announce(t("link.downloading"));
     try {
@@ -353,7 +356,7 @@ class Importer {
         savedPath: null,
         savedHash: null,
         dirty: false,
-        keepAudio: false,
+        keepAudio: this.keepLinkAudio,
         keptAudio: null,
         saving: false,
         saveError: null,
@@ -477,17 +480,18 @@ class Importer {
       interimId: null,
     };
     announce(t("export.saved", { path: shortPath(path) }));
-    await this.keepLinkAudio(path);
+    await this.keepAudioNextTo(path);
     await this.writeExtraFormats(path, content, p);
     return path;
   }
 
   setKeepAudio(keep: boolean): void {
+    this.keepLinkAudio = keep;
     if (this.phase.name === "transcribed") this.phase = { ...this.phase, keepAudio: keep };
   }
 
   /** Copies the downloaded audio next to the transcript, once (#19). */
-  private async keepLinkAudio(mdPath: string): Promise<void> {
+  private async keepAudioNextTo(mdPath: string): Promise<void> {
     const p = this.phase;
     if (p.name !== "transcribed" || !p.link || !p.keepAudio || p.keptAudio) return;
     try {

@@ -114,7 +114,8 @@ file.
   `source_title` and `source_channel`. The title of the transcript is the
   video's title, the recording date its upload date.
 - The downloaded audio is deleted like converted audio, unless you tick
-  **Keep the audio next to the transcript** before saving. It is then saved
+  **Keep the audio next to the transcript**, before transcribing or before
+  saving. It is then saved
   under the transcript's name (`Talk.md`, `Talk.m4a`), and you can listen to
   it in the editor.
 
