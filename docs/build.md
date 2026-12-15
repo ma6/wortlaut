@@ -38,13 +38,17 @@ haben (Fingerabdruck im Kommentar oben in der Datei).
 
 ```sh
 scripts/check-licenses.sh
-npm run tauri build
+npm run tauri build -- --config '{"bundle":{"createUpdaterArtifacts":false}}'
 ```
+
+Ohne `--config` will der Build das Update-Archiv signieren und bricht ohne
+Schlüssel ab (siehe „Updates“). `scripts/release.sh` baut mit Schlüssel.
 
 Ergebnis in `src-tauri/target/release/bundle/`:
 
 - `macos/Wortlaut.app`
 - `dmg/Wortlaut_<version>_aarch64.dmg`
+- mit Schlüssel: `macos/Wortlaut.app.tar.gz` und `.tar.gz.sig` (Update)
 
 Die erste Release-Build dauert wegen whisper.cpp einige Minuten.
 
@@ -107,8 +111,12 @@ einem Skript und nur nach ausdrücklicher Zustimmung:
    `scripts/check-licenses.sh`. Dann baut es, prüft die Signatur und bildet
    die SHA-256. Erst nach der Rückfrage „veröffentlichen? [j/N]“:
    - Tag `vX.Y.Z` setzen und pushen,
-   - Release mit der `.dmg`; an die Notes hängt es Installation und SHA-256,
+   - Release mit der `.dmg`, dem Update-Archiv
+     `Wortlaut_X.Y.Z_aarch64.app.tar.gz`, seiner `.sig` und `latest.json`;
+     an die Notes hängt es Installation und SHA-256,
    - die `.dmg` wieder laden und die SHA-256 vergleichen,
+   - prüfen, dass `releases/latest/download/latest.json` die neue Version
+     nennt (sonst nur eine Warnung),
    - `scripts/update-cask.sh` schreibt den Cask in den Tap und pusht.
 3. Testen: `brew update`, `brew install --cask ma6/tap/wortlaut` (oder
    `brew upgrade --cask wortlaut`). Wortlaut muss ohne Rückfrage starten.
@@ -141,5 +149,62 @@ einem Skript und nur nach ausdrücklicher Zustimmung:
   (`~/Library/Application Support/com.martin-gude.wortlaut` und Co.), nicht
   die Transkripte.
 
+- `auto_updates true`: Wortlaut aktualisiert sich selbst, `brew upgrade`
+  überspringt den Cask (außer mit `--greedy`).
+
 Notarisierung bräuchte einen Apple-Developer-Account und wäre ein eigenes
 Ticket.
+
+### Updates
+
+Ab 0.4.0 aktualisiert sich Wortlaut selbst (#56, `tauri-plugin-updater`).
+Die App lädt beim Start
+`https://github.com/ma6/wortlaut/releases/latest/download/latest.json`,
+vergleicht die Version und installiert auf Klick das Archiv daraus. Das
+Plugin prüft die Signatur mit dem öffentlichen Schlüssel in
+`tauri.conf.json` (`plugins.updater.pubkey`).
+
+**Schlüssel einmal anlegen:**
+
+Jede Zeile einzeln ausführen (zsh nimmt `#` in der Shell nicht als
+Kommentar). Die erste fragt nach einem Passwort für den Schlüssel, die
+letzte fragt es noch einmal ab, um es im Schlüsselbund abzulegen:
+
+```sh
+npm run tauri signer generate -- -w ~/.tauri/wortlaut.key
+security add-generic-password -U -a "$USER" -s wortlaut-updater-key -w "$(cat ~/.tauri/wortlaut.key)"
+security add-generic-password -U -a "$USER" -s wortlaut-updater-password -w
+```
+
+- Den Inhalt von `~/.tauri/wortlaut.key.pub` in `tauri.conf.json` unter
+  `plugins.updater.pubkey` eintragen und committen.
+- Schlüsseldatei und Passwort zusätzlich im Passwortmanager sichern, dann
+  `~/.tauri/wortlaut.key` löschen. Der private Schlüssel kommt nie ins Repo.
+- `scripts/release.sh` liest beides aus dem Schlüsselbund und gibt es nur
+  dem Build (`TAURI_SIGNING_PRIVATE_KEY`, `…_PASSWORD`).
+
+**Schlüssel verloren:** Ohne ihn lässt sich kein Update mehr signieren, das
+installierte Wortlaut nimmt keins mehr an. Dann einen neuen Schlüssel
+anlegen und eine Version mit dem neuen öffentlichen Schlüssel ausliefern;
+alle müssen sie einmal von Hand installieren.
+
+**Ad hoc signiert:** Jedes Update hat eine neue Signatur. macOS kann daher
+nach einem Update erneut nach dem Zugriff auf Ordner fragen. Das Archiv,
+das die App selbst lädt, hat kein Quarantäne-Flag, Gatekeeper fragt nicht.
+
+**Lokal testen** (ohne GitHub): einen Wegwerf-Schlüssel erzeugen, eine
+ältere Version bauen und installieren, eine neuere bauen und mit
+`latest.json` über einen lokalen Server anbieten:
+
+```sh
+npm run tauri signer generate -- --ci -p test -w /tmp/upd/test.key
+# pubkey in tauri.conf.json vorübergehend auf /tmp/upd/test.key.pub (nicht committen)
+export TAURI_SIGNING_PRIVATE_KEY="$(cat /tmp/upd/test.key)" TAURI_SIGNING_PRIVATE_KEY_PASSWORD=test
+local='"plugins":{"updater":{"endpoints":["http://127.0.0.1:8765/latest.json"],"dangerousInsecureTransportProtocol":true}}'
+npm run tauri build -- --bundles app --config "{\"version\":\"0.3.9\",$local}"   # nach /Applications kopieren
+npm run tauri build -- --bundles app --config "{\"version\":\"0.4.0\",$local}"   # Archiv + .sig nach /tmp/upd, latest.json dazu
+python3 -m http.server 8765 -d /tmp/upd
+```
+
+Die 0.3.9 starten, im Hinweis „Installieren“ wählen: Sie lädt, prüft,
+ersetzt sich und startet als 0.4.0.

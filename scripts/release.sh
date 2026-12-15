@@ -13,6 +13,9 @@ tag="v$version"
 notes="docs/releases/$version.md"
 dmg="src-tauri/target/release/bundle/dmg/Wortlaut_${version}_aarch64.dmg"
 app="src-tauri/target/release/bundle/macos/Wortlaut.app"
+# Updates (#56): the signed archive of the app and its signature.
+archive="$app.tar.gz"
+endpoint="https://github.com/ma6/wortlaut/releases/latest/download/latest.json"
 
 fail() {
   echo "$1" >&2
@@ -40,15 +43,45 @@ done
 
 scripts/check-licenses.sh
 
+# The update key stays in the Keychain; only the build sees it (#56).
+signing_key="$(security find-generic-password -s wortlaut-updater-key -w 2>/dev/null)" ||
+  fail "Update-Schlüssel fehlt im Schlüsselbund (wortlaut-updater-key), siehe docs/build.md."
+signing_password="$(security find-generic-password -s wortlaut-updater-password -w 2>/dev/null)" ||
+  fail "Passwort des Update-Schlüssels fehlt im Schlüsselbund (wortlaut-updater-password), siehe docs/build.md."
+
 # --- Build ----------------------------------------------------------------
 
-npm run tauri build
+TAURI_SIGNING_PRIVATE_KEY="$signing_key" TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$signing_password" npm run tauri build
+unset signing_key signing_password
 codesign --verify --deep --strict "$app"
 [[ -f "$dmg" ]] || fail "Keine .dmg: $dmg"
+[[ -f "$archive" && -f "$archive.sig" ]] || fail "Kein signiertes Update-Archiv: $archive"
 sha="$(shasum -a 256 "$dmg" | cut -d ' ' -f 1)"
 
-body="$(mktemp)"
-trap 'rm -f "$body"' EXIT
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+body="$work/body.md"
+
+# The update archive under a name with version, and latest.json for the app.
+update="$work/Wortlaut_${version}_aarch64.app.tar.gz"
+cp "$archive" "$update"
+cp "$archive.sig" "$update.sig"
+latest="$work/latest.json"
+VERSION="$version" NOTES="$notes" SIG="$update.sig" \
+  URL="https://github.com/ma6/wortlaut/releases/download/$tag/$(basename "$update")" \
+  node -e '
+    const fs = require("fs");
+    const env = process.env;
+    const manifest = {
+      version: env.VERSION,
+      notes: fs.readFileSync(env.NOTES, "utf8").trim(),
+      pub_date: new Date().toISOString().replace(/\.\d+Z$/, "Z"),
+      platforms: {
+        "darwin-aarch64": { signature: fs.readFileSync(env.SIG, "utf8").trim(), url: env.URL },
+      },
+    };
+    process.stdout.write(JSON.stringify(manifest, null, 2) + "\n");
+  ' > "$latest"
 cat "$notes" > "$body"
 cat >> "$body" <<EOF
 
@@ -61,6 +94,8 @@ brew install --cask ma6/tap/wortlaut
 \`\`\`
 
 Or download \`Wortlaut_${version}_aarch64.dmg\` below, open it and drag Wortlaut into Applications.
+
+From then on, Wortlaut checks for new versions at launch and installs them when you click **Install** in the sidebar. You can turn the check off under **Settings → Updates**.
 
 Wortlaut is not notarised by Apple. The Homebrew cask removes the quarantine flag, so Wortlaut opens without asking. With the \`.dmg\`, macOS blocks it the first time: click **Done**, then open **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to Wortlaut.
 
@@ -76,20 +111,27 @@ EOF
 echo
 echo "Gebaut: $dmg"
 echo "SHA-256: $sha"
-read -r -p "Release $tag veröffentlichen (Tag, GitHub-Release, Cask)? [j/N] " answer
+echo "Update: $(basename "$update") mit Signatur und latest.json"
+read -r -p "Release $tag veröffentlichen (Tag, GitHub-Release, Update, Cask)? [j/N] " answer
 [[ "$answer" == "j" || "$answer" == "J" ]] || fail "Abgebrochen, nichts veröffentlicht."
 
 # --- Publish --------------------------------------------------------------
 
 git tag -a "$tag" -m "Wortlaut $version"
 git push --quiet origin "$tag"
-gh release create "$tag" "$dmg" --title "Wortlaut $version" --notes-file "$body" --verify-tag
+gh release create "$tag" "$dmg" "$update" "$update.sig" "$latest" \
+  --title "Wortlaut $version" --notes-file "$body" --verify-tag
 
-check="$(mktemp -d)"
+check="$work/check"
+mkdir "$check"
 gh release download "$tag" --pattern "$(basename "$dmg")" --dir "$check"
 downloaded="$(shasum -a 256 "$check/$(basename "$dmg")" | cut -d ' ' -f 1)"
-rm -rf "$check"
 [[ "$downloaded" == "$sha" ]] || fail "Die geladene .dmg hat eine andere SHA-256: $downloaded"
+
+# What installed apps will see: the endpoint must name this version.
+# A warning only: the release is out, the cask still needs its update.
+served="$(curl -fsSL "$endpoint" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).version))' || true)"
+[[ "$served" == "$version" ]] || echo "Warnung: $endpoint nennt Version ${served:-keine} statt $version. Später noch einmal prüfen." >&2
 
 scripts/update-cask.sh "$version" "$sha"
 echo "Fertig: Wortlaut $version."

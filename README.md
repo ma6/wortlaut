@@ -36,8 +36,9 @@ Windows, Linux and Intel Macs are planned.
 brew install --cask ma6/tap/wortlaut
 ```
 
-Update with `brew upgrade --cask wortlaut`. `brew uninstall --zap --cask
-wortlaut` also removes the models, profiles and settings (not your
+Wortlaut updates itself (see [Updates](#updates)), so `brew upgrade` leaves
+it alone; `brew upgrade --cask --greedy wortlaut` updates it through Homebrew
+instead. `brew uninstall --zap --cask wortlaut` also removes the models, profiles and settings (not your
 transcripts).
 
 Wortlaut is not notarised by Apple. So that macOS does not block it after
@@ -57,6 +58,19 @@ macOS blocks it the first time you open it, also after an update. Click **Done**
 warning, then open **System Settings → Privacy & Security**, scroll down and
 click **Open Anyway** next to Wortlaut. Confirm with your password. On
 macOS 13 and 14, right-clicking the app and choosing **Open** also works.
+
+### Updates
+
+From version 0.4.0 on, Wortlaut checks GitHub for a new version at launch.
+If there is one, a note at the bottom of the sidebar says so: **Install**
+downloads it, checks its signature, replaces the app and starts it again.
+If a transcription is running or a transcript is not saved yet, Wortlaut
+asks first. **What’s New** opens the release notes.
+
+**Settings → Updates** turns the check at launch off and has **Check Now**.
+Wortlaut must be in a folder you may write to, such as Applications; if it
+runs straight from the `.dmg`, drag it to Applications first. Versions
+before 0.4.0 do not update themselves: install 0.4.0 once by hand.
 
 ## Getting started
 
@@ -414,6 +428,10 @@ before overwriting it.
 - The app only goes online to download the models: the speech recognition
   models, the segmentation model and the optional name recognition from
   Hugging Face, the voice model from GitHub. Every file is checked against a fixed SHA-256 checksum.
+- At launch, it asks GitHub whether there is a new version of Wortlaut
+  (`latest.json` of the newest release). Nothing about you or your
+  recordings is sent. Turn it off under **Settings → Updates**. Updates are
+  signed; Wortlaut installs only what its built-in key accepts.
 - For links, it also goes online to download yt-dlp from GitHub (checked
   against the release's checksums) and, through yt-dlp, the audio of the
   video you asked for.
