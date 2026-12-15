@@ -340,9 +340,19 @@ für sich. Die `.md` ist immer die maßgebliche Fassung.
 - **Angaben (#41):** `detailsOpen` in `settings.json` blendet sie ein und
   aus, per Button in der Leiste oben oder „Darstellung → Angaben
   einblenden“ (`CheckMenuItem`, `menu://details`). Den Haken hält das
-  Hauptfenster über `set_details_checked` synchron. Unter 46rem Breite
+  Hauptfenster über `set_menu_checked` synchron. Unter 46rem Breite
   (Container Query) stehen die Angaben über dem Text, beides scrollt
   gemeinsam.
+- **Quelltext (#42):** `editorView` (`formatted`/`source`) wählt zwischen
+  Milkdown und `SourceEditor.svelte` (wachsende `textarea`, nur der Text
+  ohne Front-Matter). Umschalter in der Leiste oben, „Darstellung →
+  Quelltext anzeigen“ (⌘/, `menu://source`). Beide erfüllen `TextHandle`;
+  vor dem Wechsel übernimmt `TranscriptEditor` den Text der alten Ansicht
+  (`current()`), die neue startet aus `session.currentBody()`. Milkdown
+  läuft dann wieder mit `preserveSourceCtx`, unveränderte Blöcke bleiben
+  gleich. Umbenennen im Quelltext: `renameSpeakerInMarkdown` in
+  `src/lib/document/editor/rename.ts`. Jede Ansicht hat ihre eigene
+  Undo-Historie.
 
 - **Treue:** `src/lib/document/frontmatter.ts` trennt das Front-Matter ab
   und ändert es über ein `yaml`-`Document` (Reihenfolge, Kommentare,

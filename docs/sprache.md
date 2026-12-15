@@ -121,6 +121,8 @@ auftauchen.
 | Weitere Optionen | more options | aufklappbarer Bereich vor dem Transkribieren |
 | Darstellung | appearance / view | Bereich der Einstellungen und Menü für Zoom und Schrift des Transkripts |
 | Angaben | details | Seitenleiste im Editor: Titel, Aufnahme, Interview, Personen; Menü „Angaben einblenden“ |
+| Formatiert | formatted | Ansicht des Texts im Editor mit Formatierung |
+| Quelltext | source | Ansicht des Texts als Markdown, ohne Front-Matter; Menü „Quelltext anzeigen“ |
 | Zoom | zoom | Größe des Transkripttexts im Editor, 80 bis 200 % |
 | Lesehilfen | reading aids | unsichere Stellen und Pausen im Text |
 | Unsichere Stelle | uncertain word | Wort, bei dem die Erkennung unsicher war, im Text `==Wort==` |

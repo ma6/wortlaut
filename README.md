@@ -122,6 +122,9 @@ Saved transcripts open in Wortlaut's editor: click one under
 
 - Correct the text directly. Formatting works with shortcuts and Markdown
   (`**bold**`, `*italic*`); there is no toolbar.
+- Switch between **Formatted** and **Source** at the top, or with ⌘/
+  (**View → Show Source**). Source shows the transcript text as plain
+  Markdown; title and people stay in the details.
 - The text is on the left. **Details** on the right hold the title, the
   recording, the interview and the people; each side scrolls on its own.
   Hide or show them with the **Details** button or **View → Show Details**.

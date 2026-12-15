@@ -53,12 +53,15 @@ fn show_settings(app: &AppHandle, title: Option<&str>, section: Option<&str>) ->
 }
 
 /// Opens the About window with version and licences, or focuses it.
-/// Keeps the check mark of View > Show Details in step with the setting (#41).
+/// Keeps a check mark in the View menu in step with its setting (#41, #42).
 #[tauri::command]
-fn set_details_checked(app: AppHandle, checked: bool) {
+fn set_menu_checked(app: AppHandle, id: String, checked: bool) {
+    if !menu::CHECK_IDS.contains(&id.as_str()) {
+        return;
+    }
     if let Some(item) = app
         .menu()
-        .and_then(|menu| menu.get(menu::DETAILS_ID))
+        .and_then(|menu| menu.get(id.as_str()))
         .and_then(|item| item.as_check_menuitem().cloned())
     {
         let _ = item.set_checked(checked);
@@ -359,6 +362,8 @@ pub fn run() {
                 let _ = app.emit_to("main", "menu://zoom", action);
             } else if event.id() == menu::DETAILS_ID {
                 let _ = app.emit_to("main", "menu://details", ());
+            } else if event.id() == menu::SOURCE_ID {
+                let _ = app.emit_to("main", "menu://source", ());
             } else if event.id() == menu::ABOUT_ID {
                 if app.emit_to("main", "menu://open-about", ()).is_err() {
                     let _ = show_about(app, None);
@@ -369,7 +374,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             open_settings,
-            set_details_checked,
+            set_menu_checked,
             open_about,
             licence_text,
             probe_file,

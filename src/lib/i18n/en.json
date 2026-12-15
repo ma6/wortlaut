@@ -431,6 +431,11 @@
     "details": {
       "toggle": "Details",
       "label": "Transcript details"
+    },
+    "view": {
+      "label": "Text view",
+      "formatted": "Formatted",
+      "source": "Source"
     }
   },
   "about": {

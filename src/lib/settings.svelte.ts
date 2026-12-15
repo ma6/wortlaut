@@ -11,6 +11,10 @@ export type WhisperModel = "large-v3-turbo" | "small";
 export type TranscriptFont = "system" | "serif" | "rounded" | "mono";
 export const TRANSCRIPT_FONTS: readonly TranscriptFont[] = ["system", "serif", "rounded", "mono"];
 
+/** How the editor shows the transcript text (#42). */
+export type EditorView = "formatted" | "source";
+export const EDITOR_VIEWS: readonly EditorView[] = ["formatted", "source"];
+
 export interface Settings {
   /** Model chosen in the setup; the starting value of the profile "Standard" (#13). */
   whisperModel: WhisperModel;
@@ -27,6 +31,7 @@ export interface Settings {
   transcriptFont: TranscriptFont;
   /** The details sidebar next to the transcript text is shown (#41). */
   detailsOpen: boolean;
+  editorView: EditorView;
 }
 
 const oneOf =
@@ -54,6 +59,7 @@ const validators: { [K in keyof Settings]: (value: unknown) => value is Settings
   transcriptZoom: isZoom,
   transcriptFont: oneOf<TranscriptFont>(TRANSCRIPT_FONTS),
   detailsOpen: (value: unknown): value is boolean => typeof value === "boolean",
+  editorView: oneOf<EditorView>(EDITOR_VIEWS),
 };
 
 /** Former settings; language and appearance now follow the system (#30). */
@@ -68,6 +74,7 @@ export const DEFAULT_SETTINGS: Settings = {
   transcriptZoom: 1,
   transcriptFont: "system",
   detailsOpen: true,
+  editorView: "formatted",
 };
 
 export const settings = $state<Settings>(structuredClone(DEFAULT_SETTINGS));

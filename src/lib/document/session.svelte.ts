@@ -83,8 +83,6 @@ export class DocumentSession {
     model: null,
     speakers: [],
   });
-  /** The body the editor started with; later edits only go to `body`. */
-  initialBody = $state("");
   saveState = $state<SaveState>("saved");
   saveError = $state<string | null>(null);
   /** The file changed elsewhere while there were unsaved edits. */
@@ -109,7 +107,6 @@ export class DocumentSession {
     const session = new DocumentSession();
     session.path = path;
     session.load(loaded);
-    session.initialBody = session.body;
     await session.startWatching();
     void addRecent(path);
     return session;
@@ -132,6 +129,11 @@ export class DocumentSession {
     this.front.setTitle(title);
     this.meta = this.front.meta();
     this.changed();
+  }
+
+  /** The latest text without front matter; a new text view starts from it. */
+  currentBody(): string {
+    return this.body;
   }
 
   /** The file as it would be saved now, with the latest text. */

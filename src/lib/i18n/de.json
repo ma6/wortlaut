@@ -431,6 +431,11 @@
     "details": {
       "toggle": "Angaben",
       "label": "Angaben zum Transkript"
+    },
+    "view": {
+      "label": "Ansicht des Texts",
+      "formatted": "Formatiert",
+      "source": "Quelltext"
     }
   },
   "about": {

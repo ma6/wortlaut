@@ -2,6 +2,18 @@
 // start of a paragraph, as one transaction (one undo step).
 
 import type { EditorState, Transaction } from "@milkdown/kit/prose/state";
+import { boldSafe } from "$lib/export/markdown";
+import { unescapeName } from "$lib/names/turns";
+
+const HEAD_LINE = /^\*\*(.+?)\*\*( \[\d{2}:\d{2}:\d{2}\][ \t]*)$/gm;
+
+/** The same in the Markdown source (#42): only the heads, nothing else. */
+export function renameSpeakerInMarkdown(body: string, from: string, to: string): string {
+  if (from === to || to.trim() === "") return body;
+  return body.replace(HEAD_LINE, (line, raw: string, rest: string) =>
+    unescapeName(raw) === from ? `**${boldSafe(to)}**${rest}` : line,
+  );
+}
 
 export function renameSpeakerInDoc(state: EditorState, from: string, to: string): Transaction | null {
   if (from === to) return null;

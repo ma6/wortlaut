@@ -3,10 +3,11 @@
 
 import type { TurnText } from "./detect";
 
-const HEAD = /^\*\*(.+?)\*\* \[(\d{2}):(\d{2}):(\d{2})\][ \t]*$/;
+/** A turn head `**Name** [hh:mm:ss]` on its own line. */
+export const HEAD = /^\*\*(.+?)\*\* \[(\d{2}):(\d{2}):(\d{2})\][ \t]*$/;
 
 /** The name inside **…** as written by the export (asterisks escaped). */
-function unescape(name: string): string {
+export function unescapeName(name: string): string {
   return name.replace(/\\([\\*_[\]])/g, "$1");
 }
 
@@ -26,7 +27,7 @@ export function turnsFromBody(body: string, names: readonly string[]): BodyTurn[
   for (const line of body.split(/\r?\n/)) {
     const head = HEAD.exec(line);
     if (head) {
-      const name = unescape(head[1]);
+      const name = unescapeName(head[1]);
       const speaker = names.indexOf(name);
       const start = Number(head[2]) * 3600 + Number(head[3]) * 60 + Number(head[4]);
       current = speaker === -1 ? null : { speaker, name, text: "", start };

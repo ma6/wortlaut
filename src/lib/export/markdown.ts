@@ -37,7 +37,7 @@ export function fileStem(path: string): string {
 }
 
 /** A name inside **…**: one line, and asterisks must not end the bold text. */
-function boldSafe(name: string): string {
+export function boldSafe(name: string): string {
   return name.replace(/\s+/g, " ").replace(/\*/g, "\\*");
 }
 

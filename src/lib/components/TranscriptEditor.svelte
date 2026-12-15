@@ -4,14 +4,16 @@
   // their own; the .md file stays what counts.
   import { revealItemInDir } from "@tauri-apps/plugin-opener";
   import { i18n, t } from "$lib/i18n/index.svelte";
-  import { setSetting, settings } from "$lib/settings.svelte";
+  import { EDITOR_VIEWS, setSetting, settings } from "$lib/settings.svelte";
   import { formatPercent } from "$lib/format";
   import { fileName, languageName } from "$lib/import/text";
   import { entryName } from "$lib/models/models";
   import { detectPlatform } from "$lib/platform";
   import { ROLES, type Role } from "$lib/export/people";
   import type { DocumentSession } from "$lib/document/session.svelte";
+  import { untrack } from "svelte";
   import MarkdownEditor from "./MarkdownEditor.svelte";
+  import SourceEditor from "./SourceEditor.svelte";
   import InterviewForm from "./InterviewForm.svelte";
   import NameHint from "./NameHint.svelte";
   import { isPlaceholderName } from "$lib/names/turns";
@@ -19,9 +21,23 @@
 
   let { session, onpseudonymise }: { session: DocumentSession; onpseudonymise: () => void } = $props();
 
-  let text: MarkdownEditor | undefined = $state();
+  let text: MarkdownEditor | SourceEditor | undefined = $state();
   $effect(() => {
     if (text) session.attach(text);
+  });
+
+  // Formatted or source (#42). The view shown follows the setting, but
+  // only after the text on screen has been taken over: Milkdown reports
+  // changes with a delay, and the next view starts from session.body.
+  let view = $state(untrack(() => settings.editorView));
+  $effect.pre(() => {
+    const next = settings.editorView;
+    untrack(() => {
+      if (next === view) return;
+      const md = text?.current();
+      if (md != null) session.onBodyChange(md);
+      view = next;
+    });
   });
 
   const platform = detectPlatform();
@@ -61,6 +77,20 @@
       · <span aria-live="polite">{status}</span>
     </p>
     <div class="actions">
+      <div class="segmented" role="radiogroup" aria-label={t("editor.view.label")}>
+        {#each EDITOR_VIEWS as option (option)}
+          <label>
+            <input
+              type="radio"
+              name="editor-view"
+              value={option}
+              checked={settings.editorView === option}
+              onchange={() => setSetting("editorView", option)}
+            />
+            {t(`editor.view.${option}`)}
+          </label>
+        {/each}
+      </div>
       <button class="button" type="button" onclick={onpseudonymise}>{t("pseudonym.open")}</button>
       <button class="button" type="button" onclick={() => revealItemInDir(session.path)}>{revealLabel}</button>
       <button
@@ -109,13 +139,23 @@
       <h2 id="doc-text-title" class="visually-hidden">{t("editor.text")}</h2>
       {#key session}
         <div class="text__page" style:zoom={settings.transcriptZoom}>
-          <MarkdownEditor
-            bind:this={text}
-            markdown={session.initialBody}
-            lang={session.meta.language ?? undefined}
-            label={t("editor.text")}
-            onchange={(md) => session.onBodyChange(md)}
-          />
+          {#if view === "source"}
+            <SourceEditor
+              bind:this={text}
+              markdown={session.currentBody()}
+              lang={session.meta.language ?? undefined}
+              label={t("editor.text")}
+              onchange={(md) => session.onBodyChange(md)}
+            />
+          {:else}
+            <MarkdownEditor
+              bind:this={text}
+              markdown={session.currentBody()}
+              lang={session.meta.language ?? undefined}
+              label={t("editor.text")}
+              onchange={(md) => session.onBodyChange(md)}
+            />
+          {/if}
         </div>
       {/key}
     </section>
