@@ -446,6 +446,9 @@ für sich. Die `.md` ist immer die maßgebliche Fassung.
   die Ansicht `batch` (`BatchPanel.svelte`). Solange der Stapel läuft,
   startet keine Einzeltranskription und umgekehrt; whisper und die
   Sprechertrennung laufen nur einmal gleichzeitig.
+- Die Seitenleiste zeigt unter „In Arbeit“ den Einzelimport (solange
+  `importer.phase` nicht `idle`/`error` und nicht gespeichert ist) und den
+  Stapel (solange er Dateien hat); ein Klick führt zur Ansicht zurück.
 
 ## Wiedergabe (#25)
 

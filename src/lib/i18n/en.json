@@ -9,7 +9,19 @@
     "moved": "{name} at position {position} of {total}",
     "reorderHint": "Drag to sort, or use Option and the arrow keys.",
     "remove": "Remove {name} from the list",
-    "removed": "{name} removed from the list"
+    "removed": "{name} removed from the list",
+    "work": {
+      "title": "In progress",
+      "probing": "Checking…",
+      "chooseTrack": "Choose an audio track",
+      "converting": "Converting… {percent}",
+      "ready": "Ready to transcribe",
+      "transcribing": "Transcribing… {percent}",
+      "unsaved": "Done, not saved",
+      "batch": "Batch",
+      "batchRunning": "Running: {name} {percent}",
+      "batchDone": "{done} of {count} done"
+    }
   },
   "main": {
     "empty": {
@@ -522,8 +534,6 @@
     "cancel": "Cancel",
     "close": "Close batch",
     "open": "Open",
-    "back": "Back to the batch",
-    "backRunning": "To the running batch",
     "busy": "A batch is running. You can open new recordings once it is done or cancelled.",
     "importBusy": "A single transcription is running. Start the batch when it is done.",
     "started": "Batch started: {count} recordings.",

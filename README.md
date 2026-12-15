@@ -101,7 +101,10 @@ Choose or drop several recordings to open the **Batch**. Pick a
 folder…**) and click **Transcribe all**. Wortlaut transcribes the files
 one after another and saves each transcript right away, plus the
 subtitle and text formats the profile asks for. The list shows how far
-each file is; **Open** takes a finished one into the editor.
+each file is; **Open** takes a finished one into the editor. While you
+work on a transcript, the batch stays in the sidebar under **In
+progress**, as does a single recording being transcribed; click it to go
+back.
 
 - People are called “Person 1”, “Person 2” and so on, with the roles from
   the profile. Name them afterwards in the editor.

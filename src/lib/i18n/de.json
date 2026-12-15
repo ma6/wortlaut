@@ -9,7 +9,19 @@
     "moved": "{name} an Position {position} von {total}",
     "reorderHint": "Zum Sortieren ziehen oder Wahltaste und Pfeiltasten nutzen.",
     "remove": "{name} aus der Liste entfernen",
-    "removed": "{name} aus der Liste entfernt"
+    "removed": "{name} aus der Liste entfernt",
+    "work": {
+      "title": "In Arbeit",
+      "probing": "Wird geprüft …",
+      "chooseTrack": "Tonspur wählen",
+      "converting": "Wird umgewandelt … {percent}",
+      "ready": "Bereit zum Transkribieren",
+      "transcribing": "Wird transkribiert … {percent}",
+      "unsaved": "Fertig, nicht gespeichert",
+      "batch": "Stapel",
+      "batchRunning": "Läuft: {name} {percent}",
+      "batchDone": "{done} von {count} fertig"
+    }
   },
   "main": {
     "empty": {
@@ -522,8 +534,6 @@
     "cancel": "Abbrechen",
     "close": "Stapel schließen",
     "open": "Öffnen",
-    "back": "Zurück zum Stapel",
-    "backRunning": "Zum laufenden Stapel",
     "busy": "Ein Stapel läuft gerade. Neue Aufnahmen kannst du öffnen, wenn er fertig ist oder du ihn abbrichst.",
     "importBusy": "Gerade läuft eine einzelne Transkription. Starte den Stapel, wenn sie fertig ist.",
     "started": "Stapel gestartet: {count} Aufnahmen.",

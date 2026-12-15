@@ -28,11 +28,9 @@
     onopen: (paths: string[]) => void;
     /** The transcript was saved for the first time; it opens in the editor. */
     onsaved: (path: string) => void;
-    /** Back to the batch (#16) while it has files. */
-    onbatch: () => void;
   }
 
-  let { onopen, onsaved, onbatch }: Props = $props();
+  let { onopen, onsaved }: Props = $props();
 
   let dragging = $state(false);
   let selectedTrack = $state(0);
@@ -151,11 +149,6 @@
       {/if}
       <button class="button button--primary" type="button" onclick={chooseFile}>{t("import.choose")}</button>
       <p class="text-secondary hint">{t("import.dropHint")}</p>
-      {#if batch.items.length > 0}
-        <button class="button" type="button" onclick={onbatch}>
-          {batch.running ? t("batch.backRunning") : t("batch.back")}
-        </button>
-      {/if}
       <p class="text-secondary hint">
         {t("import.formats", { formats: formatList(importer.extensions, i18n.locale) })}
       </p>

@@ -4,19 +4,63 @@
   import { tick } from "svelte";
   import { announce } from "$lib/announcer.svelte";
   import { moveRecent } from "$lib/document/session.svelte";
-  import { t } from "$lib/i18n/index.svelte";
+  import { i18n, t } from "$lib/i18n/index.svelte";
   import { fileName } from "$lib/import/text";
   import { settings } from "$lib/settings.svelte";
+  import { formatPercent } from "$lib/format";
+  import { importer } from "$lib/import/importer.svelte";
+  import { batch } from "$lib/import/batch.svelte";
 
   interface Props {
     active: string | null;
+    /** The view on the right, to mark the import or the batch as open. */
+    view: string;
     onopen: (path: string) => void;
     onnew: () => void;
     /** Takes a transcript off the list; the file stays (#49). */
     onremove: (path: string) => Promise<void>;
+    /** Back to the single import or the batch (#16). */
+    onimport: () => void;
+    onbatch: () => void;
   }
 
-  let { active, onopen, onnew, onremove }: Props = $props();
+  let { active, view, onopen, onnew, onremove, onimport, onbatch }: Props = $props();
+
+  // Work in progress (#16): the single import and the batch, until done.
+  const importState = $derived.by(() => {
+    const p = importer.phase;
+    const percent = (ratio: number | null) => (ratio === null || ratio === 0 ? "" : formatPercent(ratio, i18n.locale));
+    switch (p.name) {
+      case "probing":
+        return { name: fileName(p.path), state: t("sidebar.work.probing") };
+      case "chooseTrack":
+        return { name: fileName(p.path), state: t("sidebar.work.chooseTrack") };
+      case "converting":
+        return { name: fileName(p.path), state: t("sidebar.work.converting", { percent: percent(p.ratio) }).trim() };
+      case "ready":
+        return { name: fileName(p.path), state: t("sidebar.work.ready") };
+      case "transcribing":
+        return { name: fileName(p.path), state: t("sidebar.work.transcribing", { percent: percent(p.ratio) }).trim() };
+      case "transcribed":
+        return p.savedPath === null || p.dirty ? { name: fileName(p.path), state: t("sidebar.work.unsaved") } : null;
+      default:
+        return null;
+    }
+  });
+
+  const batchState = $derived.by(() => {
+    if (batch.items.length === 0) return null;
+    const running = batch.items.find((i) => i.state.name === "running");
+    if (running && running.state.name === "running") {
+      const ratio = running.state.ratio;
+      return t("sidebar.work.batchRunning", {
+        name: fileName(running.path),
+        percent: ratio > 0 ? `· ${formatPercent(ratio, i18n.locale)}` : "",
+      }).trim();
+    }
+    const done = batch.items.filter((i) => i.state.name === "done").length;
+    return t("sidebar.work.batchDone", { done, count: batch.items.length });
+  });
 
   let newButton: HTMLButtonElement | undefined = $state();
 
@@ -111,6 +155,39 @@
 <nav class="sidebar" aria-labelledby="sidebar-title">
   <div class="titlebar" data-tauri-drag-region></div>
   <button class="button new" type="button" bind:this={newButton} onclick={onnew}>{t("sidebar.new")}</button>
+  {#if importState || batchState}
+    <h2 id="sidebar-work-title" class="sidebar__title">{t("sidebar.work.title")}</h2>
+    <ul class="list work" aria-labelledby="sidebar-work-title">
+      {#if importState}
+        <li>
+          <button
+            class="item"
+            class:item--active={view === "import"}
+            type="button"
+            aria-current={view === "import" ? "page" : undefined}
+            onclick={onimport}
+          >
+            <span class="item__name">{importState.name}</span>
+            <span class="item__folder text-secondary">{importState.state}</span>
+          </button>
+        </li>
+      {/if}
+      {#if batchState}
+        <li>
+          <button
+            class="item"
+            class:item--active={view === "batch"}
+            type="button"
+            aria-current={view === "batch" ? "page" : undefined}
+            onclick={onbatch}
+          >
+            <span class="item__name">{t("sidebar.work.batch")}</span>
+            <span class="item__folder text-secondary">{batchState}</span>
+          </button>
+        </li>
+      {/if}
+    </ul>
+  {/if}
   <h2 id="sidebar-title" class="sidebar__title">{t("sidebar.title")}</h2>
   {#if settings.recentTranscripts.length === 0}
     <p class="sidebar__empty text-secondary">{t("sidebar.empty")}</p>
@@ -188,6 +265,10 @@
   .sidebar__empty {
     padding: 0 var(--space-1);
     font-size: var(--font-size-sm);
+  }
+
+  .work {
+    margin-bottom: var(--space-2);
   }
 
   .list {

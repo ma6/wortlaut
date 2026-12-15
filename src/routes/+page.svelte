@@ -230,6 +230,15 @@
     onopen={(path) => void openTranscript(path)}
     onnew={() => void newRecording()}
     onremove={removeFromList}
+    {view}
+    onimport={() => {
+      openError = null;
+      view = "import";
+    }}
+    onbatch={() => {
+      openError = null;
+      view = "batch";
+    }}
   />
 
   <main class="content">
@@ -244,11 +253,7 @@
       <div class="scroll"><SetupPanel onfinish={() => (showSetup = false)} /></div>
     {:else if showSetup === false}
       <div class="pane" class:pane--hidden={view !== "import"}>
-        <ImportPanel
-          onopen={(paths) => void openPaths(paths)}
-          onsaved={(path) => void onSaved(path)}
-          onbatch={() => (view = "batch")}
-        />
+        <ImportPanel onopen={(paths) => void openPaths(paths)} onsaved={(path) => void onSaved(path)} />
       </div>
       {#if session}
         <!-- Hidden, not removed, so the text keeps its state and undo history. -->
