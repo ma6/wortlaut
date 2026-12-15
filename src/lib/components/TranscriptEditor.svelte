@@ -14,6 +14,9 @@
   import { untrack } from "svelte";
   import MarkdownEditor from "./MarkdownEditor.svelte";
   import SourceEditor from "./SourceEditor.svelte";
+  import PlayerBar from "./PlayerBar.svelte";
+  import { player } from "$lib/playback/player.svelte";
+  import { importer } from "$lib/import/importer.svelte";
   import InterviewForm from "./InterviewForm.svelte";
   import NameHint from "./NameHint.svelte";
   import { isPlaceholderName } from "$lib/names/turns";
@@ -24,6 +27,17 @@
   let text: MarkdownEditor | SourceEditor | undefined = $state();
   $effect(() => {
     if (text) session.attach(text);
+  });
+
+  // Playback of the recording (#25): the player follows the open transcript.
+  $effect(() => {
+    player.setContext({
+      mdPath: session.path,
+      source: session.meta.source,
+      cursorTime: () => text?.timestampAtCursor() ?? null,
+      extensions: importer.extensions,
+    });
+    return () => player.setContext(null);
   });
 
   // Formatted or source (#42). The view shown follows the setting, but
@@ -156,6 +170,7 @@
               label={t("editor.text")}
               onchange={(md) => session.onBodyChange(md)}
               onrename={(from, to) => session.renameByName(from, to)}
+              onplay={(seconds) => void player.playFrom(seconds)}
             />
           {/if}
         </div>
@@ -244,6 +259,8 @@
       {/if}
     </aside>
   </div>
+
+  <PlayerBar />
 </article>
 
 <style>
@@ -252,7 +269,7 @@
   .doc {
     container-type: inline-size;
     display: grid;
-    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
     flex: 1;
     min-height: 0;
   }

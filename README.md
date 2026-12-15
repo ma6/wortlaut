@@ -150,6 +150,24 @@ entry takes it off the list; the file stays where it is.
 - Choose the font of the transcript text under **Settings → Appearance**:
   System, Serif, Rounded or Monospace.
 
+## Listening to the recording
+
+Click a timestamp like `[00:12:34]` in the text to hear the recording from
+there, for example to check a word marked as uncertain. A bar under the
+text shows play/pause, 5 seconds back and forward, and the time. The
+**Playback** menu has the same with shortcuts:
+
+| Shortcut | Action |
+|---|---|
+| ⌥⌘P | Play/Pause |
+| ⌥⌘↩ | Play from the timestamp at the cursor (also in Source) |
+| ⌥⌘← / ⌥⌘→ | Back / forward 5 seconds |
+
+Wortlaut looks for the recording next to the transcript, under the file
+name in `source`. If it is somewhere else, or the transcript is a
+pseudonymised version without `source`, you choose it once; Wortlaut
+remembers it on this Mac, not in the file.
+
 ## Pseudonymising
 
 To pass a transcript on without real names, click **Pseudonymised

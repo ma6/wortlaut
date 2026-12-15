@@ -124,6 +124,9 @@ auftauchen.
 | Angaben | details | Seitenleiste im Editor: Titel, Aufnahme, Interview, Personen; Menü „Angaben einblenden“ |
 | Formatiert | formatted | Ansicht des Texts im Editor mit Formatierung |
 | Quelltext | source | Ansicht des Texts als Markdown, ohne Front-Matter; Menü „Quelltext anzeigen“ |
+| Wiedergabe | playback | Anhören der Aufnahme ab einem Zeitstempel; Menü „Wiedergabe“ |
+| Untertitel | subtitles | Export als SRT oder WebVTT |
+| Stapel | batch | mehrere Aufnahmen nacheinander mit einem Profil transkribieren |
 | Zoom | zoom | Größe des Transkripttexts im Editor, 80 bis 200 % |
 | Lesehilfen | reading aids | unsichere Stellen und Pausen im Text |
 | Unsichere Stelle | uncertain word | Wort, bei dem die Erkennung unsicher war, im Text `==Wort==` |

@@ -10,6 +10,7 @@
     renameSpeakerInMarkdown,
     setHeadName,
   } from "$lib/document/editor/rename";
+  import { timestampAtCaret } from "$lib/playback/time";
 
   interface Props {
     /** The markdown body (without front matter) to start with. */
@@ -92,6 +93,11 @@
     fit();
     onchange(area.value);
     track();
+  }
+
+  /** The last timestamp up to the end of the caret's line (#25). */
+  export function timestampAtCursor(): number | null {
+    return area ? timestampAtCaret(area.value, area.selectionStart) : null;
   }
 
   /** The current body as markdown. */

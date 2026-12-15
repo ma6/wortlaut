@@ -8,7 +8,8 @@
   import { history } from "@milkdown/kit/plugin/history";
   import { listener, listenerCtx } from "@milkdown/kit/plugin/listener";
   import { getMarkdown, replaceAll } from "@milkdown/kit/utils";
-  import { Selection } from "@milkdown/kit/prose/state";
+  import { Plugin, Selection } from "@milkdown/kit/prose/state";
+  import { parseTimestamp } from "$lib/format";
   import { transcriptSyntax } from "$lib/document/editor/syntax";
   import { renameSpeakerInDoc } from "$lib/document/editor/rename";
   import { speakerPlugin } from "$lib/document/editor/speakers";
@@ -25,9 +26,23 @@
     onchange: (markdown: string) => void;
     /** A name was changed in a turn head (#47). */
     onrename?: (from: string, to: string) => void;
+    /** A timestamp was clicked (#25), in seconds. */
+    onplay?: (seconds: number) => void;
   }
 
-  let { markdown, lang, label, onchange, onrename }: Props = $props();
+  let { markdown, lang, label, onchange, onrename, onplay }: Props = $props();
+
+  /** Clicking a timestamp plays the recording from there (#25). */
+  const playOnClick = new Plugin({
+    props: {
+      handleClickOn(_view, _pos, node) {
+        if (node.type.name !== "timestamp") return false;
+        const seconds = parseTimestamp(String(node.attrs.value));
+        if (seconds !== null) onplay?.(seconds);
+        return false;
+      },
+    },
+  });
 
   let root: HTMLDivElement;
   let editor: Editor | null = null;
@@ -49,6 +64,7 @@
       .use(listener)
       .use(transcriptSyntax)
       .use(prose(() => speakerPlugin({ replacing: () => replacing, onrename: (a, b) => onrename?.(a, b) })))
+      .use(prose(() => playOnClick))
       .create()
       .then((created) => {
         editor = created;
@@ -90,6 +106,21 @@
     }
   }
 
+  /** The last timestamp up to the end of the cursor's paragraph (#25). */
+  export function timestampAtCursor(): number | null {
+    let found: number | null = null;
+    editor?.action((ctx) => {
+      const { state } = ctx.get(editorViewCtx);
+      const head = state.selection.$head;
+      const end = head.depth > 0 ? head.end(1) : head.pos;
+      state.doc.nodesBetween(0, end, (node) => {
+        if (node.type.name === "timestamp") found = parseTimestamp(String(node.attrs.value)) ?? found;
+        return true;
+      });
+    });
+    return found;
+  }
+
   /** Renames a person in every turn head, as one undo step. */
   export function rename(from: string, to: string): void {
     editor?.action((ctx) => {
@@ -118,6 +149,11 @@
 
   .editor :global(.ProseMirror p) {
     margin: 0 0 var(--space-4);
+  }
+
+  /* A click plays the recording from there (#25). */
+  .editor :global(.timestamp) {
+    cursor: pointer;
   }
 
   .editor :global(.timestamp),

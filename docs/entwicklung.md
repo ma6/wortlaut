@@ -413,6 +413,23 @@ für sich. Die `.md` ist immer die maßgebliche Fassung.
   Die Import-Ansicht bleibt im Hintergrund montiert, damit eine laufende
   Transkription weiterläuft, während ein Transkript offen ist.
 
+## Wiedergabe (#25)
+
+- `src/lib/playback/player.svelte.ts` (Store), `PlayerBar.svelte` unter
+  dem Text, Menü „Wiedergabe“ (`playback:*` → `menu://playback`).
+- Die Aufnahme sucht `find_recording` in Rust: der Dateiname aus `source`
+  neben der `.md`, sonst ein früher gewählter Pfad aus `recordings` in
+  `settings.json`. Gefunden wird sie für das Asset-Protokoll freigegeben
+  (`asset_protocol_scope().allow_file`, Scope sonst leer; CSP `media-src`
+  mit `asset:`). Tauri-Feature `protocol-asset`.
+- WebKit spielt mp4, m4a, mov, mp3, wav, aac und flac selbst. Andere
+  Formate (oder ein Ladefehler) laufen über die WAV aus `prepare_audio`,
+  die beim Schließen der Wiedergabe gelöscht wird.
+- Klick auf einen Zeitstempel (Plugin `playOnClick` in
+  `MarkdownEditor.svelte`), „Ab Zeitstempel abspielen“ nimmt den letzten
+  Zeitstempel bis zum Ende des Absatzes bzw. der Zeile
+  (`timestampAtCursor`, `src/lib/playback/time.ts`).
+
 ## Testdaten
 
 ```sh

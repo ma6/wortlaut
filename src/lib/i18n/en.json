@@ -467,5 +467,19 @@
     "github": "Wortlaut on GitHub",
     "website": "martin-gude.com",
     "opensInBrowser": "Opens in your browser"
+  },
+  "playback": {
+    "label": "Playback",
+    "play": "Play",
+    "pause": "Pause",
+    "back": "Back {seconds} seconds",
+    "forward": "Forward {seconds} seconds",
+    "close": "Close playback",
+    "from": "Playing from {time}",
+    "paused": "Paused at {time}",
+    "preparing": "Preparing the recording…",
+    "notFound": "The recording is not next to the transcript. Choose it once.",
+    "choose": "Choose the recording of this transcript",
+    "failed": "The recording can’t be played."
   }
 }

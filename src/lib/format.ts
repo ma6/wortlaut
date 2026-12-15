@@ -38,6 +38,12 @@ export function formatTimestamp(totalSeconds: number): string {
   return `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
 }
 
+/** Seconds of a timestamp "hh:mm:ss" (or "mm:ss"); null if it is none. */
+export function parseTimestamp(value: string): number | null {
+  if (!/^\d{1,2}(:\d{2}){1,2}$/.test(value)) return null;
+  return value.split(":").reduce((sum, part) => sum * 60 + Number(part), 0);
+}
+
 /** Date in the UI locale, e.g. "14.12.2026" or "14/12/2026". */
 export function formatDate(date: Date, locale: Locale): string {
   return new Intl.DateTimeFormat(intlTag[locale], { dateStyle: "medium" }).format(date);

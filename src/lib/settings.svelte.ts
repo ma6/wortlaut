@@ -42,6 +42,8 @@ export interface Settings {
   editorView: EditorView;
   colourScheme: ColourScheme;
   uiLanguage: UiLanguage;
+  /** Recordings chosen by hand for playback (#25): .md path → recording. */
+  recordings: Record<string, string>;
 }
 
 const oneOf =
@@ -72,6 +74,12 @@ const validators: { [K in keyof Settings]: (value: unknown) => value is Settings
   editorView: oneOf<EditorView>(EDITOR_VIEWS),
   colourScheme: oneOf<ColourScheme>(COLOUR_SCHEMES),
   uiLanguage: oneOf<UiLanguage>(UI_LANGUAGES),
+  recordings: (value: unknown): value is Record<string, string> =>
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    Object.keys(value).length <= 500 &&
+    Object.values(value).every((v) => typeof v === "string" && v.length > 0),
 };
 
 /** Former settings: "appearance" became "colourScheme" (#30, #43). */
@@ -105,6 +113,7 @@ export const DEFAULT_SETTINGS: Settings = {
   editorView: "formatted",
   colourScheme: "system",
   uiLanguage: "system",
+  recordings: {},
 };
 
 export const settings = $state<Settings>(structuredClone(DEFAULT_SETTINGS));

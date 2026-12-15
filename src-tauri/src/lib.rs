@@ -7,6 +7,8 @@ mod names;
 mod profiles;
 mod transcribe;
 
+use std::path::{Path, PathBuf};
+
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 
 const SETTINGS_WINDOW: &str = "settings";
@@ -72,6 +74,30 @@ fn set_menu_language(app: AppHandle, lang: String) -> Result<(), String> {
     }
     app.set_menu(menu).map_err(|e| e.to_string())?;
     Ok(())
+}
+
+/// The recording of a transcript for playback (#25): `source` (a file name
+/// from the front matter) next to the .md, or a path chosen before. The file
+/// is allowed for the asset protocol; None if it does not exist.
+#[tauri::command]
+fn find_recording(
+    app: AppHandle,
+    md_path: PathBuf,
+    source: Option<String>,
+    chosen: Option<PathBuf>,
+) -> Option<String> {
+    let found = recording_candidate(&md_path, source.as_deref(), chosen)?;
+    app.asset_protocol_scope().allow_file(&found).ok()?;
+    Some(found.to_string_lossy().into_owned())
+}
+
+/// A chosen path if it exists, else the file named `source` next to the .md.
+/// Only the file name of `source` counts, so it cannot point elsewhere.
+fn recording_candidate(md_path: &Path, source: Option<&str>, chosen: Option<PathBuf>) -> Option<PathBuf> {
+    chosen.filter(|p| p.is_file()).or_else(|| {
+        let name = Path::new(source?).file_name()?;
+        Some(md_path.parent()?.join(name)).filter(|p| p.is_file())
+    })
 }
 
 /// Keeps a check mark in the View menu in step with its setting (#41, #42).
@@ -385,6 +411,8 @@ pub fn run() {
                 let _ = app.emit_to("main", "menu://zoom", action);
             } else if event.id() == menu::DETAILS_ID {
                 let _ = app.emit_to("main", "menu://details", ());
+            } else if let Some(action) = event.id().as_ref().strip_prefix("playback:") {
+                let _ = app.emit_to("main", "menu://playback", action);
             } else if event.id() == menu::SOURCE_ID {
                 let _ = app.emit_to("main", "menu://source", ());
             } else if event.id() == menu::ABOUT_ID {
@@ -399,6 +427,7 @@ pub fn run() {
             open_settings,
             set_menu_checked,
             set_menu_language,
+            find_recording,
             open_about,
             licence_text,
             probe_file,
@@ -436,4 +465,25 @@ pub fn run() {
 
 fn sys_locale_lang() -> String {
     sys_locale::get_locale().unwrap_or_else(|| "en".into())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn finds_the_recording_next_to_the_transcript() {
+        let dir = std::env::temp_dir().join(format!("tt-rec-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let md = dir.join("interview.md");
+        let audio = dir.join("interview.m4a");
+        std::fs::write(&audio, b"x").unwrap();
+        assert_eq!(recording_candidate(&md, Some("interview.m4a"), None), Some(audio.clone()));
+        // Only the file name counts.
+        assert_eq!(recording_candidate(&md, Some("/elsewhere/interview.m4a"), None), Some(audio.clone()));
+        assert_eq!(recording_candidate(&md, Some("missing.m4a"), None), None);
+        assert_eq!(recording_candidate(&md, None, Some(audio.clone())), Some(audio.clone()));
+        assert_eq!(recording_candidate(&md, None, Some(dir.join("gone.wav"))), None);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 }

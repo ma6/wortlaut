@@ -20,6 +20,11 @@ pub const ZOOM_OUT_ID: &str = "zoom:out";
 pub const ZOOM_RESET_ID: &str = "zoom:reset";
 /// Shows or hides the details sidebar next to the transcript (#41).
 pub const DETAILS_ID: &str = "details";
+/// Playback of the recording (#25); the id after the prefix is the action.
+pub const PLAY_TOGGLE_ID: &str = "playback:toggle";
+pub const PLAY_BACK_ID: &str = "playback:back";
+pub const PLAY_FORWARD_ID: &str = "playback:forward";
+pub const PLAY_HERE_ID: &str = "playback:here";
 /// Shows the transcript text as Markdown source (#42).
 pub const SOURCE_ID: &str = "source";
 /// Menu items whose check mark the main window keeps in step.
@@ -70,6 +75,11 @@ pub struct Labels {
     pub actual_size: &'static str,
     pub show_details: &'static str,
     pub show_source: &'static str,
+    pub playback: &'static str,
+    pub play_toggle: &'static str,
+    pub play_back: &'static str,
+    pub play_forward: &'static str,
+    pub play_here: &'static str,
     pub window: &'static str,
     pub minimize: &'static str,
     pub zoom: &'static str,
@@ -111,6 +121,11 @@ pub fn labels(lang: Lang) -> Labels {
             actual_size: "Originalgröße",
             show_details: "Angaben einblenden",
             show_source: "Quelltext anzeigen",
+            playback: "Wiedergabe",
+            play_toggle: "Abspielen/Anhalten",
+            play_back: "5 Sekunden zurück",
+            play_forward: "5 Sekunden vor",
+            play_here: "Ab Zeitstempel abspielen",
             window: "Fenster",
             minimize: "Im Dock ablegen",
             zoom: "Zoomen",
@@ -141,6 +156,11 @@ pub fn labels(lang: Lang) -> Labels {
             actual_size: "Actual Size",
             show_details: "Show Details",
             show_source: "Show Source",
+            playback: "Playback",
+            play_toggle: "Play/Pause",
+            play_back: "Back 5 Seconds",
+            play_forward: "Forward 5 Seconds",
+            play_here: "Play from Timestamp",
             window: "Window",
             minimize: "Minimize",
             zoom: "Zoom",
@@ -194,6 +214,19 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
             &CheckMenuItem::with_id(app, SOURCE_ID, l.show_source, true, false, Some("CmdOrCtrl+/"))?,
             // No shortcut: ⌘⌥I opens the Web Inspector in development builds.
             &CheckMenuItem::with_id(app, DETAILS_ID, l.show_details, true, true, None::<&str>)?,
+        ],
+    )?;
+
+    let playback = Submenu::with_items(
+        app,
+        l.playback,
+        true,
+        &[
+            &MenuItem::with_id(app, PLAY_TOGGLE_ID, l.play_toggle, true, Some("Alt+CmdOrCtrl+P"))?,
+            &MenuItem::with_id(app, PLAY_HERE_ID, l.play_here, true, Some("Alt+CmdOrCtrl+Enter"))?,
+            &PredefinedMenuItem::separator(app)?,
+            &MenuItem::with_id(app, PLAY_BACK_ID, l.play_back, true, Some("Alt+CmdOrCtrl+Left"))?,
+            &MenuItem::with_id(app, PLAY_FORWARD_ID, l.play_forward, true, Some("Alt+CmdOrCtrl+Right"))?,
         ],
     )?;
 
@@ -261,10 +294,10 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
     )?;
 
     #[cfg(target_os = "macos")]
-    return Menu::with_items(app, &[&first, &file, &edit, &view, &window]);
+    return Menu::with_items(app, &[&first, &file, &edit, &view, &playback, &window]);
 
     #[cfg(not(target_os = "macos"))]
-    Menu::with_items(app, &[&first, &edit, &view, &window])
+    Menu::with_items(app, &[&first, &edit, &view, &playback, &window])
 }
 
 #[cfg(test)]
@@ -305,6 +338,19 @@ mod tests {
         assert_eq!(labels(Lang::De).show_details, "Angaben einblenden");
         assert_eq!(labels(Lang::En).show_source, "Show Source");
         assert!(CHECK_IDS.contains(&DETAILS_ID) && CHECK_IDS.contains(&SOURCE_ID));
+    }
+
+    #[test]
+    fn playback_ids_carry_the_action() {
+        for (id, action) in [
+            (PLAY_TOGGLE_ID, "toggle"),
+            (PLAY_BACK_ID, "back"),
+            (PLAY_FORWARD_ID, "forward"),
+            (PLAY_HERE_ID, "here"),
+        ] {
+            assert_eq!(id.strip_prefix("playback:"), Some(action));
+        }
+        assert_eq!(labels(Lang::De).playback, "Wiedergabe");
     }
 
     #[test]
