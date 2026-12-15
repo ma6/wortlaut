@@ -190,9 +190,10 @@ asks before it replaces a file.
 ## Listening to the recording
 
 Click a timestamp like `[00:12:34]` in the text to hear the recording from
-there, for example to check a word marked as uncertain. A bar under the
-text shows play/pause, 5 seconds back and forward, and the time. The
-**Playback** menu has the same with shortcuts:
+there, for example to check a word marked as uncertain. The bar under the
+text has the same buttons as the **Playback** menu: play/pause, 5 seconds
+back and forward, **Play from timestamp** (at the cursor), and the time.
+× stops playback. The shortcuts:
 
 | Shortcut | Action |
 |---|---|

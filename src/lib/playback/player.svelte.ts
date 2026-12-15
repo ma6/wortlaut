@@ -28,7 +28,7 @@ export interface PlaybackContext {
 }
 
 class Player {
-  /** Shown once something was played, until closed. */
+  /** A recording is loaded: from the first play until stopped. */
   visible = $state(false);
   playing = $state(false);
   loading = $state(false);
@@ -39,7 +39,8 @@ class Player {
   name = $state("");
 
   private audio: HTMLAudioElement | null = null;
-  private context: PlaybackContext | null = null;
+  /** The open editor; the bar is there as long as one is. */
+  private context = $state.raw<PlaybackContext | null>(null);
   /** The .md the loaded source belongs to. */
   private loadedFor: string | null = null;
   private recording: string | null = null;
@@ -73,6 +74,11 @@ class Player {
 
   get available(): boolean {
     return this.context !== null;
+  }
+
+  /** The recording's file name before anything is loaded. */
+  get sourceName(): string {
+    return this.context?.source ?? "";
   }
 
   async action(action: PlaybackAction): Promise<void> {

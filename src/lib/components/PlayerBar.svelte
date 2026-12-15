@@ -4,36 +4,52 @@
   import { formatTimestamp } from "$lib/format";
   import { t } from "$lib/i18n/index.svelte";
   import { player, SKIP_SECONDS } from "$lib/playback/player.svelte";
+  import { detectPlatform } from "$lib/platform";
 
   let audio: HTMLAudioElement;
 
   $effect(() => player.attach(audio));
+
+  // The same keys as in the menu "Playback" (menu.rs).
+  const mac = detectPlatform() === "macos";
+  const keys = (key: string) => (mac ? `⌥⌘${key}` : `Ctrl+Alt+${key}`);
+  const tip = (label: string, key: string) => `${label} (${keys(key)})`;
+  const playLabel = $derived(player.playing ? t("playback.pause") : t("playback.play"));
 </script>
 
 <!-- svelte-ignore a11y_media_has_caption -->
 <audio bind:this={audio} preload="auto"></audio>
 
-{#if player.visible}
+{#if player.available}
   <div class="bar" role="group" aria-label={t("playback.label")}>
     <button
       class="button"
       type="button"
+      disabled={!player.visible}
       aria-label={t("playback.back", { seconds: SKIP_SECONDS })}
-      title={t("playback.back", { seconds: SKIP_SECONDS })}
+      title={tip(t("playback.back", { seconds: SKIP_SECONDS }), "←")}
       onclick={() => player.skip(-SKIP_SECONDS)}>−{SKIP_SECONDS}</button
     >
     <button
       class="button play"
       type="button"
-      aria-label={player.playing ? t("playback.pause") : t("playback.play")}
+      aria-label={playLabel}
+      title={tip(playLabel, "P")}
       onclick={() => void player.toggle()}>{player.playing ? "❚❚" : "▶"}</button
     >
     <button
       class="button"
       type="button"
+      disabled={!player.visible}
       aria-label={t("playback.forward", { seconds: SKIP_SECONDS })}
-      title={t("playback.forward", { seconds: SKIP_SECONDS })}
+      title={tip(t("playback.forward", { seconds: SKIP_SECONDS }), "→")}
       onclick={() => player.skip(SKIP_SECONDS)}>+{SKIP_SECONDS}</button
+    >
+    <button
+      class="button"
+      type="button"
+      title={tip(t("playback.here"), mac ? "↩" : "Enter")}
+      onclick={() => void player.action("here")}>{t("playback.here")}</button
     >
     <p class="time mono">
       {formatTimestamp(player.current)}{#if player.duration !== null}<span class="text-secondary">
@@ -43,15 +59,18 @@
     <p class="name text-secondary" title={player.name}>
       {#if player.error}<span role="alert">{player.error}</span>
       {:else if player.loading}{t("playback.preparing")}
-      {:else}{player.name}{/if}
+      {:else if player.visible}{player.name}
+      {:else}{player.sourceName}{/if}
     </p>
-    <button
-      class="close"
-      type="button"
-      aria-label={t("playback.close")}
-      title={t("playback.close")}
-      onclick={() => void player.close()}>×</button
-    >
+    {#if player.visible}
+      <button
+        class="close"
+        type="button"
+        aria-label={t("playback.close")}
+        title={t("playback.close")}
+        onclick={() => void player.close()}>×</button
+      >
+    {/if}
   </div>
 {/if}
 

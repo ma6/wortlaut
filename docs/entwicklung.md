@@ -450,7 +450,7 @@ für sich. Die `.md` ist immer die maßgebliche Fassung.
 ## Wiedergabe (#25)
 
 - `src/lib/playback/player.svelte.ts` (Store), `PlayerBar.svelte` unter
-  dem Text, Menü „Wiedergabe“ (`playback:*` → `menu://playback`).
+  dem Text (immer da, solange ein Transkript offen ist; dieselben Aktionen wie das Menü), Menü „Wiedergabe“ (`playback:*` → `menu://playback`).
 - Die Aufnahme sucht `find_recording` in Rust: der Dateiname aus `source`
   neben der `.md`, sonst ein früher gewählter Pfad aus `recordings` in
   `settings.json`. Gefunden wird sie für das Asset-Protokoll freigegeben
