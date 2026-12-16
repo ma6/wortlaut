@@ -100,6 +100,10 @@ before 0.4.0 do not update themselves: install 0.4.0 once by hand.
    - **Glossary:** technical terms, product names and other names, one per
      line. Wortlaut passes them to the speech recognition so it spells them
      right.
+   - **Replacements:** terms the recognition keeps getting wrong, one rule
+     per line as `wrong → right` (for example `Kann Bann → Kanban`).
+     Wortlaut applies them after every transcription. You can also add them
+     while [reviewing](#reviewing-uncertain-words).
    - **Reading aids:** words the recognition was unsure about are marked
      `==like this==` (probability below 50 % by default), silences of 3
      seconds or more appear as `[Pause 6 s]`. You can change both
@@ -224,7 +228,7 @@ of a profile):
 A profile remembers everything you choose before transcribing: input
 language, model, number of people, the role of each person (in the order
 they first speak), filler words, glossary, reading aids, whether to offer a
-pseudonymised version, mixed languages, extra formats to save (SRT, WebVTT, TXT), and the
+pseudonymised version, mixed languages, glossary replacements, extra formats to save (SRT, WebVTT, TXT), and the
 study and moderator for the interview details. Profiles fit a study or a kind of interview, for example
 “Onboarding 2027” or “Interview EN smoothed”.
 
@@ -285,7 +289,11 @@ word, jumps to the first one and moves on by itself after each decision:
 
 - **Keep word** (⌘↩) removes the mark.
 - **Correct…** opens a field with the word; type the right one and press
-  Return.
+  Return. If the same words stand elsewhere in the text, **Replace all**
+  corrects every place at once. **Remember for profile …** adds the right
+  word to the glossary and the rule `wrong → right` to the replacements of
+  the profile the transcript was made with (or your default profile), so
+  future transcriptions spell it right.
 - **Skip** leaves the word marked and goes on.
 - **Listen** (⌥⌘L) plays the recording from just before the word. The time
   is estimated from the word's place in its paragraph. Tick **Play each

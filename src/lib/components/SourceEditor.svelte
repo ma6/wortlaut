@@ -159,6 +159,22 @@
     if (area) edit(span.from, span.to, text);
   }
 
+  /** Sets a changed body as an edit, only the part that differs (#59). */
+  export function replaceBody(next: string): void {
+    if (!area || area.value === next) return;
+    const old = area.value;
+    let start = 0;
+    while (start < old.length && start < next.length && old[start] === next[start]) start++;
+    let end = 0;
+    while (
+      end < old.length - start &&
+      end < next.length - start &&
+      old[old.length - 1 - end] === next[next.length - 1 - end]
+    )
+      end++;
+    edit(start, old.length - end, next.slice(start, next.length - end));
+  }
+
   /** Renames a person in every turn head. */
   export function rename(from: string, to: string): void {
     if (!area) return;

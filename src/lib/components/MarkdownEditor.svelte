@@ -3,7 +3,7 @@
   // shortcuts and markdown input rules. Keeps the loaded markdown wherever
   // it can (preserveSource), so unchanged blocks are written back as they were.
   import { onDestroy, onMount } from "svelte";
-  import { Editor, defaultValueCtx, editorViewCtx, preserveSourceCtx, rootCtx } from "@milkdown/kit/core";
+  import { Editor, defaultValueCtx, editorViewCtx, parserCtx, preserveSourceCtx, rootCtx } from "@milkdown/kit/core";
   import { commonmark } from "@milkdown/kit/preset/commonmark";
   import { history } from "@milkdown/kit/plugin/history";
   import { listener, listenerCtx } from "@milkdown/kit/plugin/listener";
@@ -13,7 +13,14 @@
   import { transcriptSyntax } from "$lib/document/editor/syntax";
   import { renameSpeakerInDoc } from "$lib/document/editor/rename";
   import { speakerPlugin } from "$lib/document/editor/speakers";
-  import { acceptSpan as acceptTr, docSpans, replaceSpan as replaceTr, reviewPlugin, setCurrent } from "$lib/document/editor/review";
+  import {
+    acceptSpan as acceptTr,
+    docSpans,
+    replaceDocTr,
+    replaceSpan as replaceTr,
+    reviewPlugin,
+    setCurrent,
+  } from "$lib/document/editor/review";
   import type { ReviewSpan } from "$lib/review/review";
   import { $prose as prose } from "@milkdown/kit/utils";
   import { settings } from "$lib/settings.svelte";
@@ -156,6 +163,19 @@
     editor?.action((ctx) => {
       const view = ctx.get(editorViewCtx);
       const tr = replaceTr(view.state, span, text);
+      if (tr) view.dispatch(tr);
+    });
+  }
+
+  /**
+   * Sets a changed body as an edit (#59): only the blocks that differ are
+   * replaced, as one undo step, and the change is reported like typing.
+   */
+  export function replaceBody(next: string): void {
+    editor?.action((ctx) => {
+      const view = ctx.get(editorViewCtx);
+      const doc = ctx.get(parserCtx)(next);
+      const tr = doc ? replaceDocTr(view.state, doc) : null;
       if (tr) view.dispatch(tr);
     });
   }

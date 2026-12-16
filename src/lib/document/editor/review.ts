@@ -64,6 +64,22 @@ export function replaceSpan(state: EditorState, span: { from: number; to: number
   return tr.docChanged ? tr : null;
 }
 
+/** Turns the document into `next`, replacing only what differs: one step. */
+export function replaceDocTr(state: EditorState, next: Node): Transaction | null {
+  const old = state.doc;
+  const start = old.content.findDiffStart(next.content);
+  if (start === null) return null;
+  const end = old.content.findDiffEnd(next.content);
+  if (!end) return null;
+  let { a: endA, b: endB } = end;
+  const overlap = start - Math.min(endA, endB);
+  if (overlap > 0) {
+    endA += overlap;
+    endB += overlap;
+  }
+  return state.tr.replace(start, endA, next.slice(start, endB));
+}
+
 const key = new PluginKey<DecorationSet>("review");
 
 /** Sets (or clears, with null) the place shown as current. */

@@ -117,6 +117,7 @@ auftauchen.
 | Profil | profile | gespeicherte Sammlung von Optionen; „Standard“ ist vorinstalliert und nicht löschbar |
 | geändert | changed | Markierung: Wert weicht für diese Aufnahme vom Profil ab |
 | Glossar | glossary | Fachbegriffe, die die Erkennung verbessern |
+| Ersetzung | replacement | Regel „falsch → richtig“ im Profil; gilt nach jeder Transkription; beim Überarbeiten mit „Für Profil … merken“ |
 | Wörtlich | verbatim | Modus: Füllwörter bleiben im Transkript |
 | Geglättet | smoothed | Modus: Füllwörter werden beim Speichern entfernt |
 | Füllwort | filler word | „äh“, „ähm“, „uh“, „um“ und Ähnliches |

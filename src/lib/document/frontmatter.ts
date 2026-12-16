@@ -65,6 +65,8 @@ export interface Meta extends Interview {
   duration: string | null;
   language: string | null;
   model: string | null;
+  /** Name of the profile it was transcribed with (#13); its glossary learns (#59). */
+  profile: string | null;
   speakers: Speaker[];
   /** A pseudonymised copy (#12): it has no playback (#25). */
   pseudonymized: boolean;
@@ -107,6 +109,7 @@ export class FrontMatter {
       duration: str(["duration"]),
       language: str(["language"]),
       model: str(["transcription", "model"]),
+      profile: str(["transcription", "profile"]),
       pseudonymized: this.doc.get("pseudonymized") === true,
       speakers: this.speakerItems().map((_, i) => {
         const role = str(["speakers", i, "role"]);

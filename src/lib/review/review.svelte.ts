@@ -2,7 +2,8 @@
 // places itself, shows the first one and moves on after every decision, so
 // nobody has to search. The text view (formatted or source) does the edits.
 
-import { groupSpans, nextAfter, type ReviewSpan, type SpanGroup } from "./review";
+import { countInMarkdown, replaceInMarkdown } from "../transcribe/replace";
+import { groupSpans, nextAfter, spanKey, type ReviewSpan, type SpanGroup } from "./review";
 
 /** What the formatted and the source view offer for the review. */
 export interface ReviewTarget {
@@ -13,6 +14,10 @@ export interface ReviewTarget {
   acceptSpan(span: ReviewSpan): void;
   /** Replaces the words, without mark. One undo step. */
   replaceSpan(span: ReviewSpan, text: string): void;
+  /** The body as Markdown. */
+  current(): string | null;
+  /** Sets a changed body as one edit (one undo step). */
+  replaceBody(markdown: string): void;
 }
 
 export type ReviewAction = "toggle" | "next" | "previous" | "accept" | "listen";
@@ -93,6 +98,34 @@ export class Review {
   /** The word becomes `text`, on to the next place. */
   correct(text: string): void {
     this.decide((span) => this.target?.replaceSpan(span, text.trim()));
+  }
+
+  /** How often the words of the current place stand in the text (#59). */
+  countSame(): number {
+    const body = this.target?.current();
+    return body && this.current ? countInMarkdown(body, this.current.text) : 0;
+  }
+
+  /**
+   * The words of the current place become `text` everywhere in the text,
+   * as one undo step; on to the next place that is left (#59).
+   */
+  correctAll(text: string): number {
+    const at = this.index;
+    const span = this.current;
+    const body = this.target?.current();
+    if (at === null || !span || !body || !this.target) return 0;
+    const { body: next, count } = replaceInMarkdown(body, span.text, text.trim());
+    if (count === 0) {
+      this.correct(text);
+      return 1;
+    }
+    const key = spanKey(span.text);
+    const before = this.spans.slice(0, at).filter((s) => spanKey(s.text) === key).length;
+    this.target.replaceBody(next);
+    this.spans = this.target.reviewSpans(this.duration);
+    this.moveOn(at - before, false);
+    return count;
   }
 
   /** Leaves the place as it is, on to the next one. */

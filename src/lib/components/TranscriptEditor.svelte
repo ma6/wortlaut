@@ -27,6 +27,9 @@
   import { Review, type ReviewAction } from "$lib/review/review.svelte";
   import { announce } from "$lib/announcer.svelte";
   import { parseTimestamp } from "$lib/format";
+  import { profileStore } from "$lib/profiles/store.svelte";
+  import { parseGlossary } from "$lib/options";
+  import { withReplacement } from "$lib/transcribe/replace";
 
   let { session, onpseudonymise }: { session: DocumentSession; onpseudonymise: () => void } = $props();
 
@@ -45,12 +48,48 @@
     if (settings.reviewAutoPlay && playable && span.time !== null) void player.playFrom(span.time);
   });
   let reviewNote = $state<string | null>(null);
+  let noteTimer: ReturnType<typeof setTimeout> | undefined;
+
+  /** A short note above the text, also announced; it goes after a few seconds. */
+  function note(text: string): void {
+    reviewNote = text;
+    announce(text);
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => (reviewNote = null), 6000);
+  }
 
   // Another transcript: the review of the last one ends.
   $effect(() => {
     void session;
     return () => review.stop();
   });
+
+  // Corrections are remembered in the profile the transcript was made with,
+  // otherwise in the preselected one (#59).
+  $effect(() => {
+    void profileStore.load();
+  });
+  const rememberProfile = $derived(
+    profileStore.loaded
+      ? (profileStore.list.find((p) => p.name === session.meta.profile) ?? profileStore.preferred)
+      : null,
+  );
+
+  async function remember(from: string, to: string): Promise<void> {
+    const profile = rememberProfile;
+    if (!profile) return;
+    try {
+      await profileStore.update(profile.id, {
+        options: {
+          glossary: parseGlossary([...profile.options.glossary, to].join("\n")),
+          replacements: withReplacement(profile.options.replacements, { from, to }),
+        },
+      });
+      note(t("review.remembered", { from, to, profile: profile.name }));
+    } catch {
+      note(t("review.rememberFailed"));
+    }
+  }
 
   function listen(): void {
     const time = review.current?.time;
@@ -64,11 +103,7 @@
       return;
     }
     if (!text) return;
-    if (!review.start(text, parseTimestamp(session.meta.duration ?? ""))) {
-      reviewNote = t("review.none");
-      announce(reviewNote);
-      setTimeout(() => (reviewNote = null), 5000);
-    }
+    if (!review.start(text, parseTimestamp(session.meta.duration ?? ""))) note(t("review.none"));
   }
 
   /** Menu "Edit" (#58). */
@@ -352,7 +387,13 @@
   </div>
 
   {#if review.active}
-    <ReviewBar {review} {playable} onlisten={listen} />
+    <ReviewBar
+      {review}
+      {playable}
+      onlisten={listen}
+      rememberIn={rememberProfile?.name ?? null}
+      onremember={(from, to) => void remember(from, to)}
+    />
   {/if}
   <PlayerBar />
   <ExportDialog bind:this={exportDialog} {session} />

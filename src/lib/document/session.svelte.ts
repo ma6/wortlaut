@@ -92,6 +92,7 @@ export class DocumentSession {
     duration: null,
     language: null,
     model: null,
+    profile: null,
     speakers: [],
     pseudonymized: false,
   });

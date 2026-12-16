@@ -176,6 +176,14 @@ dauert das einige Minuten.
   „Geglättet“ entfernt Füllwörter erst beim Export
   (`src/lib/export/fillers.ts`, Listen je Sprache); der Zwischenstand behält
   sie.
+- **Ersetzungen (#59):** `TranscriptionOptions.replacements` (Profil,
+  `OptionsForm`, eine Regel pro Zeile `falsch → richtig`).
+  `src/lib/transcribe/replace.ts`: `applyReplacements` ersetzt nach jeder
+  Transkription Wortfolgen (ohne Groß/Klein, ganze Wörter, Satzzeichen nur
+  außen) durch ein Wort mit Wahrscheinlichkeit 1, also ohne Markierung;
+  aufgerufen in `transcribeAndSeparate` und beim Neu-Transkribieren einer
+  Person. `replaceInMarkdown` ersetzt im offenen Transkript (nicht in den
+  Köpfen, `==…==` drumherum fällt weg).
 - **Lesehilfen (#11):** `src/lib/export/turntext.ts` setzt jeden
   Redebeitrag aus seinen Wörtern zusammen. Wörter unter der Schwelle
   (Standard 0,5) werden `==Wort==`, Nachbarn teilen sich eine Markierung,
@@ -455,6 +463,12 @@ für sich. Die `.md` ist immer die maßgebliche Fassung.
   der Wiedergabe, `ReviewList.svelte` statt der Details. Menü „Bearbeiten“
   (`review:*` → `menu://review`): ⇧⌘U, ⌘G/⇧⌘G, ⌘↩, ⌥⌘L. „Beim Springen
   anhören“ ist die Einstellung `reviewAutoPlay`.
+  Beim Korrigieren (#59): „Alle n Stellen ersetzen“ (`Review.correctAll`,
+  `replaceInMarkdown`, dann `replaceBody` der Ansicht: Milkdown ersetzt per
+  `replaceDocTr` nur die geänderten Blöcke, der Quelltext nur den geänderten
+  Bereich, je ein Undo-Schritt) und „Für Profil … merken“: richtiges Wort ins
+  Glossar, Regel in `replacements` des Profils aus `transcription.profile`
+  (`Meta.profile`), sonst des vorausgewählten Profils.
 - **Treue:** `src/lib/document/frontmatter.ts` trennt das Front-Matter ab
   und ändert es über ein `yaml`-`Document` (Reihenfolge, Kommentare,
   unbekannte Schlüssel bleiben). Unverändert wird es als Originaltext

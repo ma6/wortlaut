@@ -13,12 +13,19 @@
     /** Listening needs the recording; a pseudonymised version has none. */
     playable: boolean;
     onlisten: () => void;
+    /** Name of the profile a correction can be remembered in (#59). */
+    rememberIn: string | null;
+    onremember: (from: string, to: string) => void;
   }
 
-  let { review, playable, onlisten }: Props = $props();
+  let { review, playable, onlisten, rememberIn, onremember }: Props = $props();
 
   let correcting = $state(false);
   let value = $state("");
+  /** Places with the same words, the current one included (#59). */
+  let same = $state(0);
+  let all = $state(false);
+  let remember = $state(false);
   let input: HTMLInputElement | undefined = $state();
 
   const mac = detectPlatform() === "macos";
@@ -37,15 +44,21 @@
   export async function startCorrecting(): Promise<void> {
     if (!review.current) return;
     value = review.current.text;
+    same = review.countSame();
+    all = false;
+    remember = false;
     correcting = true;
     await tick();
     input?.select();
   }
 
   function replace(): void {
-    if (!value.trim()) return;
+    const from = review.current?.text;
+    if (!value.trim() || !from) return;
     correcting = false;
-    review.correct(value);
+    if (remember && rememberIn) onremember(from, value.trim());
+    if (all && same > 1) review.correctAll(value);
+    else review.correct(value);
   }
 
   function onkeydown(event: KeyboardEvent): void {
@@ -86,6 +99,18 @@
           placeholder={t("review.correctLabel")}
           {onkeydown}
         />
+        {#if same > 1}
+          <label class="option small">
+            <input type="checkbox" bind:checked={all} />
+            {t("review.replaceAll", { count: same })}
+          </label>
+        {/if}
+        {#if rememberIn}
+          <label class="option small">
+            <input type="checkbox" bind:checked={remember} />
+            {t("review.remember", { profile: rememberIn })}
+          </label>
+        {/if}
         <button class="button button--primary" type="submit" disabled={!value.trim()}>{t("review.replace")}</button>
         <button class="button" type="button" onclick={() => (correcting = false)}>{t("review.cancel")}</button>
       </form>
@@ -201,6 +226,12 @@
 
   .end {
     margin-left: auto;
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
   }
 
   .auto {

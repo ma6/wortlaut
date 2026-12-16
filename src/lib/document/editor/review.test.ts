@@ -1,10 +1,11 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from "vitest";
-import { Editor, defaultValueCtx, editorViewCtx, preserveSourceCtx, rootCtx } from "@milkdown/kit/core";
+import { Editor, defaultValueCtx, editorViewCtx, parserCtx, preserveSourceCtx, rootCtx } from "@milkdown/kit/core";
 import { commonmark } from "@milkdown/kit/preset/commonmark";
 import { getMarkdown } from "@milkdown/kit/utils";
 import { transcriptSyntax } from "./syntax";
-import { acceptSpan, docSpans, replaceSpan } from "./review";
+import { acceptSpan, docSpans, replaceDocTr, replaceSpan } from "./review";
+import { replaceInMarkdown } from "$lib/transcribe/replace";
 import { uncertainSpans } from "$lib/review/review";
 
 const BODY = [
@@ -52,5 +53,21 @@ describe("review in the formatted text", () => {
     expect(md).toContain("Wir nutzen Kanban im Team.");
     expect(md).toContain("*auch Jira*");
     expect(md).not.toContain("==");
+  });
+
+  it("replaces all places as one step that keeps the rest", async () => {
+    const editor = await make(BODY);
+    const before = editor.action(getMarkdown());
+    const { body } = replaceInMarkdown(before, "Jira", "JIRA");
+    editor.action((ctx) => {
+      const view = ctx.get(editorViewCtx);
+      const tr = replaceDocTr(view.state, ctx.get(parserCtx)(body));
+      expect(tr).not.toBeNull();
+      view.dispatch(tr!);
+      expect(replaceDocTr(view.state, ctx.get(parserCtx)(body))).toBeNull();
+    });
+    const md = editor.action(getMarkdown());
+    expect(md).toContain("*auch JIRA*");
+    expect(md).toContain("==Kann Bann==");
   });
 });
