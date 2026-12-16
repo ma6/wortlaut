@@ -3,18 +3,22 @@
 // time on the CPU; cancelling either drops the result.
 //
 // With mixed languages (#27) the speakers come first: each person's language
-// is detected, and the regions are transcribed in their language.
+// is detected, then each stretch of speech on its own (#60), and the regions
+// are transcribed in their language.
 
 import { invoke } from "@tauri-apps/api/core";
 import type { Detection, Diarization, Merged, Options, Transcript } from "./types";
 import { toTranscribeError } from "./text";
 import { applyReplacements, type Replacement } from "./replace";
 import {
-  applyDetections,
-  buildRegions,
+  blocksFor,
+  chunkDetections,
+  chunksFor,
   mainLanguage,
-  regionsToRecheck,
+  regionsOverTime,
   speakerRanges,
+  unsureChunks,
+  type Chunk,
   type Region,
 } from "./regions";
 
@@ -44,6 +48,8 @@ export interface MixedRequest {
   prompt: (language: string) => string | null;
   /** Cancelled by the user between two steps. */
   cancelled: () => boolean;
+  /** The stretches are detected (#60); transcription comes next. */
+  onLanguagesDone?: () => void;
 }
 
 /** What a transcript with one language per person needs to be changed later. */
@@ -52,6 +58,9 @@ export interface MixedResult {
   regions: Region[];
   /** Language per speaker number. */
   speakerLanguages: Record<number, string>;
+  /** Stretches detected on their own and what was found (#60); kept when a person's language changes. */
+  chunks?: Chunk[];
+  detections?: (Detection | null)[];
 }
 
 export interface PipelineResult {
@@ -128,18 +137,41 @@ async function transcribeMixed(
     speakerLanguages[speaker] = (await detect(ranges))?.language ?? fallback;
   }
   const duration = mixed.durationSeconds ?? Math.max(...diarization.segments.map((s) => s.end));
-  let regions = buildRegions(diarization.segments, new Map(numbered(speakerLanguages)), duration, fallback);
 
-  // A person may switch language: long regions get a second look.
-  if (new Set(Object.values(speakerLanguages)).size > 1) {
-    const detections = new Map<number, Detection | null>();
-    for (const i of regionsToRecheck(regions)) {
-      if (mixed.cancelled()) throw CANCELLED;
-      detections.set(i, await detect([[regions[i].start, regions[i].end]]));
-    }
-    regions = applyDetections(regions, detections, mixed.allowed);
-  }
+  // Every stretch on its own: the interview may switch language, or a
+  // passage may be in another one (#60). Without a result, per person.
   if (mixed.cancelled()) throw CANCELLED;
+  const chunks = chunksFor(diarization.segments);
+  const detectMany = (stretches: [number, number][][], progress: [number, number]) =>
+    invoke<Detection[]>("detect_languages_in", {
+      wavPath: request.wavPath,
+      stretches,
+      model: options.model,
+      allowed: mixed.allowed,
+      progress,
+    }).catch((error: unknown): Detection[] => {
+      if (toTranscribeError(error).code === "cancelled") throw CANCELLED;
+      return [];
+    });
+  // Blocks first; only the stretches of unsure blocks one by one.
+  const blocks = blocksFor(chunks);
+  const range = (i: number): [number, number] => [chunks[i].start, chunks[i].end];
+  const blockDetections = blocks.length > 0 ? await detectMany(blocks.map((b) => b.map(range)), [0, 0.6]) : [];
+  if (mixed.cancelled()) throw CANCELLED;
+  const unsure = unsureChunks(blocks, blockDetections);
+  const own = new Map<number, Detection | null>();
+  if (unsure.length > 0) {
+    const found = await detectMany(
+      unsure.map((i) => [range(i)]),
+      [0.6, 1],
+    );
+    unsure.forEach((i, k) => own.set(i, found[k] ?? null));
+  }
+  const detections = chunkDetections(chunks.length, blocks, blockDetections, own);
+  mixed.onLanguagesDone?.();
+  if (mixed.cancelled()) throw CANCELLED;
+  const languageOf = new Map(numbered(speakerLanguages));
+  const regions = regionsOverTime(diarization.segments, languageOf, chunks, detections, duration, fallback, mixed.allowed);
 
   const transcript = applyReplacements(
     await transcribeRegions(request.wavPath, regions, options.model, mixed.prompt),
@@ -147,7 +179,12 @@ async function transcribeMixed(
   );
   request.onTranscribed?.();
   const merged = await invoke<Merged>("merge_transcript", { transcript, diarization });
-  return { transcript, merged, speakersFailed: false, mixed: { diarization, regions, speakerLanguages } };
+  return {
+    transcript,
+    merged,
+    speakersFailed: false,
+    mixed: { diarization, regions, speakerLanguages, chunks, detections },
+  };
 }
 
 /** Regions covering the whole recording. One language: the normal run; several: region by region. */

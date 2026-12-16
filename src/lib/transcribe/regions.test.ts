@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
-  applyDetections,
+  blocksFor,
   buildRegions,
   changedRegions,
+  chunkDetections,
+  chunkLanguages,
+  chunksFor,
+  unsureChunks,
   mainLanguage,
   mergeSame,
-  regionsToRecheck,
+  regionsOverTime,
   replaceSegments,
   speakerRanges,
   type Region,
@@ -72,25 +76,131 @@ describe("buildRegions", () => {
   });
 });
 
-describe("re-checking long regions", () => {
-  const regions: Region[] = [
-    { start: 0, end: 30, language: "de" },
-    { start: 30, end: 40, language: "en" },
-    { start: 40, end: 70, language: "de" },
-  ];
-
-  it("only checks regions of 20 s and more", () => {
-    expect(regionsToRecheck(regions)).toEqual([0, 2]);
+describe("chunksFor", () => {
+  it("joins one person's segments with short gaps and drops short stretches", () => {
+    expect(chunksFor([seg(0, 0, 4), seg(0, 4.5, 9), seg(1, 9.2, 11), seg(0, 11.5, 13), seg(0, 20, 26)])).toEqual([
+      { start: 0, end: 9, speaker: 0 },
+      { start: 20, end: 26, speaker: 0 },
+    ]);
   });
 
-  it("switches only when sure and allowed", () => {
-    const sure = applyDetections(regions, new Map([[2, detection("en", 0.9)]]), ["de", "en"]);
-    expect(sure).toEqual([
-      { start: 0, end: 30, language: "de" },
-      { start: 30, end: 70, language: "en" },
+  it("cuts long stretches into equal pieces of at most 30 s", () => {
+    expect(chunksFor([seg(1, 10, 80)])).toEqual([
+      { start: 10, end: 10 + 70 / 3, speaker: 1 },
+      { start: 10 + 70 / 3, end: 10 + 140 / 3, speaker: 1 },
+      { start: 10 + 140 / 3, end: 80, speaker: 1 },
     ]);
-    expect(applyDetections(regions, new Map([[2, detection("en", 0.6)]]), ["de", "en"])).toEqual(regions);
-    expect(applyDetections(regions, new Map([[2, detection("fr", 0.99)]]), ["de", "en"])).toEqual(regions);
+  });
+});
+
+describe("blocks", () => {
+  const chunks = [
+    { start: 0, end: 10, speaker: 0 },
+    { start: 11, end: 20, speaker: 1 },
+    { start: 21, end: 35, speaker: 0 },
+    { start: 36, end: 45, speaker: 1 },
+    { start: 46, end: 56, speaker: 0 },
+    { start: 300, end: 305, speaker: 1 },
+  ];
+
+  it("joins one person's stretches up to 30 s of speech within two minutes", () => {
+    expect(blocksFor(chunks)).toEqual([[0, 2], [1, 3], [4], [5]]);
+  });
+
+  it("looks again at the stretches of unsure blocks only", () => {
+    const blocks = blocksFor(chunks);
+    const found = [detection("de", 0.99), detection("de", 0.7), detection("en", 0.6), null];
+    expect(unsureChunks(blocks, found)).toEqual([1, 3]);
+  });
+
+  it("gives each stretch its own detection or its block's", () => {
+    const blocks = blocksFor(chunks);
+    const found = [detection("de", 0.99), detection("de", 0.7), detection("en", 0.96), null];
+    const own = new Map([
+      [1, detection("en", 0.95)],
+      [3, null],
+    ]);
+    expect(chunkDetections(chunks.length, blocks, found, own)).toEqual([
+      found[0],
+      own.get(1),
+      found[0],
+      null,
+      found[2],
+      null,
+    ]);
+  });
+});
+
+describe("regions over time", () => {
+  const allowed = ["de", "en"];
+  const bothGerman = new Map([
+    [0, "de"],
+    [1, "de"],
+  ]);
+
+  it("follows a switch of the whole interview, for both people", () => {
+    const segments = [seg(0, 0, 20), seg(1, 21, 40), seg(0, 41, 60), seg(1, 61, 80)];
+    const chunks = chunksFor(segments);
+    const detections = [detection("de", 0.95), detection("de", 0.9), detection("en", 0.97), detection("en", 0.93)];
+    expect(regionsOverTime(segments, bothGerman, chunks, detections, 80, "de", allowed)).toEqual([
+      { start: 0, end: 40.5, language: "de" },
+      { start: 40.5, end: 80, language: "en" },
+    ]);
+  });
+
+  it("finds a short passage in another language", () => {
+    const segments = [seg(1, 0, 30), seg(0, 31, 37), seg(1, 38, 70)];
+    const chunks = chunksFor(segments);
+    const detections = [detection("de", 0.95), detection("en", 0.93), detection("de", 0.95)];
+    expect(regionsOverTime(segments, bothGerman, chunks, detections, 70, "de", allowed)).toEqual([
+      { start: 0, end: 30.5, language: "de" },
+      { start: 30.5, end: 37.5, language: "en" },
+      { start: 37.5, end: 70, language: "de" },
+    ]);
+  });
+
+  it("needs more certainty for short stretches and an input language", () => {
+    const segments = [seg(1, 0, 30), seg(0, 31, 37), seg(1, 38, 70)];
+    const chunks = chunksFor(segments);
+    const unsure = [detection("de", 0.95), detection("en", 0.85), detection("de", 0.95)];
+    expect(regionsOverTime(segments, bothGerman, chunks, unsure, 70, "de", allowed)).toEqual([
+      { start: 0, end: 70, language: "de" },
+    ]);
+    const french = [detection("de", 0.95), detection("fr", 0.99), detection("de", 0.95)];
+    expect(regionsOverTime(segments, bothGerman, chunks, french, 70, "de", allowed)).toHaveLength(1);
+  });
+
+  it("closes islands between two sure stretches of the same language", () => {
+    expect(
+      chunkLanguages(
+        [
+          { start: 0, end: 20, speaker: 0 },
+          { start: 21, end: 40, speaker: 1 },
+          { start: 41, end: 60, speaker: 0 },
+        ],
+        [detection("en", 0.95), detection("en", 0.6), detection("en", 0.9)],
+        bothGerman,
+        allowed,
+        "de",
+      ),
+    ).toEqual(["en", "en", "en"]);
+  });
+
+  it("cuts a long segment where the language changes", () => {
+    const segments = [seg(0, 0, 60)];
+    const chunks = chunksFor(segments);
+    const detections = [detection("de", 0.95), detection("en", 0.95)];
+    expect(regionsOverTime(segments, bothGerman, chunks, detections, 60, "de", allowed)).toEqual([
+      { start: 0, end: 30, language: "de" },
+      { start: 30, end: 60, language: "en" },
+    ]);
+  });
+
+  it("keeps one language per person without detections", () => {
+    const segments = [seg(0, 1, 10), seg(1, 12, 30), seg(0, 31, 50)];
+    expect(regionsOverTime(segments, langs, [], [], 55, "de", allowed)).toEqual(
+      buildRegions(segments, langs, 55, "de"),
+    );
   });
 });
 

@@ -122,7 +122,7 @@
     },
     "mixed": {
       "label": "Gemischte Sprachen",
-      "hint": "Für Interviews, in denen Personen verschiedene Sprachen sprechen. Die Sprache jeder Person wird aus deinen Eingabesprachen erkannt. Das braucht die Sprechertrennung und dauert etwas länger."
+      "hint": "Für Interviews in mehr als einer Sprache: Personen sprechen verschiedene Sprachen, das ganze Interview wechselt die Sprache oder einzelne Stellen sind in einer anderen. Erkannt wird unter deinen Eingabesprachen. Das braucht die Sprechertrennung und dauert etwas länger."
     },
     "formats": {
       "label": "Zusätzlich speichern als",
@@ -300,6 +300,11 @@
       "person": "Person {number}",
       "count": "Personen",
       "failed": "Die Personen ließen sich nicht erkennen. Der Text ist trotzdem vollständig."
+    },
+    "languages": {
+      "waiting": "Sprachen werden erkannt …",
+      "running": "Sprachen werden erkannt … {percent}",
+      "progressLabel": "Fortschritt der Spracherkennung"
     }
   },
   "interview": {

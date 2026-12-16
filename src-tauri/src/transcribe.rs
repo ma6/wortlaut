@@ -320,14 +320,17 @@ pub async fn detect_language_in<R: Runtime>(
 pub const DETECT_PROGRESS_EVENT: &str = "transcribe://detect-progress";
 
 /// Detects the language of each stretch on its own (#60): where in the
-/// interview the language changes. Model and WAV are loaded once. Emits
-/// `transcribe://detect-progress`; cancelled like `transcribe`.
+/// interview the language changes. A stretch is one or more time ranges,
+/// joined; keep it within 30 s, whisper's window. Model and WAV are loaded
+/// once. Emits `transcribe://detect-progress`, mapped onto `progress`
+/// (from, to), so several calls make one bar; cancelled like `transcribe`.
 pub async fn detect_languages_in<R: Runtime>(
     app: &AppHandle<R>,
     wav_path: PathBuf,
-    chunks: Vec<(f64, f64)>,
+    stretches: Vec<Vec<(f64, f64)>>,
     model: String,
     allowed: Vec<String>,
+    progress: (f64, f64),
 ) -> Result<Vec<Detection>, TranscribeError> {
     let model_path = installed_model_path(app, &model)?;
     let cancel = Arc::new(AtomicBool::new(false));
@@ -348,21 +351,25 @@ pub async fn detect_languages_in<R: Runtime>(
         let mut state = ctx
             .create_state()
             .map_err(|e| TranscribeError::Failed(e.to_string()))?;
-        let mut detections = Vec::with_capacity(chunks.len());
-        for (i, (start, end)) in chunks.iter().enumerate() {
+        let mut detections = Vec::with_capacity(stretches.len());
+        for (i, ranges) in stretches.iter().enumerate() {
             if worker_cancel.load(Ordering::Relaxed) {
                 return Err(TranscribeError::Cancelled);
             }
-            let range = sample_range(*start, *end, samples.len());
-            detections.push(if range.is_empty() {
+            let joined: Vec<f32> = ranges
+                .iter()
+                .flat_map(|(a, b)| samples[sample_range(*a, *b, samples.len())].iter().copied())
+                .collect();
+            detections.push(if joined.is_empty() {
                 combine(&[], &allowed)
             } else {
-                detect_with(&mut state, &samples[range], &allowed)?
+                detect_with(&mut state, &joined, &allowed)?
             });
+            let done = (i + 1) as f64 / stretches.len().max(1) as f64;
             let _ = worker_app.emit(
                 DETECT_PROGRESS_EVENT,
                 ProgressEvent {
-                    ratio: (i + 1) as f64 / chunks.len().max(1) as f64,
+                    ratio: progress.0 + done * (progress.1 - progress.0),
                 },
             );
         }
@@ -1010,6 +1017,53 @@ mod tests {
         for (language, expected, _) in confident {
             assert_eq!(language.as_deref(), Some(*expected));
         }
+    }
+
+    /// Short stretches (#60): 5 s and 10 s pieces of the German and English
+    /// excerpts, detected with one reused state. Whatever reaches the
+    /// switching thresholds (0.9 under 8 s, 0.8 above) must be right.
+    /// `cargo test --release --lib short_stretches -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn detects_short_stretches() {
+        let home = std::env::var("HOME").unwrap();
+        let models =
+            PathBuf::from(home).join("Library/Application Support/com.martin-gude.wortlaut/models");
+        let spec = models::spec("large-v3-turbo").unwrap();
+        let ctx = load_context(&models.join(spec.file_name)).unwrap();
+        let mut state = ctx.create_state().unwrap();
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../testdata");
+        let allowed = vec!["de".to_string(), "en".to_string()];
+        let started = std::time::Instant::now();
+        let mut count = 0;
+        for (file, expected) in [
+            ("de-interview-excerpt.wav", "de"),
+            ("en-interview-excerpt.wav", "en"),
+        ] {
+            let samples = read_wav(&root.join(file)).unwrap();
+            let seconds = samples.len() as f64 / f64::from(SAMPLE_RATE);
+            for (length, needed) in [(5.0, 0.9), (10.0, 0.8)] {
+                let (mut sure, mut total) = (0, 0);
+                let mut at = 0.0;
+                while at + length <= seconds {
+                    let range = sample_range(at, at + length, samples.len());
+                    let detection = detect_with(&mut state, &samples[range], &allowed).unwrap();
+                    let best = detection.probabilities.first().unwrap();
+                    if best.probability >= needed {
+                        assert_eq!(best.code, expected, "{file} at {at} s, {length} s: {best:?}");
+                        sure += 1;
+                    }
+                    total += 1;
+                    at += length;
+                }
+                count += total;
+                println!("{file}, {length} s: {sure} of {total} sure");
+            }
+        }
+        println!(
+            "{count} stretches in {:.1} s",
+            started.elapsed().as_secs_f64()
+        );
     }
 
     /// Needs a downloaded model and testdata (`scripts/fetch-testdata.sh`):

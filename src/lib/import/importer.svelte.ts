@@ -15,7 +15,7 @@ import { DEFAULT_OPTIONS, type TranscriptionOptions } from "../options";
 import { buildPrompt } from "../transcribe/prompt";
 import { numbered, transcribeAndSeparate, type MixedResult } from "../transcribe/pipeline";
 import { applyReplacements } from "../transcribe/replace";
-import { buildRegions, changedRegions, mainLanguage, replaceSegments } from "../transcribe/regions";
+import { changedRegions, mainLanguage, regionsOverTime, replaceSegments } from "../transcribe/regions";
 import { EMPTY_INTERVIEW, recordingDate, type Interview } from "../export/interview";
 import { errorMessage, extensionOf, fileName, toImportError } from "./text";
 import { toTranscribeError, transcribeErrorMessage } from "../transcribe/text";
@@ -57,6 +57,8 @@ export type ImportPhase =
       startedAt: number;
       /** Speaker separation: null if it does not run, 1 when done. */
       speakersRatio: number | null;
+      /** Languages of the stretches (#60): null if not mixed, 1 when done. */
+      languagesRatio: number | null;
     } & Prepared)
   | ({
       name: "transcribed";
@@ -136,6 +138,7 @@ class Importer {
       listen<ProgressEvent>("import://progress", (event) => this.onProgress(event.payload)),
       listen<TranscribeProgress>("transcribe://progress", (event) => this.onTranscribeProgress(event.payload)),
       listen<TranscribeProgress>("diarize://progress", (event) => this.onSpeakersProgress(event.payload.ratio)),
+      listen<TranscribeProgress>("transcribe://detect-progress", (event) => this.onLanguagesProgress(event.payload.ratio)),
       listen<LinkProgress>("link://progress", (event) => {
         if (this.phase.name === "downloading") this.phase = { ...this.phase, ratio: event.payload.ratio };
       }),
@@ -321,6 +324,7 @@ class Importer {
       ratio: 0,
       startedAt,
       speakersRatio: separate ? 0 : null,
+      languagesRatio: separate && choices.mixedLanguages ? 0 : null,
     };
     this.lastAnnouncedTenth = 0;
     this.cancelRequested = false;
@@ -338,6 +342,7 @@ class Importer {
               durationSeconds: prepared.audio.durationSeconds,
               prompt: (language) => buildPrompt(choices.mode, choices.glossary, language),
               cancelled: () => this.cancelRequested,
+              onLanguagesDone: () => this.onLanguagesProgress(1),
             }
           : null,
         onSpeakersDone: () => this.onSpeakersProgress(1),
@@ -435,11 +440,15 @@ class Importer {
     if (!previous || previous === language) return;
     const speakerLanguages = { ...p.mixed.speakerLanguages, [speaker]: language };
     const fallback = p.transcript.language ?? language;
-    const regions = buildRegions(
+    // Stretches detected in another language keep it (#60).
+    const regions = regionsOverTime(
       p.mixed.diarization.segments,
       new Map(numbered(speakerLanguages)),
+      p.mixed.chunks ?? [],
+      p.mixed.detections ?? [],
       p.transcript.durationSeconds,
       fallback,
+      settings.inputLanguages,
     );
     const changed = changedRegions(p.mixed.regions, regions);
     this.updatePerson(speaker, { language });
@@ -768,6 +777,11 @@ class Importer {
   private onSpeakersProgress(ratio: number): void {
     if (this.phase.name !== "transcribing" || this.phase.speakersRatio === null) return;
     this.phase = { ...this.phase, speakersRatio: Math.max(this.phase.speakersRatio, ratio) };
+  }
+
+  private onLanguagesProgress(ratio: number): void {
+    if (this.phase.name !== "transcribing" || this.phase.languagesRatio === null) return;
+    this.phase = { ...this.phase, languagesRatio: Math.max(this.phase.languagesRatio, ratio) };
   }
 
   private fail(path: string | null, error: ImportError): void {

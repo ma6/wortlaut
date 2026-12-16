@@ -480,6 +480,19 @@
         max="1"
         value={phase.ratio === 0 ? undefined : phase.ratio}
       ></progress>
+      {#if phase.languagesRatio !== null && phase.languagesRatio < 1 && phase.speakersRatio !== null && phase.speakersRatio >= 1}
+        <p class="text-secondary hint" role="status">
+          {phase.languagesRatio === 0
+            ? t("transcribe.languages.waiting")
+            : t("transcribe.languages.running", { percent: formatPercent(phase.languagesRatio, i18n.locale) })}
+        </p>
+        <progress
+          class="secondary-progress"
+          aria-label={t("transcribe.languages.progressLabel")}
+          max="1"
+          value={phase.languagesRatio === 0 ? undefined : phase.languagesRatio}
+        ></progress>
+      {/if}
       {#if phase.speakersRatio !== null}
         <p class="text-secondary hint">
           {phase.speakersRatio >= 1

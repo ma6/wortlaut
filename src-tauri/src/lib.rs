@@ -308,11 +308,13 @@ async fn detect_language_in(
 async fn detect_languages_in(
     app: AppHandle,
     wav_path: std::path::PathBuf,
-    chunks: Vec<(f64, f64)>,
+    stretches: Vec<Vec<(f64, f64)>>,
     model: String,
     allowed: Vec<String>,
+    progress: Option<(f64, f64)>,
 ) -> Result<Vec<transcribe::Detection>, transcribe::TranscribeError> {
-    transcribe::detect_languages_in(&app, wav_path, chunks, model, allowed).await
+    let progress = progress.unwrap_or((0.0, 1.0));
+    transcribe::detect_languages_in(&app, wav_path, stretches, model, allowed, progress).await
 }
 
 /// All language codes whisper can recognise.
