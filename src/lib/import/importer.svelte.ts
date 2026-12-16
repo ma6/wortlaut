@@ -25,6 +25,7 @@ import { profileStore } from "../profiles/store.svelte";
 import {
   AUTO_LANGUAGE,
   changedFields,
+  STANDARD_ID,
   transcriptionOptions,
   type Profile,
   type ProfileOptions,
@@ -201,10 +202,10 @@ class Importer {
     return this.profile && current ? changedFields(this.profile.options, current) : new Set();
   }
 
-  /** Writes the values changed here back into the profile. */
+  /** Writes the values changed here back into the profile; not "Standard" (#67). */
   async updateProfile(): Promise<void> {
     const current = this.current();
-    if (!this.profile || !current) return;
+    if (!this.profile || !current || this.profile.id === STANDARD_ID) return;
     await profileStore.update(this.profile.id, { options: current });
     const saved = profileStore.get(this.profile.id);
     if (saved) this.profile = structuredClone($state.snapshot(saved)) as Profile;

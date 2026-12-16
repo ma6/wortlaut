@@ -1,6 +1,7 @@
 <script lang="ts">
   // Settings › Profiles (#13): edit, rename, duplicate, choose the default and
-  // delete option profiles. Every change is saved at once.
+  // delete option profiles. Every change is saved at once. "Standard" is
+  // built in and only shown (#67).
   import { onMount } from "svelte";
   import { ask } from "@tauri-apps/plugin-dialog";
   import { isTauri } from "@tauri-apps/api/core";
@@ -27,6 +28,7 @@
   });
 
   const profile = $derived(profileStore.get(selectedId) ?? profileStore.list[0]);
+  const fixed = $derived(profile?.id === STANDARD_ID);
   const isDefault = $derived(profile?.id === (profileStore.get(settings.defaultProfile)?.id ?? STANDARD_ID));
   const languages = $derived(
     profile
@@ -132,6 +134,7 @@
       {/if}
 
       {#key profile.id}
+        <fieldset class="fields" disabled={fixed}>
         <div class="field">
           <label class="field__label" for="profile-name">{t("profiles.nameLabel")}</label>
           <input
@@ -235,6 +238,7 @@
         </div>
 
         <OptionsForm id="profile-options" options={profile.options} onchange={change} />
+        </fieldset>
       {/key}
     </div>
   {/if}
@@ -253,6 +257,15 @@
     border-radius: var(--radius-lg);
     background: var(--surface-raised);
     box-shadow: 0 0 0 var(--border-width) var(--separator);
+  }
+
+  .fields {
+    display: grid;
+    gap: var(--space-4);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
   }
 
   .head {

@@ -149,14 +149,23 @@ dauert das einige Minuten.
   `<App-Daten>/profiles/<id>.json` mit `{name, options}`.
   `src-tauri/src/profiles.rs` speichert nur: IDs aus `[a-z0-9-]`,
   atomares Schreiben, kaputte Dateien werden beim Lesen übersprungen,
-  „standard“ ist nicht löschbar. Die Werte prüft
+  „standard“ wird nicht gespeichert (#67, `Protected`), nur gelöscht. Die Werte prüft
   `src/lib/profiles/profiles.ts` (`validateProfile`: was fehlt oder kaputt
   ist, fällt auf den Standard zurück). `ProfileOptions` sind
   `TranscriptionOptions` plus Sprache, Modell, Sprecherzahl, Rollen in
   Sprechreihenfolge, Studie und Moderation.
-  - `profiles/store.svelte.ts` legt „Standard“ beim ersten Lesen an (Modell
-    aus `settings.whisperModel`, die Einrichtung zieht es nach) und meldet
-    Änderungen per Event `profiles://changed` an alle Fenster.
+  - „Standard“ ist fest (#67), damit es immer ein funktionierendes Profil
+    gibt: `profiles/store.svelte.ts` berechnet es bei jedem `reload`
+    (`standardProfile`, Modell aus `settings.whisperModel`; die Einrichtung
+    ruft `modelChanged`), `update` und `put` lassen es aus. Eine
+    `standard.json` älterer Versionen übernimmt `takeOver` einmal: weicht
+    sie von den Vorgaben ab (`standardToKeep`), wird sie zum Profil
+    „Standard (eigene)“ (war Standard vorausgewählt, dann die Kopie), danach
+    gelöscht. Einstellungen › Profile zeigt Standard in einem
+    `<fieldset disabled>`, die Profilwahl beim Import bietet dafür kein
+    „Profil aktualisieren“.
+  - Der Store meldet Änderungen per Event `profiles://changed` an alle
+    Fenster.
   - Welches Profil vorausgewählt ist, steht in der Einstellung
     `defaultProfile`.
   - Der Importer arbeitet auf einer Kopie (`applyProfile`); `changed`
@@ -506,6 +515,11 @@ für sich. Die `.md` ist immer die maßgebliche Fassung.
   (`src/lib/profiles/profiles.ts`, #64) findet: über `profile_id`, bei
   älteren Dateien über den Namen; ist es weg, `null` und kein „Merken“
   (nie still ein anderes Profil). Ohne Profilangabe das vorausgewählte.
+  Nie in „Standard“ (#67, `rememberTarget`): dann ins vorausgewählte
+  Profil, und ist das auch Standard, „In neuem Profil merken“
+  (`profileStore.ownCopy`: Kopie „Standard (eigene)“, wird vorausgewählt).
+  „Stelle neu transkribieren“ nimmt Modell und Ersetzungen weiter aus dem
+  Profil des Transkripts (`profileOf`), auch aus Standard.
 - **Treue:** `src/lib/document/frontmatter.ts` trennt das Front-Matter ab
   und ändert es über ein `yaml`-`Document` (Reihenfolge, Kommentare,
   unbekannte Schlüssel bleiben). Unverändert wird es als Originaltext

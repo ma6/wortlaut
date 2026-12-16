@@ -8,7 +8,8 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 use tauri::{AppHandle, Manager, Runtime};
 
-/// The preinstalled profile; it can be changed but not deleted.
+/// The built-in profile (#67): the frontend computes it, it is never stored.
+/// An older `standard.json` is read once, taken over and deleted.
 pub const STANDARD_ID: &str = "standard";
 /// Larger files are no profile of ours.
 const MAX_BYTES: u64 = 256 * 1024;
@@ -18,7 +19,7 @@ const MAX_BYTES: u64 = 256 * 1024;
 pub enum ProfileError {
     #[error("invalid profile id")]
     InvalidId,
-    #[error("the standard profile cannot be deleted")]
+    #[error("the standard profile cannot be changed")]
     Protected,
     #[error("{0}")]
     Io(String),
@@ -84,6 +85,9 @@ pub fn save_in(dir: &Path, id: &str, profile: &serde_json::Value) -> Result<(), 
     if !valid_id(id) {
         return Err(ProfileError::InvalidId);
     }
+    if id == STANDARD_ID {
+        return Err(ProfileError::Protected);
+    }
     let path = dir.join(format!("{id}.json"));
     let tmp = dir.join(format!(".{id}.json.{}", std::process::id()));
     let text =
@@ -103,9 +107,6 @@ pub fn save_in(dir: &Path, id: &str, profile: &serde_json::Value) -> Result<(), 
 pub fn delete_in(dir: &Path, id: &str) -> Result<(), ProfileError> {
     if !valid_id(id) {
         return Err(ProfileError::InvalidId);
-    }
-    if id == STANDARD_ID {
-        return Err(ProfileError::Protected);
     }
     match std::fs::remove_file(dir.join(format!("{id}.json"))) {
         Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e.into()),
@@ -146,14 +147,15 @@ mod tests {
     fn saves_lists_and_deletes() {
         let dir = temp("roundtrip");
         save_in(&dir, "b-1", &json!({"name": "Onboarding"})).unwrap();
-        save_in(&dir, STANDARD_ID, &json!({"name": "Standard"})).unwrap();
+        std::fs::write(dir.join("standard.json"), r#"{"name": "Standard"}"#).unwrap();
         let list = list_in(&dir);
         assert_eq!(list.len(), 2);
         assert_eq!(list[0]["id"], STANDARD_ID, "standard comes first");
         assert_eq!(list[1]["name"], "Onboarding");
         delete_in(&dir, "b-1").unwrap();
         delete_in(&dir, "b-1").unwrap();
-        assert_eq!(list_in(&dir).len(), 1);
+        delete_in(&dir, STANDARD_ID).unwrap();
+        assert!(list_in(&dir).is_empty());
         std::fs::remove_dir_all(dir).unwrap();
     }
 
@@ -167,7 +169,10 @@ mod tests {
                 "{id}"
             );
         }
-        assert_eq!(delete_in(&dir, STANDARD_ID), Err(ProfileError::Protected));
+        assert_eq!(
+            save_in(&dir, STANDARD_ID, &json!({"name": "Standard"})),
+            Err(ProfileError::Protected)
+        );
         std::fs::remove_dir_all(dir).unwrap();
     }
 

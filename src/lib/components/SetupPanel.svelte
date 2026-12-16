@@ -41,7 +41,7 @@
     running = true;
     try {
       await setSetting("whisperModel", choice);
-      await profileStore.setStandardModel(choice);
+      await profileStore.modelChanged();
       for (const entry of needed) {
         if (entry.status.state === "installed") continue;
         await modelStore.download(entry);

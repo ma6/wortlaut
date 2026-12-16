@@ -6,10 +6,13 @@
   import { announce } from "$lib/announcer.svelte";
   import { importer } from "$lib/import/importer.svelte";
   import { profileStore } from "$lib/profiles/store.svelte";
+  import { STANDARD_ID } from "$lib/profiles/profiles";
 
   const changed = $derived(importer.changed);
   const current = $derived(importer.profile);
   const stored = $derived(current ? profileStore.get(current.id) : undefined);
+  /** "Standard" is fixed (#67): changes go into a new profile. */
+  const updatable = $derived(stored !== undefined && stored.id !== STANDARD_ID);
 
   let naming = $state(false);
   let name = $state("");
@@ -77,7 +80,7 @@
     </form>
   {:else}
     <div class="profile__actions">
-      {#if changed.size > 0 && stored}
+      {#if changed.size > 0 && updatable}
         <button class="button" type="button" onclick={update}>{t("profiles.update")}</button>
       {/if}
       <button class="button" type="button" onclick={startNaming}>{t("profiles.saveAs")}</button>

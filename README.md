@@ -250,12 +250,16 @@ study and moderator for the interview details. Profiles fit a study or a kind of
   as New Profile…** keeps them under a new name.
 - **In Settings → Profiles:** edit, duplicate and delete profiles, and pick
   the one that is preselected for new recordings with **Use as Default**.
-  Changes are saved right away. **Standard** can be changed, but not
-  deleted.
+  Changes are saved right away. **Standard** comes with Wortlaut and can't
+  be changed or deleted, so you always have a working profile: duplicate
+  it for your own settings. For a recording made with **Standard**, only
+  **Save as New Profile…** is offered.
 - The transcript notes the profile's name under `transcription: profile`
   and its id under `profile_id`, which stays when you rename the profile.
 - Profiles are JSON files in
   `~/Library/Application Support/com.martin-gude.wortlaut/profiles`.
+  **Standard** is built in and has no file. If you changed **Standard** in
+  a version before 0.5.3, your changes are kept as “Standard (custom)”.
 
 ## Editing transcripts
 
@@ -310,7 +314,10 @@ word, jumps to the first one and moves on by itself after each decision:
   word to the glossary and the rule `wrong → right` to the replacements of
   the profile the transcript was made with, so future transcriptions spell
   it right. A transcript without a profile uses your default profile. If
-  its profile was deleted, the option is not there.
+  its profile was deleted, the option is not there. **Standard** never
+  changes: for a transcript made with it, the correction goes into your
+  default profile, or, if that is **Standard** too, **Remember in a new
+  profile** creates “Standard (custom)” and makes it your default.
 - **Skip** leaves the word marked and goes on.
 - **Listen** (⌥⌘L) plays the recording from just before the word. The time
   is estimated from the word's place in its paragraph. Tick **Play each

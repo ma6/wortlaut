@@ -9,7 +9,9 @@ import {
   defaultProfileOptions,
   isProfileId,
   profileOf,
+  rememberTarget,
   STANDARD_ID,
+  standardToKeep,
   transcriptionOptions,
   validateProfile,
 } from "./profiles";
@@ -95,11 +97,24 @@ describe("profile helpers", () => {
 });
 
 describe("profiles in use", () => {
-  it("creates Standard and refuses to delete it", async () => {
+  it("has Standard and refuses to delete or change it (#67)", async () => {
     await profileStore.load();
     expect(profileStore.list.map((p) => p.id)).toEqual([STANDARD_ID]);
     await profileStore.remove(STANDARD_ID);
     expect(profileStore.get(STANDARD_ID)).toBeDefined();
+    await profileStore.update(STANDARD_ID, { name: "Mein", options: { glossary: ["Figma"] } });
+    expect(profileStore.get(STANDARD_ID)?.name).toBe("Standard");
+    expect(profileStore.get(STANDARD_ID)?.options.glossary).toEqual([]);
+  });
+
+  it("makes a preselected copy of Standard to remember in (#67)", async () => {
+    await profileStore.load();
+    const copy = await profileStore.ownCopy();
+    expect(copy.id).not.toBe(STANDARD_ID);
+    expect(copy.options).toEqual(profileStore.get(STANDARD_ID)?.options);
+    expect(profileStore.preferred.id).toBe(copy.id);
+    await profileStore.remove(copy.id);
+    expect(profileStore.preferred.id).toBe(STANDARD_ID);
   });
 
   it("duplicates a stored profile under a free name", async () => {
@@ -155,5 +170,36 @@ describe("profileOf (#64)", () => {
   it("finds older transcripts by name and uses the preselected one without any", () => {
     expect(profileOf({ profile: "Studie A", profileId: null }, list, standard)).toBe(study);
     expect(profileOf({ profile: null, profileId: null }, list, standard)).toBe(standard);
+  });
+});
+
+describe("rememberTarget (#67)", () => {
+  const standard = { id: STANDARD_ID, name: "Standard", options: defaultProfileOptions("small") };
+  const study = { id: "study", name: "Studie A", options: defaultProfileOptions("small") };
+  const list = [standard, study];
+
+  it("remembers in the profile of the transcript", () => {
+    expect(rememberTarget({ profile: null, profileId: "study" }, list, standard)).toBe(study);
+    expect(rememberTarget({ profile: null, profileId: "deleted" }, list, standard)).toBeNull();
+  });
+
+  it("never in Standard: the preselected profile, or a new one", () => {
+    expect(rememberTarget({ profile: "Standard", profileId: STANDARD_ID }, list, study)).toBe(study);
+    expect(rememberTarget({ profile: "Standard", profileId: STANDARD_ID }, list, standard)).toBe("new");
+    expect(rememberTarget({ profile: null, profileId: null }, list, standard)).toBe("new");
+  });
+});
+
+describe("standardToKeep (#67)", () => {
+  it("keeps a changed Standard", () => {
+    const options = { ...defaultProfileOptions("small"), glossary: ["Kreator"] };
+    expect(standardToKeep({ id: STANDARD_ID, name: "Standard", options }, "small")).toEqual(options);
+  });
+
+  it("drops an unchanged or broken one", () => {
+    const options = defaultProfileOptions("small");
+    expect(standardToKeep({ id: STANDARD_ID, name: "Standard", options }, "small")).toBeNull();
+    expect(standardToKeep({ id: STANDARD_ID }, "small")).toBeNull();
+    expect(standardToKeep("kaputt", "small")).toBeNull();
   });
 });

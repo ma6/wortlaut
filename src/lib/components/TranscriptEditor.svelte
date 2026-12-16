@@ -33,7 +33,7 @@
   import { announce } from "$lib/announcer.svelte";
   import { parseTimestamp } from "$lib/format";
   import { profileStore } from "$lib/profiles/store.svelte";
-  import { profileOf } from "$lib/profiles/profiles";
+  import { profileOf, rememberTarget } from "$lib/profiles/profiles";
   import { parseGlossary } from "$lib/options";
   import { withReplacement } from "$lib/transcribe/replace";
 
@@ -70,19 +70,31 @@
     return () => review.stop();
   });
 
-  // Corrections are remembered in the profile the transcript was made with
-  // (#59, #64); a transcript without one uses the preselected profile.
+  // The profile the transcript was made with (#64); a transcript without one
+  // uses the preselected profile. Corrections are remembered there, but
+  // never in the fixed "Standard" (#67): then in the preselected profile, or
+  // in a new copy of "Standard".
   $effect(() => {
     void profileStore.load();
   });
-  const rememberProfile = $derived(
+  const transcriptProfile = $derived(
     profileStore.loaded ? profileOf(session.meta, profileStore.list, profileStore.preferred) : null,
+  );
+  const rememberIn = $derived(
+    profileStore.loaded ? rememberTarget(session.meta, profileStore.list, profileStore.preferred) : null,
+  );
+  const rememberLabel = $derived(
+    rememberIn === null
+      ? null
+      : rememberIn === "new"
+        ? t("review.rememberNew")
+        : t("review.remember", { profile: rememberIn.name }),
   );
 
   async function remember(from: string, to: string): Promise<void> {
-    const profile = rememberProfile;
-    if (!profile) return;
+    if (!rememberIn) return;
     try {
+      const profile = rememberIn === "new" ? await profileStore.ownCopy() : rememberIn;
       await profileStore.update(profile.id, {
         options: {
           glossary: parseGlossary([...profile.options.glossary, to].join("\n")),
@@ -432,7 +444,7 @@
       {review}
       {playable}
       onlisten={listen}
-      rememberIn={rememberProfile?.name ?? null}
+      {rememberLabel}
       onremember={(from, to) => void remember(from, to)}
     />
   {/if}
@@ -442,8 +454,8 @@
     bind:this={retranscribe}
     {session}
     target={() => text}
-    model={rememberProfile?.options.model ?? settings.whisperModel}
-    replacements={rememberProfile?.options.replacements ?? []}
+    model={transcriptProfile?.options.model ?? settings.whisperModel}
+    replacements={transcriptProfile?.options.replacements ?? []}
   />
 </article>
 

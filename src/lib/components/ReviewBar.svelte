@@ -13,12 +13,12 @@
     /** Listening needs the recording; a pseudonymised version has none. */
     playable: boolean;
     onlisten: () => void;
-    /** Name of the profile a correction can be remembered in (#59). */
-    rememberIn: string | null;
+    /** Label of the option to remember a correction (#59, #67); null: none. */
+    rememberLabel: string | null;
     onremember: (from: string, to: string) => void;
   }
 
-  let { review, playable, onlisten, rememberIn, onremember }: Props = $props();
+  let { review, playable, onlisten, rememberLabel, onremember }: Props = $props();
 
   let correcting = $state(false);
   let value = $state("");
@@ -56,7 +56,7 @@
     const from = review.current?.text;
     if (!value.trim() || !from) return;
     correcting = false;
-    if (remember && rememberIn) onremember(from, value.trim());
+    if (remember && rememberLabel) onremember(from, value.trim());
     if (all && same > 1) review.correctAll(value);
     else review.correct(value);
   }
@@ -105,10 +105,10 @@
             {t("review.replaceAll", { count: same })}
           </label>
         {/if}
-        {#if rememberIn}
+        {#if rememberLabel}
           <label class="option small">
             <input type="checkbox" bind:checked={remember} />
-            {t("review.remember", { profile: rememberIn })}
+            {rememberLabel}
           </label>
         {/if}
         <button class="button button--primary" type="submit" disabled={!value.trim()}>{t("review.replace")}</button>

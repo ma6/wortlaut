@@ -115,6 +115,31 @@ export function profileOf(
   return preferred;
 }
 
+/**
+ * Where "remember" writes a correction (#67): "Standard" is fixed, so a
+ * transcript made with it uses the preselected profile instead, or "new"
+ * when that is "Standard" too (a copy is made on first use).
+ */
+export function rememberTarget(
+  meta: { profile: string | null; profileId: string | null },
+  list: readonly Profile[],
+  preferred: Profile,
+): Profile | "new" | null {
+  const profile = profileOf(meta, list, preferred);
+  if (profile?.id !== STANDARD_ID) return profile;
+  return preferred.id !== STANDARD_ID ? preferred : "new";
+}
+
+/**
+ * The options of an older, stored "Standard" worth keeping as a copy (#67):
+ * null if the file is broken or holds just the defaults.
+ */
+export function standardToKeep(raw: unknown, model: WhisperModel): ProfileOptions | null {
+  const profile = validateProfile(raw, model);
+  if (!profile) return null;
+  return changedFields(defaultProfileOptions(model), profile.options).size > 0 ? profile.options : null;
+}
+
 /** The transcription part of the profile options. */
 export function transcriptionOptions(o: ProfileOptions): TranscriptionOptions {
   return {

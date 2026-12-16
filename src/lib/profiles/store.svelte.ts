@@ -6,7 +6,15 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 import { emit, listen } from "@tauri-apps/api/event";
 import { t } from "../i18n/index.svelte";
 import { loadSettings, setSetting, settings, type WhisperModel } from "../settings.svelte";
-import { copyName, STANDARD_ID, standardProfile, validateProfile, type Profile, type ProfileOptions } from "./profiles";
+import {
+  copyName,
+  STANDARD_ID,
+  standardProfile,
+  standardToKeep,
+  validateProfile,
+  type Profile,
+  type ProfileOptions,
+} from "./profiles";
 
 const CHANGED = "profiles://changed";
 
@@ -16,7 +24,7 @@ class ProfileStore {
   loaded = $state(false);
   private loading: Promise<void> | null = null;
 
-  /** Reads the profiles once and creates "Standard" if it is missing. */
+  /** Reads the profiles once. */
   load(): Promise<void> {
     this.loading ??= this.init();
     return this.loading;
@@ -28,18 +36,34 @@ class ProfileStore {
     if (isTauri()) await listen(CHANGED, () => void this.reload());
   }
 
+  /**
+   * "Standard" is built in and never stored (#67): it is made from the
+   * defaults and the model chosen in the setup, so it always works.
+   */
   async reload(): Promise<void> {
     const raw = isTauri() ? await invoke<unknown[]>("list_profiles").catch(() => []) : [];
+    const stored = raw.find((r) => (r as { id?: unknown } | null)?.id === STANDARD_ID);
     const profiles = raw
+      .filter((r) => r !== stored)
       .map((r) => validateProfile(r, settings.whisperModel))
       .filter((p): p is Profile => p !== null);
-    if (!profiles.some((p) => p.id === STANDARD_ID)) {
-      const standard = standardProfile(settings.whisperModel, t("profiles.standard"));
-      profiles.unshift(standard);
-      await this.write(standard);
-    }
+    profiles.unshift(standardProfile(settings.whisperModel, t("profiles.standard")));
     this.list = sorted(profiles);
+    if (stored !== undefined) await this.takeOver(stored);
     this.loaded = true;
+  }
+
+  /**
+   * An older version stored "Standard" and let it be changed: changes move
+   * into a copy, which takes over as the preselected profile.
+   */
+  private async takeOver(stored: unknown): Promise<void> {
+    const options = standardToKeep(stored, settings.whisperModel);
+    if (options) {
+      const copy = await this.create(t("profiles.own"), options);
+      if (settings.defaultProfile === STANDARD_ID) await setSetting("defaultProfile", copy.id);
+    }
+    await invoke("delete_profile", { id: STANDARD_ID }).catch(() => {});
   }
 
   get(id: string): Profile | undefined {
@@ -51,9 +75,10 @@ class ProfileStore {
     return this.get(settings.defaultProfile) ?? this.get(STANDARD_ID) ?? standardProfile(settings.whisperModel, "Standard");
   }
 
+  /** Changes a profile; "Standard" stays as it is (#67). */
   async update(id: string, change: { name?: string; options?: Partial<ProfileOptions> }): Promise<void> {
     const profile = this.get(id);
-    if (!profile) return;
+    if (!profile || id === STANDARD_ID) return;
     const name = change.name?.trim();
     const next: Profile = {
       ...profile,
@@ -94,10 +119,22 @@ class ProfileStore {
     if (this.get(id)) await setSetting("defaultProfile", id);
   }
 
-  /** The setup chose a model; "Standard" follows it. */
-  async setStandardModel(model: WhisperModel): Promise<void> {
+  /**
+   * A copy of "Standard" to remember corrections in (#67), preselected from
+   * now on so the next recording uses it.
+   */
+  async ownCopy(): Promise<Profile> {
+    const standard = this.get(STANDARD_ID) ?? standardProfile(settings.whisperModel, t("profiles.standard"));
+    const copy = await this.create(t("profiles.own"), standard.options);
+    await this.setDefault(copy.id);
+    return copy;
+  }
+
+  /** The setup chose a model; "Standard" follows it, in every window. */
+  async modelChanged(): Promise<void> {
     await this.load();
-    await this.update(STANDARD_ID, { options: { model } });
+    await this.reload();
+    await this.changed();
   }
 
   /** A name not yet used by another profile. */
@@ -107,6 +144,7 @@ class ProfileStore {
   }
 
   private async put(profile: Profile): Promise<void> {
+    if (profile.id === STANDARD_ID) return;
     await this.write(profile);
     this.list = sorted([...this.list.filter((p) => p.id !== profile.id), profile]);
     await this.changed();
