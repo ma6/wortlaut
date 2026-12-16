@@ -43,8 +43,18 @@ done
 
 scripts/check-licenses.sh
 
-# The update key stays in the Keychain; only the build sees it (#56).
-signing_key="$(security find-generic-password -s wortlaut-updater-key -w 2>/dev/null)" ||
+work="$(mktemp -d)"
+keys="$(mktemp -d)"
+trap 'rm -rf "$work" "$keys"' EXIT
+
+# The update key stays in the Keychain (#56). The build gets it as a file
+# only it can read, not as an environment variable (#66): the environment of
+# a running process shows up in process listings of the same user.
+chmod 700 "$keys"
+signing_key="$keys/update.key"
+# printf is a builtin: the key never appears in an argument list either.
+(umask 077 && printf '%s' "$(security find-generic-password -s wortlaut-updater-key -w 2>/dev/null)" > "$signing_key") &&
+  [[ -s "$signing_key" ]] ||
   fail "Update-Schlüssel fehlt im Schlüsselbund (wortlaut-updater-key), siehe docs/build.md."
 signing_password="$(security find-generic-password -s wortlaut-updater-password -w 2>/dev/null)" ||
   fail "Passwort des Update-Schlüssels fehlt im Schlüsselbund (wortlaut-updater-password), siehe docs/build.md."
@@ -52,14 +62,13 @@ signing_password="$(security find-generic-password -s wortlaut-updater-password 
 # --- Build ----------------------------------------------------------------
 
 TAURI_SIGNING_PRIVATE_KEY="$signing_key" TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$signing_password" npm run tauri build
+rm -rf "$keys"
 unset signing_key signing_password
 codesign --verify --deep --strict "$app"
 [[ -f "$dmg" ]] || fail "Keine .dmg: $dmg"
 [[ -f "$archive" && -f "$archive.sig" ]] || fail "Kein signiertes Update-Archiv: $archive"
 sha="$(shasum -a 256 "$dmg" | cut -d ' ' -f 1)"
 
-work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
 body="$work/body.md"
 
 # The update archive under a name with version, and latest.json for the app.

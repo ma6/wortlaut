@@ -181,7 +181,32 @@ security add-generic-password -U -a "$USER" -s wortlaut-updater-password -w
 - Schlüsseldatei und Passwort zusätzlich im Passwortmanager sichern, dann
   `~/.tauri/wortlaut.key` löschen. Der private Schlüssel kommt nie ins Repo.
 - `scripts/release.sh` liest beides aus dem Schlüsselbund und gibt es nur
-  dem Build (`TAURI_SIGNING_PRIVATE_KEY`, `…_PASSWORD`).
+  dem Build: den Schlüssel als Datei in einem temporären Ordner (nur für
+  Dich lesbar, nach dem Build gelöscht), deren Pfad in
+  `TAURI_SIGNING_PRIVATE_KEY` steht; das Passwort in
+  `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` (dafür gibt es keine Datei-Variante).
+  Die Umgebung eines laufenden Prozesses sehen Prozesse desselben Benutzers:
+  während des Builds keine Prozesslisten mit Umgebung ausgeben (auch nicht
+  von Claude Code), sie landen sonst in Logs oder Chats.
+
+**Schlüssel wechseln** (z. B. wenn er oder das Passwort irgendwo sichtbar
+war, #66). In zwei Releases, damit niemand von Hand neu installieren muss:
+
+1. Neuen Schlüssel erzeugen, noch nicht in den Schlüsselbund:
+   `npm run tauri signer generate -- -w ~/.tauri/wortlaut-2.key`
+2. Den Inhalt von `~/.tauri/wortlaut-2.key.pub` in `tauri.conf.json`
+   eintragen und dieses Release noch mit dem **alten** Schlüssel bauen.
+   Installierte Versionen nehmen es an und kennen danach den neuen.
+3. Erst nach der Veröffentlichung den neuen Schlüssel ablegen (überschreibt
+   den alten, jede Zeile einzeln):
+   ```sh
+   security add-generic-password -U -a "$USER" -s wortlaut-updater-key -w "$(cat ~/.tauri/wortlaut-2.key)"
+   security add-generic-password -U -a "$USER" -s wortlaut-updater-password -w
+   ```
+   Im Passwortmanager den neuen sichern, den alten löschen, dann
+   `~/.tauri/wortlaut-2.key` löschen. Ab dem nächsten Release ist der alte
+   Schlüssel wertlos (bis auf Installationen, die das Übergangs-Release
+   ausgelassen haben).
 
 **Schlüssel verloren:** Ohne ihn lässt sich kein Update mehr signieren, das
 installierte Wortlaut nimmt keins mehr an. Dann einen neuen Schlüssel

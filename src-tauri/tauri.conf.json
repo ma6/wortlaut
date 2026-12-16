@@ -63,7 +63,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEYzOEIyODQ2NUYzODkzRDkKUldUWmt6aGZSaWlMOHhTdUFVK2pxcEx3dE1PRGEydEVOdkgrUlVvZU95clJCRFJBZ3pJbno1WmwK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDlENkI3MkY2QTI4QzFDOEUKUldTT0hJeWk5bkpyblhjbkdpUFdFWHZLbjdnN3owQjBCZVFENU9mWmdSclZ1cFpQVi9ZZFhiVnEK",
       "endpoints": [
         "https://github.com/ma6/wortlaut/releases/latest/download/latest.json"
       ]
