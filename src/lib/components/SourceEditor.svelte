@@ -2,7 +2,7 @@
   // The transcript body as plain Markdown (#42): a text field that grows with
   // its content, so the text column scrolls as in the formatted view. Same
   // props and handle as MarkdownEditor, so the editor can swap the two.
-  import { onDestroy, onMount } from "svelte";
+  import { onDestroy, onMount, tick } from "svelte";
   import {
     headLineAt,
     headNameOfLine,
@@ -11,6 +11,7 @@
     setHeadName,
   } from "$lib/document/editor/rename";
   import { timestampAtCaret } from "$lib/playback/time";
+  import { uncertainSpans, type ReviewSpan } from "$lib/review/review";
 
   interface Props {
     /** The markdown body (without front matter) to start with. */
@@ -90,6 +91,7 @@
   });
 
   function oninput(): void {
+    shown = null;
     fit();
     onchange(area.value);
     track();
@@ -115,6 +117,48 @@
     fit();
   }
 
+  // Review (#58): a textarea cannot colour a word, so a copy of the text
+  // lies behind it, invisible except for the mark around the current place.
+  let shown: { text: string; span: ReviewSpan } | null = $state(null);
+  let backdrop: HTMLDivElement;
+
+  /** Uncertain places for the review. */
+  export function reviewSpans(duration: number | null): ReviewSpan[] {
+    return area ? uncertainSpans(area.value, duration) : [];
+  }
+
+  /** Marks the place as current, selects its words and scrolls it into the middle. */
+  export async function showSpan(span: ReviewSpan | null): Promise<void> {
+    if (!area) return;
+    shown = span ? { text: area.value, span } : null;
+    if (!span) return;
+    area.setSelectionRange(span.from + 2, span.to - 2);
+    await tick();
+    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    backdrop?.querySelector("mark")?.scrollIntoView({ block: "center", behavior: smooth ? "smooth" : "auto" });
+  }
+
+  /** Replaces a range as typing would, so that undo takes it back. */
+  function edit(from: number, to: number, text: string): void {
+    const focused = document.activeElement;
+    area.focus();
+    area.setSelectionRange(from, to);
+    const done = text ? document.execCommand("insertText", false, text) : document.execCommand("delete");
+    if (!done) {
+      area.setRangeText(text, from, to, "end");
+      oninput();
+    }
+    if (focused instanceof HTMLElement && focused !== area) focused.focus();
+  }
+
+  export function acceptSpan(span: ReviewSpan): void {
+    if (area) edit(span.from, span.to, span.text);
+  }
+
+  export function replaceSpan(span: ReviewSpan, text: string): void {
+    if (area) edit(span.from, span.to, text);
+  }
+
   /** Renames a person in every turn head. */
   export function rename(from: string, to: string): void {
     if (!area) return;
@@ -125,6 +169,10 @@
   }
 </script>
 
+<div class="wrap">
+  <!-- No whitespace inside: the copy must match the text exactly. -->
+  <!-- prettier-ignore -->
+  <div class="backdrop" aria-hidden="true" bind:this={backdrop}>{#if shown}{shown.text.slice(0, shown.span.from)}<mark>{shown.text.slice(shown.span.from, shown.span.to)}</mark>{shown.text.slice(shown.span.to)}{/if}</div>
 <textarea
   bind:this={area}
   class="source selectable"
@@ -139,9 +187,38 @@
   onclick={track}
   onblur={endEditing}
 ></textarea>
+</div>
 
 <style>
+  .wrap {
+    position: relative;
+    max-width: var(--measure);
+  }
+
+  /* Exactly the text field's box and type, so the mark lands on the word. */
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    color: transparent;
+    pointer-events: none;
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    line-height: var(--line-height-reading);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .backdrop mark {
+    color: transparent;
+    background: color-mix(in srgb, var(--status-warning, var(--accent)) 22%, transparent);
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 1px;
+    border-radius: 2px;
+  }
+
   .source {
+    position: relative;
     display: block;
     width: 100%;
     max-width: var(--measure);

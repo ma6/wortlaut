@@ -46,6 +46,8 @@ export interface Settings {
   recordings: Record<string, string>;
   /** Ask GitHub for a new version at launch (#56). */
   checkForUpdates: boolean;
+  /** Reviewing uncertain words plays each one as it is shown (#58). */
+  reviewAutoPlay: boolean;
 }
 
 const oneOf =
@@ -83,6 +85,7 @@ const validators: { [K in keyof Settings]: (value: unknown) => value is Settings
     Object.keys(value).length <= 500 &&
     Object.values(value).every((v) => typeof v === "string" && v.length > 0),
   checkForUpdates: (value: unknown): value is boolean => typeof value === "boolean",
+  reviewAutoPlay: (value: unknown): value is boolean => typeof value === "boolean",
 };
 
 /** Former settings: "appearance" became "colourScheme" (#30, #43). */
@@ -118,6 +121,7 @@ export const DEFAULT_SETTINGS: Settings = {
   uiLanguage: "system",
   recordings: {},
   checkForUpdates: true,
+  reviewAutoPlay: false,
 };
 
 export const settings = $state<Settings>(structuredClone(DEFAULT_SETTINGS));

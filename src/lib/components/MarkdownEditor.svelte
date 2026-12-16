@@ -8,11 +8,13 @@
   import { history } from "@milkdown/kit/plugin/history";
   import { listener, listenerCtx } from "@milkdown/kit/plugin/listener";
   import { getMarkdown, replaceAll } from "@milkdown/kit/utils";
-  import { Plugin, Selection } from "@milkdown/kit/prose/state";
+  import { Plugin, Selection, TextSelection } from "@milkdown/kit/prose/state";
   import { parseTimestamp } from "$lib/format";
   import { transcriptSyntax } from "$lib/document/editor/syntax";
   import { renameSpeakerInDoc } from "$lib/document/editor/rename";
   import { speakerPlugin } from "$lib/document/editor/speakers";
+  import { acceptSpan as acceptTr, docSpans, replaceSpan as replaceTr, reviewPlugin, setCurrent } from "$lib/document/editor/review";
+  import type { ReviewSpan } from "$lib/review/review";
   import { $prose as prose } from "@milkdown/kit/utils";
   import { settings } from "$lib/settings.svelte";
 
@@ -65,6 +67,7 @@
       .use(transcriptSyntax)
       .use(prose(() => speakerPlugin({ replacing: () => replacing, onrename: (a, b) => onrename?.(a, b) })))
       .use(prose(() => playOnClick))
+      .use(prose(() => reviewPlugin()))
       .create()
       .then((created) => {
         editor = created;
@@ -119,6 +122,42 @@
       });
     });
     return found;
+  }
+
+  /** Uncertain places for the review (#58). */
+  export function reviewSpans(duration: number | null): ReviewSpan[] {
+    return editor?.action((ctx) => docSpans(ctx.get(editorViewCtx).state.doc, duration)) ?? [];
+  }
+
+  /** Marks the place as current, selects it and scrolls it into the middle. */
+  export function showSpan(span: ReviewSpan | null): void {
+    editor?.action((ctx) => {
+      const view = ctx.get(editorViewCtx);
+      let tr = setCurrent(view.state.tr, span).setMeta("addToHistory", false);
+      if (span) tr = tr.setSelection(TextSelection.create(tr.doc, span.from, span.to));
+      view.dispatch(tr);
+      if (!span) return;
+      const { node } = view.domAtPos(span.from + 1);
+      const el = node instanceof Element ? node : node.parentElement;
+      const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el?.scrollIntoView({ block: "center", behavior: smooth ? "smooth" : "auto" });
+    });
+  }
+
+  export function acceptSpan(span: ReviewSpan): void {
+    editor?.action((ctx) => {
+      const view = ctx.get(editorViewCtx);
+      const tr = acceptTr(view.state, span);
+      if (tr) view.dispatch(tr);
+    });
+  }
+
+  export function replaceSpan(span: ReviewSpan, text: string): void {
+    editor?.action((ctx) => {
+      const view = ctx.get(editorViewCtx);
+      const tr = replaceTr(view.state, span, text);
+      if (tr) view.dispatch(tr);
+    });
   }
 
   /** Renames a person in every turn head, as one undo step. */
@@ -189,6 +228,13 @@
   .editor :global(mark.uncertain) {
     color: inherit;
     background: color-mix(in srgb, var(--status-warning, var(--accent)) 22%, transparent);
+    border-radius: 2px;
+  }
+
+  /* The place being reviewed (#58): a frame as well, not only a colour. */
+  .editor :global(.uncertain--current) {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 1px;
     border-radius: 2px;
   }
 </style>
