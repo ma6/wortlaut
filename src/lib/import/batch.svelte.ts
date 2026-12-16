@@ -161,6 +161,7 @@ class Batch {
         wavPath: audio.wavPath,
         speakers: o.speakers,
         separate,
+        replacements: choices.replacements,
         mixed: choices.mixedLanguages
           ? {
               allowed: [...settings.inputLanguages],

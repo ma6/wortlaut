@@ -8,6 +8,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { Detection, Diarization, Merged, Options, Transcript } from "./types";
 import { toTranscribeError } from "./text";
+import { applyReplacements, type Replacement } from "./replace";
 import {
   applyDetections,
   buildRegions,
@@ -24,6 +25,8 @@ export interface PipelineRequest {
   /** Number of people; null means unknown. */
   speakers: number | null;
   separate: boolean;
+  /** Wrong → right, applied to the words before merging (#59). */
+  replacements?: readonly Replacement[];
   /** One language per person (#27); needs `separate`. */
   mixed?: MixedRequest | null;
   /** Speaker separation finished. */
@@ -84,7 +87,10 @@ export async function transcribeAndSeparate(request: PipelineRequest): Promise<P
       }
     }
     const options = await request.options();
-    const transcript = await invoke<Transcript>("transcribe", { wavPath: request.wavPath, options });
+    const transcript = applyReplacements(
+      await invoke<Transcript>("transcribe", { wavPath: request.wavPath, options }),
+      request.replacements ?? [],
+    );
     request.onTranscribed?.();
     const diarization = await diarizing;
     // Cancelled while waiting for the speakers: the transcript is dropped too.
@@ -135,7 +141,10 @@ async function transcribeMixed(
   }
   if (mixed.cancelled()) throw CANCELLED;
 
-  const transcript = await transcribeRegions(request.wavPath, regions, options.model, mixed.prompt);
+  const transcript = applyReplacements(
+    await transcribeRegions(request.wavPath, regions, options.model, mixed.prompt),
+    request.replacements ?? [],
+  );
   request.onTranscribed?.();
   const merged = await invoke<Merged>("merge_transcript", { transcript, diarization });
   return { transcript, merged, speakersFailed: false, mixed: { diarization, regions, speakerLanguages } };
