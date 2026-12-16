@@ -216,7 +216,8 @@
     gap: var(--space-2);
   }
 
-  .correct input {
+  /* Only the text field: checkboxes keep their own size (#62). */
+  .correct input[type="text"] {
     width: 14rem;
   }
 
@@ -230,8 +231,10 @@
 
   .option {
     display: flex;
+    flex: none;
     align-items: center;
     gap: var(--space-1);
+    white-space: nowrap;
   }
 
   .auto {
