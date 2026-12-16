@@ -21,6 +21,8 @@ export interface ExportInput {
   options: TranscriptionOptions;
   /** Name of the profile the options came from (#13). */
   profile?: string;
+  /** Its id, which stays when the profile is renamed (#64). */
+  profileId?: string;
   /** Path of the recording; only its file name is written. */
   sourcePath: string;
   /** A video from a link (#19): its address, title and channel. */
@@ -87,6 +89,7 @@ export function renderMarkdown(input: ExportInput): string {
   front.transcription = imported
     ? {
         ...(input.profile ? { profile: input.profile } : {}),
+        ...(input.profileId ? { profile_id: input.profileId } : {}),
         imported_from: imported.format,
         timing: imported.timing,
         mode,
@@ -95,6 +98,7 @@ export function renderMarkdown(input: ExportInput): string {
       }
     : {
         ...(input.profile ? { profile: input.profile } : {}),
+        ...(input.profileId ? { profile_id: input.profileId } : {}),
         model: transcript.model,
         mode,
         ...(glossary.length > 0 ? { glossary: [...glossary] } : {}),

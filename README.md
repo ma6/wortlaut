@@ -252,7 +252,8 @@ study and moderator for the interview details. Profiles fit a study or a kind of
   the one that is preselected for new recordings with **Use as Default**.
   Changes are saved right away. **Standard** can be changed, but not
   deleted.
-- The transcript notes the profile's name under `transcription: profile`.
+- The transcript notes the profile's name under `transcription: profile`
+  and its id under `profile_id`, which stays when you rename the profile.
 - Profiles are JSON files in
   `~/Library/Application Support/com.martin-gude.wortlaut/profiles`.
 
@@ -307,8 +308,9 @@ word, jumps to the first one and moves on by itself after each decision:
   Return. If the same words stand elsewhere in the text, **Replace all**
   corrects every place at once. **Remember for profile …** adds the right
   word to the glossary and the rule `wrong → right` to the replacements of
-  the profile the transcript was made with (or your default profile), so
-  future transcriptions spell it right.
+  the profile the transcript was made with, so future transcriptions spell
+  it right. A transcript without a profile uses your default profile. If
+  its profile was deleted, the option is not there.
 - **Skip** leaves the word marked and goes on.
 - **Listen** (⌥⌘L) plays the recording from just before the word. The time
   is estimated from the word's place in its paragraph. Tick **Play each
@@ -416,6 +418,7 @@ speakers:
     talk_share: 0.67
 transcription:
   profile: Onboarding 2027
+  profile_id: onboarding-2027
   model: large-v3-turbo
   mode: verbatim
   glossary:

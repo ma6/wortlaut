@@ -8,6 +8,7 @@ import {
   copyName,
   defaultProfileOptions,
   isProfileId,
+  profileOf,
   STANDARD_ID,
   transcriptionOptions,
   validateProfile,
@@ -134,5 +135,25 @@ describe("profiles in use", () => {
     expect(profileStore.get(profile.id)?.options.glossary).toEqual(["Figma", "Miro"]);
     expect(importer.changed.size).toBe(0);
     await profileStore.remove(profile.id);
+  });
+});
+
+describe("profileOf (#64)", () => {
+  const standard = { id: STANDARD_ID, name: "Standard", options: defaultProfileOptions("small") };
+  const study = { id: "study", name: "Studie A", options: defaultProfileOptions("small") };
+  const list = [standard, study];
+
+  it("finds the profile by id, also after renaming", () => {
+    expect(profileOf({ profile: "Old name", profileId: "study" }, list, standard)).toBe(study);
+  });
+
+  it("has none when the profile is gone", () => {
+    expect(profileOf({ profile: "Studie A", profileId: "deleted" }, list, standard)).toBeNull();
+    expect(profileOf({ profile: "Renamed", profileId: null }, list, standard)).toBeNull();
+  });
+
+  it("finds older transcripts by name and uses the preselected one without any", () => {
+    expect(profileOf({ profile: "Studie A", profileId: null }, list, standard)).toBe(study);
+    expect(profileOf({ profile: null, profileId: null }, list, standard)).toBe(standard);
   });
 });

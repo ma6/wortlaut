@@ -168,7 +168,7 @@ dauert das einige Minuten.
     (`importer.model`), nicht mehr aus den Einstellungen.
   - Rollen und Studie/Moderation belegen nach der Transkription Personen und
     Interview vor; der Profilname steht als `transcription.profile` im
-    Front-Matter.
+    Front-Matter, seine Kennung als `transcription.profile_id` (#64).
 - **Glossar und Modus (#10):** `src/lib/transcribe/prompt.ts` baut den
   `initial_prompt`. Im Modus „wörtlich“ beginnt er mit einem Satz voller
   Füllwörter (nur de/en), sonst schreibt Whisper sie nicht. Danach folgt das
@@ -502,8 +502,10 @@ für sich. Die `.md` ist immer die maßgebliche Fassung.
   `replaceInMarkdown`, dann `replaceBody` der Ansicht: Milkdown ersetzt per
   `replaceDocTr` nur die geänderten Blöcke, der Quelltext nur den geänderten
   Bereich, je ein Undo-Schritt) und „Für Profil … merken“: richtiges Wort ins
-  Glossar, Regel in `replacements` des Profils aus `transcription.profile`
-  (`Meta.profile`), sonst des vorausgewählten Profils.
+  Glossar, Regel in `replacements` des Profils, das `profileOf`
+  (`src/lib/profiles/profiles.ts`, #64) findet: über `profile_id`, bei
+  älteren Dateien über den Namen; ist es weg, `null` und kein „Merken“
+  (nie still ein anderes Profil). Ohne Profilangabe das vorausgewählte.
 - **Treue:** `src/lib/document/frontmatter.ts` trennt das Front-Matter ab
   und ändert es über ein `yaml`-`Document` (Reihenfolge, Kommentare,
   unbekannte Schlüssel bleiben). Unverändert wird es als Originaltext

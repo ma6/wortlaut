@@ -197,6 +197,15 @@ describe("mixed languages (#27)", () => {
     expect(front.languages).toBeUndefined();
     expect(front.transcription.mixed_languages).toBeUndefined();
   });
+
+  it("names the profile and its id, which the editor reads back (#64)", () => {
+    const md = renderMarkdown(input(defaultPeople(merged), { profile: "Onboarding", profileId: "onboarding-2" }));
+    const front = parse(md.split("---")[1]);
+    expect(front.transcription.profile).toBe("Onboarding");
+    expect(front.transcription.profile_id).toBe("onboarding-2");
+    const meta = FrontMatter.parse(md).meta();
+    expect(meta).toMatchObject({ profile: "Onboarding", profileId: "onboarding-2" });
+  });
 });
 
 describe("speakers", () => {

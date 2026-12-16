@@ -76,6 +76,8 @@ export type ImportPhase =
       choices: TranscriptionOptions;
       /** Name of the profile they came from (#13). */
       profile: string | null;
+      /** Id of that profile (#64). */
+      profileId: string | null;
       /** Study, participant ID, moderator, recording date (#9). */
       interview: Interview;
       /** Interim state in the app cache until the first save, see document.rs. */
@@ -374,6 +376,7 @@ class Importer {
         })),
         choices,
         profile: profile?.name ?? null,
+        profileId: profile?.id ?? null,
         interview: {
           ...EMPTY_INTERVIEW,
           study: profile?.options.study ?? "",
@@ -542,6 +545,7 @@ class Importer {
       interview: p.interview,
       options: p.choices,
       profile: p.profile ?? undefined,
+      profileId: p.profileId ?? undefined,
       sourcePath: p.path,
       link: p.link,
       appVersion: await getVersion(),
@@ -653,6 +657,7 @@ class Importer {
       interview: p.interview,
       choices: p.choices,
       profile: p.profile,
+      profileId: p.profileId,
     });
     await invoke("save_interim", { id: p.interimId, json }).catch(() => {});
   }

@@ -168,6 +168,7 @@ class TextImport {
         interview: { ...EMPTY_INTERVIEW, study: o.study, moderator: o.moderator },
         options: choices,
         profile: this.profile.name,
+        profileId: this.profile.id,
         sourcePath: p.path ?? "",
         imported: { format: p.parsed.format, timing: p.parsed.timing, title: p.parsed.title },
         appVersion: await getVersion(),

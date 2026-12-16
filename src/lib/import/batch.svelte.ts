@@ -201,6 +201,7 @@ class Batch {
         },
         options: choices,
         profile: profile.name,
+        profileId: profile.id,
         sourcePath: path,
         appVersion: await getVersion(),
         created: isoWithOffset(new Date()),

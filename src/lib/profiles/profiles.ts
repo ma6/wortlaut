@@ -99,6 +99,22 @@ export function validateProfile(raw: unknown, fallbackModel: WhisperModel): Prof
   return { id: r.id, name, options };
 }
 
+/**
+ * The profile a transcript was made with (#64): by id, else by name for
+ * older files. Null when it is gone (renamed before ids, or deleted), so a
+ * correction never lands in another profile unnoticed. Without any profile
+ * in the transcript, the preselected one.
+ */
+export function profileOf(
+  meta: { profile: string | null; profileId: string | null },
+  list: readonly Profile[],
+  preferred: Profile,
+): Profile | null {
+  if (meta.profileId) return list.find((p) => p.id === meta.profileId) ?? null;
+  if (meta.profile) return list.find((p) => p.name === meta.profile) ?? null;
+  return preferred;
+}
+
 /** The transcription part of the profile options. */
 export function transcriptionOptions(o: ProfileOptions): TranscriptionOptions {
   return {

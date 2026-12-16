@@ -33,6 +33,7 @@
   import { announce } from "$lib/announcer.svelte";
   import { parseTimestamp } from "$lib/format";
   import { profileStore } from "$lib/profiles/store.svelte";
+  import { profileOf } from "$lib/profiles/profiles";
   import { parseGlossary } from "$lib/options";
   import { withReplacement } from "$lib/transcribe/replace";
 
@@ -69,15 +70,13 @@
     return () => review.stop();
   });
 
-  // Corrections are remembered in the profile the transcript was made with,
-  // otherwise in the preselected one (#59).
+  // Corrections are remembered in the profile the transcript was made with
+  // (#59, #64); a transcript without one uses the preselected profile.
   $effect(() => {
     void profileStore.load();
   });
   const rememberProfile = $derived(
-    profileStore.loaded
-      ? (profileStore.list.find((p) => p.name === session.meta.profile) ?? profileStore.preferred)
-      : null,
+    profileStore.loaded ? profileOf(session.meta, profileStore.list, profileStore.preferred) : null,
   );
 
   async function remember(from: string, to: string): Promise<void> {
