@@ -792,3 +792,9 @@ Signatur). „Jetzt suchen“ im Einstellungsfenster sucht dort; findet es
 etwas, schickt es `update://found` ans Hauptfenster, das dann selbst sucht
 und den Hinweis zeigt. Schlüssel, `latest.json` und Release: siehe
 [build.md](build.md#updates).
+„Installieren“ im Einstellungsfenster (#69) schickt `update://install` ans
+Hauptfenster (es kommt nach vorn: `unminimize`, `show`, `setFocus`) und
+schließt die Einstellungen. Das Hauptfenster ruft `installRequested()`:
+kennt es das Update noch nicht (Suche beim Start aus), sucht es erst, dann
+`install()` mit derselben Nachfrage. Dafür die Rechte
+`core:window:allow-close`, `-set-focus`, `-show` und `-unminimize`.
