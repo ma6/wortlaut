@@ -45,3 +45,28 @@ Reihenfolge“.
 - **#60 Sprachwechsel:** Gemischte Sprachen erkennen auch Wechsel über die
   Zeit (Blöcke, unsichere Stück für Stück); im Editor „Stelle neu
   transkribieren“.
+
+## Annotation und Übersetzung (2026-12-16)
+
+Grenze: Wortlaut beschreibt, *was* gesagt wurde und *wie*, nicht, was es
+bedeutet. Codes, Themen und Highlights für die Auswertung baut Wortlaut
+nicht; `==…==` ist für unsichere Wörter belegt.
+
+- **#71 Transkriptions-Marken:** feste Liste in eckigen Klammern
+  (`[lacht]`, `[unverständlich]`, `[überlappend]`, `[anonymisiert]`), per
+  Menü und Kurzbefehl. Sprache der Oberfläche, beim Lesen beide Sprachen,
+  nie nachträglich übersetzt. Whisper liefert solche Angaben nur
+  gelegentlich und uneinheitlich; sie werden vereinheitlicht, nicht
+  automatisch erkannt.
+- **#72 Arbeitsnotizen:** HTML-Kommentare, beim Export wählbar, nie in der
+  pseudonymisierten Fassung.
+- **#73 Erfundene Texte in Stille** („Untertitel im Auftrag des ZDF“)
+  erkennen.
+- **Später, kein Ticket: automatische Übersetzung.** Grenzfall: keine
+  Auswertung, aber ein neuer Text mit eigener Fehlerquelle; Füllwörter,
+  unsichere Stellen und Pausen lassen sich nicht sinnvoll mitübersetzen.
+  Whisper übersetzt nur ins Englische und schlechter als Transkribieren
+  plus Übersetzen. Lokale Modelle brauchen eine Lizenzprüfung (NLLB ist
+  nicht kommerziell, Opus-MT schwächer), Apples Übersetzung gibt es nur
+  auf dem Mac. Falls doch: nur als übersetzte Kopie neben dem Original,
+  im Front-Matter gekennzeichnet, nie im Editor.
