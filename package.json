@@ -1,6 +1,6 @@
 {
   "name": "wortlaut",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "Transkribiert UX-Interviews lokal als Markdown",
   "type": "module",
   "scripts": {
