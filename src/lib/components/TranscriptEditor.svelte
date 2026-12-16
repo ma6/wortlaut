@@ -22,13 +22,69 @@
   import NameHint from "./NameHint.svelte";
   import { isPlaceholderName } from "$lib/names/turns";
   import type { NameSuggestion } from "$lib/names/detect";
+  import ReviewBar from "./ReviewBar.svelte";
+  import ReviewList from "./ReviewList.svelte";
+  import { Review, type ReviewAction } from "$lib/review/review.svelte";
+  import { announce } from "$lib/announcer.svelte";
+  import { parseTimestamp } from "$lib/format";
 
   let { session, onpseudonymise }: { session: DocumentSession; onpseudonymise: () => void } = $props();
 
   let text: MarkdownEditor | SourceEditor | undefined = $state();
   $effect(() => {
-    if (text) session.attach(text);
+    if (!text) return;
+    session.attach(text);
+    const target = text;
+    untrack(() => review.retarget(target));
   });
+
+  // Reviewing uncertain words (#58). Listening needs the recording.
+  const playable = $derived(!session.meta.pseudonymized && player.available);
+  const review = new Review((span) => {
+    announce(t("review.shown", { index: review.index! + 1, count: review.spans.length, word: span.text }));
+    if (settings.reviewAutoPlay && playable && span.time !== null) void player.playFrom(span.time);
+  });
+  let reviewNote = $state<string | null>(null);
+
+  // Another transcript: the review of the last one ends.
+  $effect(() => {
+    void session;
+    return () => review.stop();
+  });
+
+  function listen(): void {
+    const time = review.current?.time;
+    if (playable && time != null) void player.playFrom(time);
+  }
+
+  /** Starts or ends the review; with no uncertain words, says so. */
+  function toggleReview(): void {
+    if (review.active) {
+      review.stop();
+      return;
+    }
+    if (!text) return;
+    if (!review.start(text, parseTimestamp(session.meta.duration ?? ""))) {
+      reviewNote = t("review.none");
+      announce(reviewNote);
+      setTimeout(() => (reviewNote = null), 5000);
+    }
+  }
+
+  /** Menu "Edit" (#58). */
+  export function reviewAction(action: ReviewAction): void {
+    if (action === "toggle") return toggleReview();
+    if (!review.active) return;
+    if (action === "next") review.next();
+    else if (action === "previous") review.previous();
+    else if (action === "accept") review.accept();
+    else if (action === "listen") listen();
+  }
+
+  function onBodyChange(md: string): void {
+    session.onBodyChange(md);
+    review.refresh();
+  }
 
   let exportDialog: ExportDialog | undefined = $state();
 
@@ -96,7 +152,7 @@
   }
 </script>
 
-<article class="doc" class:doc--details={settings.detailsOpen} aria-labelledby="doc-title">
+<article class="doc" class:doc--details={settings.detailsOpen || review.active} aria-labelledby="doc-title">
   <h1 id="doc-title" class="visually-hidden">{session.meta.title || fileName(session.path)}</h1>
   <header class="bar">
     <p class="text-secondary small bar__file">
@@ -118,6 +174,14 @@
           </label>
         {/each}
       </div>
+      <button
+        class="button toggle"
+        class:toggle--on={review.active}
+        type="button"
+        aria-pressed={review.active}
+        title={t("review.startHint")}
+        onclick={toggleReview}>{t("review.start")}</button
+      >
       <button class="button" type="button" onclick={onpseudonymise}>{t("pseudonym.open")}</button>
       <button class="button" type="button" onclick={() => revealItemInDir(session.path)}>{revealLabel}</button>
       <button
@@ -133,7 +197,7 @@
     </div>
   </header>
 
-  {#if session.conflict || session.removed || session.saveError}
+  {#if session.conflict || session.removed || session.saveError || reviewNote}
     <div class="notices">
       {#if session.conflict}
         <div class="notice" role="alert">
@@ -158,6 +222,10 @@
       {#if session.saveError}
         <div class="notice notice--error" role="alert"><p>{session.saveError}</p></div>
       {/if}
+
+      {#if reviewNote}
+        <div class="notice notice--info" role="status"><p>{reviewNote}</p></div>
+      {/if}
     </div>
   {/if}
 
@@ -172,7 +240,7 @@
               markdown={session.currentBody()}
               lang={session.meta.language ?? undefined}
               label={t("editor.text")}
-              onchange={(md) => session.onBodyChange(md)}
+              onchange={onBodyChange}
               onrename={(from, to) => session.renameByName(from, to)}
             />
           {:else}
@@ -181,7 +249,7 @@
               markdown={session.currentBody()}
               lang={session.meta.language ?? undefined}
               label={t("editor.text")}
-              onchange={(md) => session.onBodyChange(md)}
+              onchange={onBodyChange}
               onrename={(from, to) => session.renameByName(from, to)}
               onplay={session.meta.pseudonymized ? undefined : (seconds) => void player.playFrom(seconds)}
             />
@@ -190,7 +258,17 @@
       {/key}
     </section>
 
-    <aside id="doc-details" class="details" aria-label={t("editor.details.label")} hidden={!settings.detailsOpen}>
+    {#if review.active}
+      <aside class="details" aria-label={t("review.list.title")}>
+        <ReviewList {review} />
+      </aside>
+    {/if}
+    <aside
+      id="doc-details"
+      class="details"
+      aria-label={t("editor.details.label")}
+      hidden={!settings.detailsOpen || review.active}
+    >
       <div class="field">
         <label class="field__label" for="doc-title-input">{t("editor.title")}</label>
         <input
@@ -273,6 +351,9 @@
     </aside>
   </div>
 
+  {#if review.active}
+    <ReviewBar {review} {playable} onlisten={listen} />
+  {/if}
   <PlayerBar />
   <ExportDialog bind:this={exportDialog} {session} />
 </article>
@@ -283,7 +364,7 @@
   .doc {
     container-type: inline-size;
     display: grid;
-    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
     flex: 1;
     min-height: 0;
   }
@@ -302,8 +383,12 @@
     grid-row: 3;
   }
 
-  .doc > :global(.player) {
+  .doc > :global(.review) {
     grid-row: 4;
+  }
+
+  .doc > :global(.player) {
+    grid-row: 5;
   }
 
   .bar {
@@ -404,6 +489,11 @@
     border-radius: var(--radius-lg);
     border: var(--border-width) solid var(--status-warning);
     background: color-mix(in srgb, var(--status-warning) 8%, var(--surface));
+  }
+
+  .notice--info {
+    border-color: var(--separator);
+    background: var(--surface-sunken);
   }
 
   .notice--error {

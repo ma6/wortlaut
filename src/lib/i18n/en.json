@@ -693,5 +693,38 @@
       "signature": "The update is not signed correctly and was not installed. Download the new version as a .dmg from GitHub.",
       "other": "The update did not work. Try again later or download the new version as a .dmg from GitHub."
     }
+  },
+  "review": {
+    "start": "Review",
+    "startHint": "Go through the uncertain words one by one",
+    "label": "Review uncertain words",
+    "none": "This transcript has no uncertain words.",
+    "left": "{left} of {total} left",
+    "word": "Uncertain word",
+    "listen": "Listen",
+    "autoPlay": "Play each word",
+    "noPlayback": "Without the recording you cannot listen to this word.",
+    "keep": "Keep word",
+    "correct": "Correct…",
+    "correctLabel": "Correct word",
+    "replace": "Replace",
+    "cancel": "Don’t replace",
+    "skip": "Skip",
+    "previous": "Previous word",
+    "next": "Next word",
+    "close": "End review",
+    "done": "All uncertain words are reviewed.",
+    "end": "You reached the end. {count} skipped words are still marked.",
+    "end_one": "You reached the end. 1 skipped word is still marked.",
+    "restart": "Go to first word",
+    "shown": "Word {index} of {count}: {word}",
+    "list": {
+      "title": "Uncertain words",
+      "hint": "The same words are grouped, frequent ones first. Click to jump to the first one.",
+      "count": "{count}×",
+      "count_one": "1×",
+      "goTo": "Jump to “{word}”, {count} places",
+      "goTo_one": "Jump to “{word}”, 1 place"
+    }
   }
 }

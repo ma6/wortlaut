@@ -276,6 +276,26 @@ entry takes it off the list; the file stays where it is.
 - Choose the font of the transcript text under **Settings → Appearance**:
   System, Serif, Rounded or Monospace.
 
+## Reviewing uncertain words
+
+Words the recognition was unsure about are marked in the text. You don't
+have to look for them: click **Review** at the top of the editor (or
+**Edit → Review Uncertain Words**, ⇧⌘U). Wortlaut collects every uncertain
+word, jumps to the first one and moves on by itself after each decision:
+
+- **Keep word** (⌘↩) removes the mark.
+- **Correct…** opens a field with the word; type the right one and press
+  Return.
+- **Skip** leaves the word marked and goes on.
+- **Listen** (⌥⌘L) plays the recording from just before the word. The time
+  is estimated from the word's place in its paragraph. Tick **Play each
+  word** to hear every word as it comes up.
+
+While you review, the sidebar lists all uncertain words, the same wording
+grouped and the most frequent first, so a term that is always wrong stands
+out. Click one to jump there. ⌘G / ⇧⌘G go to the next or previous word.
+Every decision can be undone with ⌘Z. Reviewing works in both views.
+
 ## Subtitles and plain text
 
 Besides the Markdown file, Wortlaut writes SRT and WebVTT subtitles and

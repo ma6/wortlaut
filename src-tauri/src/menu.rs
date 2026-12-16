@@ -29,6 +29,12 @@ pub const PLAY_TOGGLE_ID: &str = "playback:toggle";
 pub const PLAY_BACK_ID: &str = "playback:back";
 pub const PLAY_FORWARD_ID: &str = "playback:forward";
 pub const PLAY_HERE_ID: &str = "playback:here";
+/// Reviewing uncertain words (#58); the id after the prefix is the action.
+pub const REVIEW_TOGGLE_ID: &str = "review:toggle";
+pub const REVIEW_NEXT_ID: &str = "review:next";
+pub const REVIEW_PREVIOUS_ID: &str = "review:previous";
+pub const REVIEW_KEEP_ID: &str = "review:accept";
+pub const REVIEW_LISTEN_ID: &str = "review:listen";
 /// Shows the transcript text as Markdown source (#42).
 pub const SOURCE_ID: &str = "source";
 /// Menu items whose check mark the main window keeps in step.
@@ -75,6 +81,11 @@ pub struct Labels {
     pub copy: &'static str,
     pub paste: &'static str,
     pub select_all: &'static str,
+    pub review: &'static str,
+    pub review_next: &'static str,
+    pub review_previous: &'static str,
+    pub review_keep: &'static str,
+    pub review_listen: &'static str,
     pub view: &'static str,
     pub zoom_in: &'static str,
     pub zoom_out: &'static str,
@@ -123,6 +134,11 @@ pub fn labels(lang: Lang) -> Labels {
             copy: "Kopieren",
             paste: "Einsetzen",
             select_all: "Alles auswählen",
+            review: "Unsichere Stellen überarbeiten",
+            review_next: "Nächste unsichere Stelle",
+            review_previous: "Vorherige unsichere Stelle",
+            review_keep: "Wort behalten",
+            review_listen: "Unsichere Stelle anhören",
             view: "Darstellung",
             zoom_in: "Vergrößern",
             zoom_out: "Verkleinern",
@@ -160,6 +176,11 @@ pub fn labels(lang: Lang) -> Labels {
             copy: "Copy",
             paste: "Paste",
             select_all: "Select All",
+            review: "Review Uncertain Words",
+            review_next: "Next Uncertain Word",
+            review_previous: "Previous Uncertain Word",
+            review_keep: "Keep Word",
+            review_listen: "Listen to Uncertain Word",
             view: "View",
             zoom_in: "Zoom In",
             zoom_out: "Zoom Out",
@@ -214,6 +235,12 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
             &PredefinedMenuItem::copy(app, Some(l.copy))?,
             &PredefinedMenuItem::paste(app, Some(l.paste))?,
             &PredefinedMenuItem::select_all(app, Some(l.select_all))?,
+            &PredefinedMenuItem::separator(app)?,
+            &MenuItem::with_id(app, REVIEW_TOGGLE_ID, l.review, true, Some("Shift+CmdOrCtrl+U"))?,
+            &MenuItem::with_id(app, REVIEW_NEXT_ID, l.review_next, true, Some("CmdOrCtrl+G"))?,
+            &MenuItem::with_id(app, REVIEW_PREVIOUS_ID, l.review_previous, true, Some("Shift+CmdOrCtrl+G"))?,
+            &MenuItem::with_id(app, REVIEW_KEEP_ID, l.review_keep, true, Some("CmdOrCtrl+Enter"))?,
+            &MenuItem::with_id(app, REVIEW_LISTEN_ID, l.review_listen, true, Some("Alt+CmdOrCtrl+L"))?,
         ],
     )?;
 
@@ -375,6 +402,20 @@ mod tests {
         assert_eq!(labels(Lang::De).playback, "Wiedergabe");
         // Also on the Mac, the German menu is called "Datei" today (#53).
         assert_eq!(labels(Lang::De).file, "Datei");
+    }
+
+    #[test]
+    fn review_ids_carry_the_action() {
+        for (id, action) in [
+            (REVIEW_TOGGLE_ID, "toggle"),
+            (REVIEW_NEXT_ID, "next"),
+            (REVIEW_PREVIOUS_ID, "previous"),
+            (REVIEW_KEEP_ID, "accept"),
+            (REVIEW_LISTEN_ID, "listen"),
+        ] {
+            assert_eq!(id.strip_prefix("review:"), Some(action));
+        }
+        assert_eq!(labels(Lang::De).review, "Unsichere Stellen überarbeiten");
     }
 
     #[test]

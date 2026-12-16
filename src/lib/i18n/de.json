@@ -693,5 +693,38 @@
       "signature": "Das Update ist nicht richtig signiert und wurde nicht installiert. Lade die neue Version als .dmg von GitHub.",
       "other": "Das Update hat nicht geklappt. Versuch es später noch einmal oder lade die neue Version als .dmg von GitHub."
     }
+  },
+  "review": {
+    "start": "Überarbeiten",
+    "startHint": "Unsichere Stellen der Reihe nach durchgehen",
+    "label": "Unsichere Stellen überarbeiten",
+    "none": "Dieses Transkript hat keine unsicheren Stellen.",
+    "left": "Noch {left} von {total}",
+    "word": "Unsichere Stelle",
+    "listen": "Anhören",
+    "autoPlay": "Beim Springen anhören",
+    "noPlayback": "Ohne Aufnahme lässt sich die Stelle nicht anhören.",
+    "keep": "Wort behalten",
+    "correct": "Korrigieren …",
+    "correctLabel": "Richtiges Wort",
+    "replace": "Ersetzen",
+    "cancel": "Nicht ersetzen",
+    "skip": "Überspringen",
+    "previous": "Vorherige Stelle",
+    "next": "Nächste Stelle",
+    "close": "Überarbeiten beenden",
+    "done": "Alle unsicheren Stellen sind überarbeitet.",
+    "end": "Du bist am Ende. {count} übersprungene Stellen sind noch markiert.",
+    "end_one": "Du bist am Ende. 1 übersprungene Stelle ist noch markiert.",
+    "restart": "Zur ersten Stelle",
+    "shown": "Stelle {index} von {count}: {word}",
+    "list": {
+      "title": "Unsichere Stellen",
+      "hint": "Gleiche Wörter stehen zusammen, häufige zuerst. Ein Klick springt zur ersten Stelle.",
+      "count": "{count}-mal",
+      "count_one": "1-mal",
+      "goTo": "Zu „{word}“ springen, {count} Stellen",
+      "goTo_one": "Zu „{word}“ springen, 1 Stelle"
+    }
   }
 }

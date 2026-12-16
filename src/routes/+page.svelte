@@ -25,6 +25,7 @@
   import { zoomActionForKey, zoomed, type ZoomAction } from "$lib/zoom";
   import { formatPercent } from "$lib/format";
   import { player, type PlaybackAction } from "$lib/playback/player.svelte";
+  import type { ReviewAction } from "$lib/review/review.svelte";
   import { UPDATE_FOUND, updater } from "$lib/update/updater.svelte";
 
   onMount(() => {
@@ -46,6 +47,9 @@
         if (view !== "editor") return;
         if (session?.meta.pseudonymized) announce(t("playback.pseudonymized"));
         else void player.action(event.payload);
+      }),
+      listen<ReviewAction>("menu://review", (event) => {
+        if (view === "editor") editor?.reviewAction(event.payload);
       }),
       listen("menu://details", () => void setSetting("detailsOpen", !settings.detailsOpen)),
       listen("menu://source", () =>

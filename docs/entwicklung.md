@@ -439,6 +439,22 @@ für sich. Die `.md` ist immer die maßgebliche Fassung.
   `rename(index, neu)` zurück: Front-Matter, Details und alle Köpfe; der
   Name einer anderen Person führt beide zusammen.
 
+- **Überarbeiten (#58):** Die App sucht die unsicheren Stellen selbst und
+  führt von einer zur nächsten. `src/lib/review/review.ts` (rein):
+  `uncertainSpans` findet `==…==` im Markdown, `estimateTime` schätzt die
+  Zeit (Zeitstempel des Beitrags plus Anteil nach Zeichen bis zum nächsten,
+  2 s Vorlauf), `groupSpans` fasst gleichen Wortlaut zusammen.
+  `review.svelte.ts` (`Review`) hält Liste, aktuelle Stelle und Gesamtzahl und
+  springt nach „Wort behalten“ oder „Korrigieren“ automatisch weiter. Beide
+  Ansichten erfüllen `ReviewTarget`: Milkdown über
+  `src/lib/document/editor/review.ts` (`docSpans`, Marke entfernen bzw. Text
+  ersetzen als je eine Transaktion, aktuelle Stelle als Decoration
+  `.uncertain--current`), der Quelltext über `execCommand("insertText")`
+  (damit ⌘Z greift) und eine unsichtbare Kopie des Texts hinter der
+  `textarea`, die nur die aktuelle Stelle markiert. `ReviewBar.svelte` über
+  der Wiedergabe, `ReviewList.svelte` statt der Details. Menü „Bearbeiten“
+  (`review:*` → `menu://review`): ⇧⌘U, ⌘G/⇧⌘G, ⌘↩, ⌥⌘L. „Beim Springen
+  anhören“ ist die Einstellung `reviewAutoPlay`.
 - **Treue:** `src/lib/document/frontmatter.ts` trennt das Front-Matter ab
   und ändert es über ein `yaml`-`Document` (Reihenfolge, Kommentare,
   unbekannte Schlüssel bleiben). Unverändert wird es als Originaltext

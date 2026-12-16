@@ -135,6 +135,8 @@ auftauchen.
 | Zoom | zoom | Größe des Transkripttexts im Editor, 80 bis 200 % |
 | Lesehilfen | reading aids | unsichere Stellen und Pausen im Text |
 | Unsichere Stelle | uncertain word | Wort, bei dem die Erkennung unsicher war, im Text `==Wort==` |
+| Überarbeiten | review | unsichere Stellen der Reihe nach durchgehen: Wort behalten, korrigieren oder überspringen; Menü „Unsichere Stellen überarbeiten“ |
+| Wort behalten | keep word | beim Überarbeiten: das Wort ist richtig, die Markierung geht |
 | Pause | pause | Stille ab einer Schwelle, im Text `[Pause 6 s]` |
 | Vorschlag | suggestion | ein Name, den die App im Interview gefunden hat; „Übernehmen“ trägt ihn ein |
 | Pseudonymisierte Fassung | pseudonymised version | Kopie eines Transkripts ohne Namen; das Transkript selbst behält sie |
