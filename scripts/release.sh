@@ -33,6 +33,9 @@ git fetch --quiet origin
 git rev-parse -q --verify "refs/tags/$tag" >/dev/null && fail "Tag $tag gibt es schon."
 gh release view "$tag" >/dev/null 2>&1 && fail "Release $tag gibt es schon."
 [[ -f "$notes" ]] || fail "Release-Notes fehlen: $notes"
+# The README is all users get (#70): its version has to be the new one.
+grep -qF "Version $version is out" README.md || fail "README: „Status“ nennt nicht Version $version."
+grep -qF "app: Wortlaut $version" README.md || fail "README: Beispiel-Front-Matter nennt nicht Wortlaut $version."
 
 conf="$(sed -n 's/^  "version": "\(.*\)",$/\1/p' src-tauri/tauri.conf.json)"
 cargo="$(sed -n 's/^version = "\(.*\)"$/\1/p' src-tauri/Cargo.toml | head -1)"

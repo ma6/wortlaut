@@ -102,12 +102,15 @@ einem Skript und nur nach ausdrücklicher Zustimmung:
 1. Version gleich setzen in `src-tauri/tauri.conf.json`,
    `src-tauri/Cargo.toml` und `package.json` (mit `Cargo.lock` und
    `package-lock.json`), dazu Release-Notes `docs/releases/X.Y.Z.md`
-   (englisch, nur die Neuerungen). Committen und pushen.
+   (englisch, nur die Neuerungen) und im README „Status“ (`Version X.Y.Z
+   is out`) und das Beispiel-Front-Matter (`app: Wortlaut X.Y.Z`).
+   Committen und pushen.
 2. ```sh
    scripts/release.sh X.Y.Z
    ```
    Das Skript prüft zuerst: `main` sauber und gleich `origin/main`, Tag und
-   Release gibt es noch nicht, Versionen gleich, Notes vorhanden,
+   Release gibt es noch nicht, Versionen gleich, Notes vorhanden, README
+   nennt die Version,
    `scripts/check-licenses.sh`. Dann baut es, prüft die Signatur und bildet
    die SHA-256. Erst nach der Rückfrage „veröffentlichen? [j/N]“:
    - Tag `vX.Y.Z` setzen und pushen,
