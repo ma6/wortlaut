@@ -547,6 +547,8 @@ pub fn run() {
                 let _ = app.emit_to("main", "menu://playback", action);
             } else if let Some(action) = event.id().as_ref().strip_prefix("review:") {
                 let _ = app.emit_to("main", "menu://review", action);
+            } else if event.id() == menu::RETRANSCRIBE_ID {
+                let _ = app.emit_to("main", "menu://retranscribe", ());
             } else if event.id() == menu::SOURCE_ID {
                 let _ = app.emit_to("main", "menu://source", ());
             } else if event.id() == menu::ABOUT_ID {

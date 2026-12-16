@@ -203,19 +203,30 @@ back.
 ## Interviews in more than one language
 
 Sometimes the moderator asks in German and the participant answers in
-English. Turn on **Mixed languages** before you transcribe (it is also part
-of a profile):
+English. Sometimes the whole interview switches language halfway, or
+someone quotes a few sentences in another language. Turn on **Mixed
+languages** before you transcribe (it is also part of a profile):
 
-- Wortlaut first separates the people, then detects each person's
-  language from your input languages. Each part of the recording is
-  transcribed in the language of the person speaking. If someone clearly
-  switches language for a longer stretch (20 seconds or more), that stretch
-  gets its own language.
-- This needs speaker separation and takes a little longer, because the
-  people have to be known before transcribing starts.
+- Wortlaut first separates the people and detects each person's language
+  from your input languages. Then it checks the speech stretch by stretch,
+  so it also finds a switch of the whole interview and passages of about
+  4 seconds or more in another language. A stretch only changes language
+  when the detection is sure. Each part of the recording is then
+  transcribed in its language.
+- This needs speaker separation and takes longer: the people have to be
+  known first, and checking the languages adds about 3 minutes per hour of
+  recording on an M2 (shown as **Detecting languages…**).
 - **Wrong language for a person?** After transcribing, **People** has a
   **Language** for each person. Change it, and only that person's parts are
-  transcribed again. **Cancel** keeps the language as it was.
+  transcribed again. Passages detected in another language keep theirs.
+  **Cancel** keeps the language as it was.
+- **A passage missed?** In the editor, put the cursor in a turn or select
+  several, then choose **Edit → Transcribe Passage Again…** (⇧⌘R) and the
+  language. Wortlaut transcribes these turns again from the recording (each
+  runs to the next timestamp) and replaces their text; the heads stay, and
+  ⌘Z undoes it. This also works for transcripts made without **Mixed
+  languages**, but not for pseudonymised versions or imported transcripts
+  without exact times.
 - Smoothed mode leaves out the filler words of each person's language.
 - The transcript notes the language spoken longest as `language`, all
   languages as `languages`, each person's `language` under `speakers`, and

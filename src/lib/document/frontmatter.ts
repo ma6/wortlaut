@@ -132,7 +132,7 @@ export class FrontMatter {
    * Sets a top-level field; empty text removes it. A new key goes where the
    * export would put it, unknown keys stay where they are.
    */
-  setField(key: (typeof KEY_ORDER)[number], value: string | boolean | OwnTerm[] | null): void {
+  setField(key: (typeof KEY_ORDER)[number], value: string | boolean | OwnTerm[] | string[] | null): void {
     const text = typeof value === "string" ? value.trim() : value;
     if (text === "" || text === null || (Array.isArray(text) && text.length === 0)) {
       if (this.doc.has(key)) {

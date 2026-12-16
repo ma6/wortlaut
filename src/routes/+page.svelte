@@ -51,6 +51,9 @@
       listen<ReviewAction>("menu://review", (event) => {
         if (view === "editor") editor?.reviewAction(event.payload);
       }),
+      listen("menu://retranscribe", () => {
+        if (view === "editor") editor?.openRetranscribe();
+      }),
       listen("menu://details", () => void setSetting("detailsOpen", !settings.detailsOpen)),
       listen("menu://source", () =>
         void setSetting("editorView", settings.editorView === "source" ? "formatted" : "source"),

@@ -12,6 +12,7 @@
   } from "$lib/document/editor/rename";
   import { timestampAtCaret } from "$lib/playback/time";
   import { uncertainSpans, type ReviewSpan } from "$lib/review/review";
+  import { turnSpans, turnsBetween } from "$lib/document/retranscribe";
 
   interface Props {
     /** The markdown body (without front matter) to start with. */
@@ -121,6 +122,11 @@
   // lies behind it, invisible except for the mark around the current place.
   let shown: { text: string; span: ReviewSpan } | null = $state(null);
   let backdrop: HTMLDivElement;
+
+  /** The turns the selection touches, as indices (#60). */
+  export function selectedTurns(): [number, number] | null {
+    return area ? turnsBetween(turnSpans(area.value), area.selectionStart, area.selectionEnd) : null;
+  }
 
   /** Uncertain places for the review. */
   export function reviewSpans(duration: number | null): ReviewSpan[] {

@@ -243,7 +243,7 @@ Transkripte von anderswo werden zu einem normalen Wortlaut-Transkript.
   fehlt es. `recording_candidate` nimmt `source` nur, wenn es eine
   Aufnahme ist.
 
-## Gemischte Sprachen (#27)
+## Gemischte Sprachen (#27, #60)
 
 Option `mixedLanguages` (Profil, `OptionsForm`). Ablauf in
 `src/lib/transcribe/pipeline.ts`, `transcribeMixed`:
@@ -253,29 +253,59 @@ Option `mixedLanguages` (Profil, `OptionsForm`). Ablauf in
    weiter.
 2. Pro Person `detect_language_in` über alles, was sie sagt, nur unter den
    Eingabesprachen.
-3. `buildRegions` (`src/lib/transcribe/regions.ts`): die Abschnitte bekommen
-   die Sprache ihrer Person, gleiche Nachbarn werden eins, Stücke unter 3 s
-   gehen an den längeren Nachbarn, Grenzen liegen in der Mitte der Lücke,
-   die Bereiche decken 0 bis Ende ab.
-4. Bereiche ab 20 s werden nochmal erkannt; die Sprache wechselt nur ab
-   0,8 Wahrscheinlichkeit und nur zu einer Eingabesprache (Deutsch mit
-   vielen englischen Wörtern landet sonst schnell bei Englisch).
-5. `transcribe_regions` (Rust) transkribiert jeden Bereich in seiner Sprache
+3. Abschnitte über die Zeit (#60), `src/lib/transcribe/regions.ts`:
+   - `chunksFor`: aufeinanderfolgende Abschnitte einer Person (Lücken unter
+     1,5 s) werden Stücke von 3 bis 30 s; kürzere werden nicht erkannt.
+   - Eine Erkennung kostet mit turbo etwa 1,6 s, egal ob 5 oder 30 s Ton
+     (der Encoder rechnet immer 30 s). Deshalb erst `blocksFor`: Stücke einer
+     Person bis 30 s Sprache innerhalb von 2 Minuten, zusammengefügt erkannt.
+     Nur Blöcke unter 0,95 (`unsureChunks`) werden Stück für Stück erkannt.
+     Beides über `detect_languages_in` (Rust, ein Aufruf pro Durchgang,
+     Modell und WAV einmal geladen, Fortschritt `transcribe://detect-progress`
+     auf 0–0,6 und 0,6–1, abbrechbar wie `transcribe`). Etwa 3 Minuten pro
+     Stunde Aufnahme.
+   - `chunkLanguages`: Ein Stück wechselt zur erkannten Sprache ab 0,8
+     (unter 8 s ab 0,9) und nur zu einer Eingabesprache. Ein unsicheres
+     Stück zwischen zwei sicheren derselben anderen Sprache übernimmt sie,
+     wenn die Erkennung dorthin neigt (Insel beim Wechsel des ganzen
+     Interviews).
+   - `regionsOverTime`: Abschnitte bekommen die Sprache ihrer Person, Teile
+     in einem Stück dessen Sprache (lange Abschnitte werden an Stückgrenzen
+     geteilt); gleiche Nachbarn werden eins, Stücke unter 3 s gehen an den
+     längeren Nachbarn, Grenzen liegen in der Mitte der Lücke, die Bereiche
+     decken 0 bis Ende ab. `buildRegions` ist derselbe Weg ohne Stücke.
+4. `transcribe_regions` (Rust) transkribiert jeden Bereich in seiner Sprache
    mit eigenem Prompt, verschiebt die Zeiten und setzt `Segment.language`.
    Bei nur einer Sprache läuft das normale `transcribe`.
 
-Die Sprache einer Person ändern (`importer.setLanguage`): Bereiche neu
-bauen, nur die geänderten (`changedRegions`) neu transkribieren, ihre
-Segmente ersetzen (`replaceSegments`), neu zusammenführen. Dafür hält der
-Importer Diarisierung, Bereiche und Sprachen pro Person (`MixedResult`) bis
-zum Verwerfen. Erneute Prüfungen aus Schritt 4 gehen dabei verloren.
+Die Sprache einer Person ändern (`importer.setLanguage`): Bereiche mit
+`regionsOverTime` neu bauen (Stücke und Erkennungen hält `MixedResult`,
+erkannte Stellen bleiben also), nur die geänderten (`changedRegions`) neu
+transkribieren, ihre Segmente ersetzen (`replaceSegments`), neu
+zusammenführen.
 
 Front-Matter: `language` ist die längste Sprache, `languages` alle (nur bei
 mehr als einer), `speakers[].language`, `transcription.mixed_languages`.
 Füllwörter richten sich nach der Sprache der Person.
 
-Integrationstest: `cargo test --release --lib mixed -- --ignored --nocapture`
-mit `testdata/mixed-interview.wav`.
+**Stelle neu transkribieren** (#60, Editor, „Bearbeiten → Stelle neu
+transkribieren …“, ⇧⌘R, `RetranscribeDialog.svelte`): Die Ansicht nennt die
+Redebeiträge der Auswahl (`selectedTurns`: Zeitstempel bis zum Ende des
+Absatzes bzw. Kopfzeilen im Quelltext), `src/lib/document/retranscribe.ts`
+(rein) liefert Zeitraum (eigener Zeitstempel bis zum nächsten, der letzte
+bis `duration`), Wörter pro Beitrag und den neuen Body. Aufnahme über
+`player.locate` (wie die Wiedergabe), `prepare_audio`, ein Bereich an
+`transcribe_regions`, Ersetzungen des Profils, Text mit `renderTurnText`
+und Modus/Glossar/Lesehilfen aus `transcription`
+(`session.transcriptionSettings`). Eingesetzt per `replaceBody` (ein
+Undo-Schritt), `session.addLanguage` ergänzt `languages`. Nicht bei
+pseudonymisierten Fassungen, Importen ohne genaue Zeiten oder während
+einer anderen Transkription.
+
+Integrationstests: `cargo test --release --lib mixed -- --ignored --nocapture`
+mit `testdata/mixed-interview.wav`; kurze Stücke (5 und 10 s, deutsch und
+englisch, sichere Ergebnisse müssen stimmen):
+`cargo test --release --lib short_stretches -- --ignored --nocapture`.
 
 ## Sprechertrennung
 

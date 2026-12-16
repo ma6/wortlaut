@@ -15,6 +15,8 @@ import { suggestNames, type NameSuggestion } from "../names/detect";
 import { turnsFromBody } from "../names/turns";
 import { FrontMatter, type Meta, type OwnTerm } from "./frontmatter";
 import { withAdded, withMoved, withReplaced } from "./recent";
+import { withLanguage } from "./retranscribe";
+import type { Mode } from "../options";
 
 export const AUTOSAVE_MS = 800;
 const MAX_RECENT = 10;
@@ -161,6 +163,46 @@ export class DocumentSession {
 
   setOwnTerms(terms: OwnTerm[]): void {
     this.front.setField("pseudonyms", terms);
+    this.meta = this.front.meta();
+    this.changed();
+  }
+
+  /**
+   * What a passage needs to be transcribed again like the rest (#60): mode,
+   * glossary and reading aids from `transcription`; `timed` is false for
+   * imports without real times.
+   */
+  transcriptionSettings(): {
+    mode: Mode;
+    glossary: string[];
+    uncertainBelow: number | null;
+    pausesFrom: number | null;
+    timed: boolean;
+  } {
+    const get = (path: string[]) => this.front.get(["transcription", ...path]);
+    const glossary = get(["glossary"]);
+    const below = get(["reading_aids", "uncertain_below"]);
+    const pauses = get(["reading_aids", "pauses_from"]);
+    const timing = get(["timing"]);
+    return {
+      mode: get(["mode"]) === "smoothed" ? "smoothed" : "verbatim",
+      glossary: Array.isArray(glossary) ? glossary.filter((g): g is string => typeof g === "string") : [],
+      uncertainBelow: typeof below === "number" ? below : null,
+      pausesFrom: typeof pauses === "number" ? pauses : null,
+      timed: get(["imported_from"]) === undefined || timing === "exact",
+    };
+  }
+
+  /** A language spoken in the transcript now (#60): `languages` lists all. */
+  addLanguage(language: string): void {
+    const current = this.front.get(["languages"]);
+    const list = withLanguage(
+      Array.isArray(current) ? current.filter((l): l is string => typeof l === "string") : [],
+      this.meta.language,
+      language,
+    );
+    if (list.length < 2) return;
+    this.front.setField("languages", list);
     this.meta = this.front.meta();
     this.changed();
   }

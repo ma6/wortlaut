@@ -739,5 +739,22 @@
       "goTo": "Jump to “{word}”, {count} places",
       "goTo_one": "Jump to “{word}”, 1 place"
     }
+  },
+  "retranscribe": {
+    "title": "Transcribe Passage Again",
+    "open": "Transcribe passage again…",
+    "intro": "{count} turns in the selection:",
+    "intro_one": "1 turn at the cursor:",
+    "language": "Language of the passage",
+    "hint": "The text of these turns is replaced, the heads stay. Press ⌘Z to undo.",
+    "running": "Transcribing… {percent}",
+    "run": "Transcribe again",
+    "cancel": "Cancel",
+    "stop": "Stop transcribing",
+    "noTurn": "Put the cursor in a turn or select several, then try again.",
+    "noRecording": "Without the recording the passage cannot be transcribed again. Choose it when Wortlaut asks.",
+    "done": "Passage transcribed again in {language}.",
+    "unavailable": "This version cannot be transcribed again: it is pseudonymised or has no exact times.",
+    "busy": "Another transcription is running. Try again when it is done."
   }
 }

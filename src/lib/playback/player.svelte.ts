@@ -146,6 +146,18 @@ class Player {
     }
   }
 
+  /** The recording of the open transcript, asking once if needed (#60); null without. */
+  async locate(): Promise<string | null> {
+    const context = this.context;
+    if (!context) return null;
+    const path = await invoke<string | null>("find_recording", {
+      mdPath: context.mdPath,
+      source: context.source,
+      chosen: settings.recordings[context.mdPath] ?? null,
+    });
+    return path ?? (await this.choose(context));
+  }
+
   /** Finds the recording (asking once if needed) and sets the source. */
   private async load(): Promise<boolean> {
     const context = this.context;

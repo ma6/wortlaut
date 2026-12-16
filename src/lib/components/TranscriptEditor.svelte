@@ -23,6 +23,8 @@
   import { isPlaceholderName } from "$lib/names/turns";
   import type { NameSuggestion } from "$lib/names/detect";
   import ReviewBar from "./ReviewBar.svelte";
+  import RetranscribeDialog from "./RetranscribeDialog.svelte";
+  import { batch } from "$lib/import/batch.svelte";
   import ReviewList from "./ReviewList.svelte";
   import { Review, type ReviewAction } from "$lib/review/review.svelte";
   import { announce } from "$lib/announcer.svelte";
@@ -104,6 +106,20 @@
     }
     if (!text) return;
     if (!review.start(text, parseTimestamp(session.meta.duration ?? ""))) note(t("review.none"));
+  }
+
+  // Transcribing a passage again in another language (#60).
+  let retranscribe: RetranscribeDialog | undefined = $state();
+  const retranscribable = $derived(!session.meta.pseudonymized && session.transcriptionSettings().timed);
+
+  /** Edit › Transcribe Passage Again… (#60). */
+  export function openRetranscribe(): void {
+    if (!retranscribable) return note(t("retranscribe.unavailable"));
+    const p = importer.phase.name;
+    if (batch.running || p === "transcribing" || (importer.phase.name === "transcribed" && importer.phase.relanguage)) {
+      return note(t("retranscribe.busy"));
+    }
+    retranscribe?.open();
   }
 
   /** Menu "Edit" (#58). */
@@ -217,6 +233,9 @@
         title={t("review.startHint")}
         onclick={toggleReview}>{t("review.start")}</button
       >
+      {#if retranscribable}
+        <button class="button" type="button" onclick={openRetranscribe}>{t("retranscribe.open")}</button>
+      {/if}
       <button class="button" type="button" onclick={onpseudonymise}>{t("pseudonym.open")}</button>
       <button class="button" type="button" onclick={() => revealItemInDir(session.path)}>{revealLabel}</button>
       <button
@@ -397,6 +416,13 @@
   {/if}
   <PlayerBar />
   <ExportDialog bind:this={exportDialog} {session} />
+  <RetranscribeDialog
+    bind:this={retranscribe}
+    {session}
+    target={() => text}
+    model={rememberProfile?.options.model ?? settings.whisperModel}
+    replacements={rememberProfile?.options.replacements ?? []}
+  />
 </article>
 
 <style>

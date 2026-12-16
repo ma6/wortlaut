@@ -739,5 +739,22 @@
       "goTo": "Zu „{word}“ springen, {count} Stellen",
       "goTo_one": "Zu „{word}“ springen, 1 Stelle"
     }
+  },
+  "retranscribe": {
+    "title": "Stelle neu transkribieren",
+    "open": "Stelle neu transkribieren …",
+    "intro": "{count} Redebeiträge an der markierten Stelle:",
+    "intro_one": "1 Redebeitrag an der Schreibmarke:",
+    "language": "Sprache der Stelle",
+    "hint": "Der Text dieser Redebeiträge wird ersetzt, die Köpfe bleiben. Mit ⌘Z machst du es rückgängig.",
+    "running": "Wird transkribiert … {percent}",
+    "run": "Neu transkribieren",
+    "cancel": "Abbrechen",
+    "stop": "Transkription abbrechen",
+    "noTurn": "Setz die Schreibmarke in einen Redebeitrag oder markiere mehrere, dann versuch es noch einmal.",
+    "noRecording": "Ohne die Aufnahme lässt sich die Stelle nicht neu transkribieren. Wähle sie aus, wenn Wortlaut danach fragt.",
+    "done": "Stelle auf {language} neu transkribiert.",
+    "unavailable": "Diese Fassung lässt sich nicht neu transkribieren: Sie ist pseudonymisiert oder hat keine genauen Zeiten.",
+    "busy": "Gerade läuft eine andere Transkription. Versuch es, wenn sie fertig ist."
   }
 }

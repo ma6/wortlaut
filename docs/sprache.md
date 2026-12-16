@@ -149,7 +149,8 @@ auftauchen.
 | Eingabesprache | input language | die Sprache, die in der Aufnahme gesprochen wird |
 | Erkannte Sprache | detected language | die Eingabesprache, die die App selbst bestimmt hat |
 | Automatisch erkennen | detect automatically | die App bestimmt die Eingabesprache aus Stichproben der Aufnahme |
-| Gemischte Sprachen | mixed languages | Option: jede Person bekommt ihre eigene Eingabesprache |
+| Gemischte Sprachen | mixed languages | Option: jede Person bekommt ihre Eingabesprache, und die App erkennt Wechsel über die Zeit (ganzes Interview, einzelne Stellen) |
+| Stelle neu transkribieren | transcribe passage again | Editor: die Redebeiträge an der Schreibmarke oder in der Auswahl in einer gewählten Sprache erneut transkribieren |
 | Transkript importieren | import transcript | ein Transkript aus Google Meet, Zoom, Teams oder Text ins Wortlaut-Format bringen |
 | Text einfügen | paste text | ein Transkript als Text auf der Startseite einfügen |
 | Beitrag | turn | ein Absatz einer Person mit Zeitmarke |

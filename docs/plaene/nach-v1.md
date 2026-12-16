@@ -33,3 +33,15 @@ Reihenfolge“.
 - **#16:** Mehrere Dateien öffnen startet den Stapel: ein Profil, Ziel
   neben der Aufnahme oder in einem Ordner, Status pro Datei, Abbrechen,
   nie überschreiben. Benennen danach im Editor.
+
+## Überarbeiten und Sprachwechsel (2026-12-16)
+
+- **#58 Unsichere Stellen überarbeiten:** Die App sammelt alle `==…==`,
+  springt zur ersten und nach jeder Entscheidung zur nächsten; Liste nach
+  Wortlaut gruppiert, Anhören ab geschätzter Stelle.
+- **#59 Korrekturen ins Glossar:** „Alle ersetzen“ im Transkript, „Für
+  Profil … merken“ legt Glossar-Eintrag und Ersetzung `falsch → richtig`
+  an; Ersetzungen wirken nach jeder Transkription.
+- **#60 Sprachwechsel:** Gemischte Sprachen erkennen auch Wechsel über die
+  Zeit (Blöcke, unsichere Stück für Stück); im Editor „Stelle neu
+  transkribieren“.

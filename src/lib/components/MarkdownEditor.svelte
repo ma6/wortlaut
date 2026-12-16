@@ -131,6 +131,32 @@
     return found;
   }
 
+  /**
+   * The turns the selection touches, as indices (#60). A turn starts with
+   * its timestamp; everything up to the end of a paragraph belongs to the
+   * turn whose timestamp came last.
+   */
+  export function selectedTurns(): [number, number] | null {
+    return (
+      editor?.action((ctx) => {
+        const { state } = ctx.get(editorViewCtx);
+        const turnAt = (pos: number) => {
+          const resolved = state.doc.resolve(pos);
+          const end = resolved.depth > 0 ? resolved.end(1) : pos;
+          let count = 0;
+          state.doc.nodesBetween(0, end, (node) => {
+            if (node.type.name === "timestamp") count++;
+            return true;
+          });
+          return count - 1;
+        };
+        const { from, to } = state.selection;
+        const last = turnAt(to);
+        return last < 0 ? null : ([Math.max(0, turnAt(from)), last] as [number, number]);
+      }) ?? null
+    );
+  }
+
   /** Uncertain places for the review (#58). */
   export function reviewSpans(duration: number | null): ReviewSpan[] {
     return editor?.action((ctx) => docSpans(ctx.get(editorViewCtx).state.doc, duration)) ?? [];
