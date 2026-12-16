@@ -103,6 +103,10 @@
       "label": "Glossary",
       "hint": "Technical terms, product names and other names to spell right. One per line."
     },
+    "replacements": {
+      "label": "Replacements",
+      "hint": "One rule per line: wrong → right. Applies after every transcription. When reviewing, you can remember a correction here."
+    },
     "aids": {
       "label": "Reading aids",
       "uncertain": "Mark uncertain words",

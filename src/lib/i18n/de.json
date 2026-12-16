@@ -103,6 +103,10 @@
       "label": "Glossar",
       "hint": "Fachbegriffe, Produkt- und Eigennamen, die richtig geschrieben werden sollen. Einer pro Zeile."
     },
+    "replacements": {
+      "label": "Ersetzungen",
+      "hint": "Eine Regel pro Zeile: falsch → richtig. Gilt nach jeder Transkription. Beim Überarbeiten kannst du Korrekturen hier merken."
+    },
     "aids": {
       "label": "Lesehilfen",
       "uncertain": "Unsichere Stellen markieren",

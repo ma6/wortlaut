@@ -2,6 +2,7 @@
 // profiles (#13) store exactly this structure.
 
 import type { ExportFormat } from "./export/subtitles";
+import type { Replacement } from "./transcribe/replace";
 
 /** Verbatim keeps filler words, smoothed leaves them out of the export (#10). */
 export type Mode = "verbatim" | "smoothed";
@@ -11,6 +12,8 @@ export interface TranscriptionOptions {
   mode: Mode;
   /** Terms and product names whisper should spell right, one per entry. */
   glossary: string[];
+  /** Wrong → right, applied after every transcription (#59). */
+  replacements: Replacement[];
   /** Words below this probability are marked ==like this== (#11); null: off. */
   uncertainBelow: number | null;
   /** Gaps from this many seconds on become [Pause 6 s] (#11); null: off. */
@@ -26,6 +29,7 @@ export interface TranscriptionOptions {
 export const DEFAULT_OPTIONS: TranscriptionOptions = {
   mode: "verbatim",
   glossary: [],
+  replacements: [],
   uncertainBelow: 0.5,
   pausesFrom: 3,
   pseudonymize: false,

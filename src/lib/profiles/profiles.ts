@@ -4,6 +4,7 @@
 import { DEFAULT_OPTIONS, MODES, type TranscriptionOptions } from "../options";
 import { EXPORT_FORMATS } from "../export/subtitles";
 import { ROLES, type Role } from "../export/people";
+import { validReplacements } from "../transcribe/replace";
 import type { WhisperModel } from "../settings.svelte";
 
 /** The profile created on first start; it can be changed, not deleted. */
@@ -73,6 +74,7 @@ export function validateProfile(raw: unknown, fallbackModel: WhisperModel): Prof
     glossary: Array.isArray(o.glossary)
       ? o.glossary.filter((g): g is string => isText(g, 200) && g.trim() !== "").slice(0, 500)
       : d.glossary,
+    replacements: validReplacements(o.replacements) ?? d.replacements,
     uncertainBelow:
       o.uncertainBelow === null ? null : inRange(o.uncertainBelow, 0.05, 0.95) ? o.uncertainBelow : d.uncertainBelow,
     pausesFrom: o.pausesFrom === null ? null : inRange(o.pausesFrom, 1, 60) ? Math.round(o.pausesFrom) : d.pausesFrom,
@@ -102,6 +104,7 @@ export function transcriptionOptions(o: ProfileOptions): TranscriptionOptions {
   return {
     mode: o.mode,
     glossary: [...o.glossary],
+    replacements: o.replacements.map((r) => ({ ...r })),
     uncertainBelow: o.uncertainBelow,
     pausesFrom: o.pausesFrom,
     pseudonymize: o.pseudonymize,

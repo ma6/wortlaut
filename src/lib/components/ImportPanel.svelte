@@ -443,7 +443,7 @@
         </select>
       </div>
       <details class="more-options">
-        <summary>{t("options.title")}{@render mark(["mode", "glossary", "uncertainBelow", "pausesFrom", "pseudonymize"])}</summary>
+        <summary>{t("options.title")}{@render mark(["mode", "glossary", "replacements", "uncertainBelow", "pausesFrom", "pseudonymize"])}</summary>
         <OptionsForm
           id="import-options"
           {changed}

@@ -4,6 +4,7 @@
   import { t } from "$lib/i18n/index.svelte";
   import { DEFAULT_OPTIONS, MODES, parseGlossary, type TranscriptionOptions } from "$lib/options";
   import { EXPORT_FORMATS } from "$lib/export/subtitles";
+  import { formatReplacements, parseReplacements } from "$lib/transcribe/replace";
 
   interface Props {
     options: TranscriptionOptions;
@@ -58,6 +59,21 @@
       onchange={(e) => onchange({ glossary: parseGlossary(e.currentTarget.value) })}
     ></textarea>
     <p class="field__hint" id="{id}-glossary-hint">{t("options.glossary.hint")}</p>
+  </div>
+
+  <div class="field">
+    <label class="field__label" for="{id}-replacements"
+      >{t("options.replacements.label")}{@render mark(["replacements"])}</label
+    >
+    <textarea
+      id="{id}-replacements"
+      rows="3"
+      spellcheck="false"
+      aria-describedby="{id}-replacements-hint"
+      value={formatReplacements(options.replacements)}
+      onchange={(e) => onchange({ replacements: parseReplacements(e.currentTarget.value) })}
+    ></textarea>
+    <p class="field__hint" id="{id}-replacements-hint">{t("options.replacements.hint")}</p>
   </div>
 
   <fieldset class="field">

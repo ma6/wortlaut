@@ -33,6 +33,7 @@ describe("validateProfile", () => {
         options: {
           mode: "loud",
           glossary: ["Wortlaut", 3, "", "Figma"],
+          replacements: [{ from: "Kann Bann", to: "Kanban" }, { from: 3 }],
           uncertainBelow: 7,
           pausesFrom: null,
           language: "Deutsch",
@@ -48,6 +49,7 @@ describe("validateProfile", () => {
     expect(profile?.options).toEqual({
       ...defaultProfileOptions("large-v3-turbo"),
       glossary: ["Wortlaut", "Figma"],
+      replacements: [{ from: "Kann Bann", to: "Kanban" }],
       pausesFrom: null,
       roles: ["observer", null],
       moderator: "Søren",
