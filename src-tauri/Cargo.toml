@@ -1,6 +1,6 @@
 [package]
 name = "wortlaut"
-version = "0.5.0"
+version = "0.5.1"
 description = "Transkribiert UX-Interviews lokal als Markdown"
 authors = ["Martin Gude"]
 license = "MIT"
