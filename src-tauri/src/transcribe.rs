@@ -317,6 +317,68 @@ pub async fn detect_language_in<R: Runtime>(
     .unwrap_or_else(|e| Err(TranscribeError::Failed(e.to_string())))
 }
 
+pub const DETECT_PROGRESS_EVENT: &str = "transcribe://detect-progress";
+
+/// Detects the language of each stretch on its own (#60): where in the
+/// interview the language changes. Model and WAV are loaded once. Emits
+/// `transcribe://detect-progress`; cancelled like `transcribe`.
+pub async fn detect_languages_in<R: Runtime>(
+    app: &AppHandle<R>,
+    wav_path: PathBuf,
+    chunks: Vec<(f64, f64)>,
+    model: String,
+    allowed: Vec<String>,
+) -> Result<Vec<Detection>, TranscribeError> {
+    let model_path = installed_model_path(app, &model)?;
+    let cancel = Arc::new(AtomicBool::new(false));
+    {
+        let state = app.state::<TranscribeState>();
+        let mut running = state.running.lock().expect("lock");
+        if running.is_some() {
+            return Err(TranscribeError::AlreadyRunning);
+        }
+        *running = Some(cancel.clone());
+    }
+
+    let worker_app = app.clone();
+    let worker_cancel = cancel.clone();
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        let ctx = cached_context(&worker_app, &model, &model_path)?;
+        let samples = read_wav(&wav_path)?;
+        let mut state = ctx
+            .create_state()
+            .map_err(|e| TranscribeError::Failed(e.to_string()))?;
+        let mut detections = Vec::with_capacity(chunks.len());
+        for (i, (start, end)) in chunks.iter().enumerate() {
+            if worker_cancel.load(Ordering::Relaxed) {
+                return Err(TranscribeError::Cancelled);
+            }
+            let range = sample_range(*start, *end, samples.len());
+            detections.push(if range.is_empty() {
+                combine(&[], &allowed)
+            } else {
+                detect_with(&mut state, &samples[range], &allowed)?
+            });
+            let _ = worker_app.emit(
+                DETECT_PROGRESS_EVENT,
+                ProgressEvent {
+                    ratio: (i + 1) as f64 / chunks.len().max(1) as f64,
+                },
+            );
+        }
+        Ok(detections)
+    })
+    .await
+    .unwrap_or_else(|e| Err(TranscribeError::Failed(e.to_string())));
+
+    app.state::<TranscribeState>()
+        .running
+        .lock()
+        .expect("lock")
+        .take();
+    result
+}
+
 // --- Language detection ----------------------------------------------------
 
 /// All language codes whisper knows, e.g. "en", "de", "yue".
@@ -375,6 +437,16 @@ pub fn detect(
 ) -> Result<Detection, TranscribeError> {
     let failed = |e: whisper_rs::WhisperError| TranscribeError::Failed(e.to_string());
     let mut state = ctx.create_state().map_err(failed)?;
+    detect_with(&mut state, samples, allowed)
+}
+
+/// Like `detect`, with a state that is reused for many stretches.
+fn detect_with(
+    state: &mut whisper_rs::WhisperState,
+    samples: &[f32],
+    allowed: &[String],
+) -> Result<Detection, TranscribeError> {
+    let failed = |e: whisper_rs::WhisperError| TranscribeError::Failed(e.to_string());
     let threads = thread_count() as usize;
 
     let windows = sample_windows(samples.len(), SAMPLE_RATE as usize);

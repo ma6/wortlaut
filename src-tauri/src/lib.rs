@@ -303,6 +303,18 @@ async fn detect_language_in(
     transcribe::detect_language_in(&app, wav_path, ranges, model, allowed).await
 }
 
+/// Detects the language of each stretch on its own (#60).
+#[tauri::command]
+async fn detect_languages_in(
+    app: AppHandle,
+    wav_path: std::path::PathBuf,
+    chunks: Vec<(f64, f64)>,
+    model: String,
+    allowed: Vec<String>,
+) -> Result<Vec<transcribe::Detection>, transcribe::TranscribeError> {
+    transcribe::detect_languages_in(&app, wav_path, chunks, model, allowed).await
+}
+
 /// All language codes whisper can recognise.
 #[tauri::command]
 fn whisper_languages() -> Vec<&'static str> {
@@ -583,6 +595,7 @@ pub fn run() {
             speaker_sample,
             detect_language,
             detect_language_in,
+            detect_languages_in,
             transcribe_regions,
             whisper_languages,
             supported_extensions,
