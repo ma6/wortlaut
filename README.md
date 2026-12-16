@@ -68,6 +68,8 @@ If a transcription is running or a transcript is not saved yet, Wortlaut
 asks first. **What’s New** opens the release notes.
 
 **Settings → Updates** turns the check at launch off and has **Check Now**.
+When a new version is found there, **Install** closes Settings and installs
+it from the main window, which asks first as above.
 Wortlaut must be in a folder you may write to, such as Applications; if it
 runs straight from the `.dmg`, drag it to Applications first. Versions
 before 0.4.0 do not update themselves: install 0.4.0 once by hand.

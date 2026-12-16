@@ -1,15 +1,17 @@
 <script lang="ts">
   // Settings › Updates (#56): check at launch, the installed version and a
-  // check by hand. Installing happens in the main window's sidebar.
+  // check by hand. "Install" hands over to the main window (#69): only it
+  // knows about running and unsaved work and asks before the restart.
   import { onMount } from "svelte";
   import { getVersion } from "@tauri-apps/api/app";
   import { isTauri } from "@tauri-apps/api/core";
   import { emitTo } from "@tauri-apps/api/event";
+  import { getCurrentWindow } from "@tauri-apps/api/window";
   import { openUrl } from "@tauri-apps/plugin-opener";
   import { t } from "$lib/i18n/index.svelte";
   import { RELEASES_URL } from "$lib/links";
   import { setSetting, settings } from "$lib/settings.svelte";
-  import { UPDATE_FOUND, updater } from "$lib/update/updater.svelte";
+  import { UPDATE_FOUND, UPDATE_INSTALL, updater } from "$lib/update/updater.svelte";
 
   let version = $state("");
   onMount(() => {
@@ -22,12 +24,20 @@
     if (updater.phase.name === "available" && isTauri()) await emitTo("main", UPDATE_FOUND);
   }
 
+  /** The main window comes to the front and installs; settings close. */
+  async function install() {
+    if (!isTauri()) return;
+    await emitTo("main", UPDATE_INSTALL);
+    await getCurrentWindow().close();
+  }
+
   function openNotes(event: MouseEvent) {
     event.preventDefault();
     void openUrl(RELEASES_URL);
   }
 
   const phase = $derived(updater.phase);
+  const installable = $derived(phase.name === "available" || (phase.name === "failed" && phase.version !== null));
   const result = $derived.by(() => {
     switch (phase.name) {
       case "checking":
@@ -37,7 +47,7 @@
       case "available":
       case "downloading":
       case "ready":
-        return `${t("update.available", { version: phase.version })}. ${t("update.installHint")}`;
+        return `${t("update.available", { version: phase.version })}.`;
       case "failed":
         return phase.version === null ? phase.message : t("update.available", { version: phase.version });
       default:
@@ -77,6 +87,9 @@
     </div>
     <div class="result">
       <p role="status">{result}</p>
+      {#if installable}
+        <button class="button" type="button" onclick={() => void install()}>{t("update.install")}</button>
+      {/if}
       {#if updater.version}
         <a href={RELEASES_URL} title={t("about.opensInBrowser")} onclick={openNotes}>{t("update.notes")}</a>
       {/if}
@@ -122,6 +135,7 @@
   .result {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--space-1) var(--space-3);
   }
 

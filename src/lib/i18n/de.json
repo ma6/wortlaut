@@ -684,7 +684,6 @@
     "checking": "Suche nach Updates …",
     "upToDate": "Wortlaut ist aktuell.",
     "available": "Version {version} ist verfügbar",
-    "installHint": "Du installierst sie über die Seitenleiste im Hauptfenster.",
     "install": "Installieren",
     "notes": "Neuerungen",
     "downloading": "Version {version} wird geladen … {percent}",

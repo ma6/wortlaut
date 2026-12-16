@@ -11,6 +11,8 @@ import { t } from "../i18n/index.svelte";
 
 /** Sent to the main window when a check by hand in the settings found one. */
 export const UPDATE_FOUND = "update://found";
+/** Sent to the main window by "Install" in the settings (#69). */
+export const UPDATE_INSTALL = "update://install";
 
 export type UpdatePhase =
   | { name: "idle" }
@@ -90,6 +92,15 @@ export class Updater {
       console.warn("update check failed", error);
       this.phase = quiet ? { name: "idle" } : { name: "failed", version: null, message: t("update.error.check") };
     }
+  }
+
+  /**
+   * "Install" in the settings (#69): the main window may not know the update
+   * yet (no check at launch), so it looks first, then installs as usual.
+   */
+  async installRequested(): Promise<void> {
+    if (!this.update) await this.check(true);
+    await this.install();
   }
 
   /** Downloads, installs and restarts; asks first if work would be lost. */

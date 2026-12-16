@@ -2,6 +2,7 @@
   import { onMount, tick } from "svelte";
   import { isTauri, invoke } from "@tauri-apps/api/core";
   import { listen } from "@tauri-apps/api/event";
+  import { getCurrentWindow } from "@tauri-apps/api/window";
   import { open as openDialog } from "@tauri-apps/plugin-dialog";
   import { i18n, t } from "$lib/i18n/index.svelte";
   import { announce } from "$lib/announcer.svelte";
@@ -26,7 +27,7 @@
   import { formatPercent } from "$lib/format";
   import { player, type PlaybackAction } from "$lib/playback/player.svelte";
   import type { ReviewAction } from "$lib/review/review.svelte";
-  import { UPDATE_FOUND, updater } from "$lib/update/updater.svelte";
+  import { UPDATE_FOUND, UPDATE_INSTALL, updater } from "$lib/update/updater.svelte";
 
   onMount(() => {
     if (!isTauri()) return;
@@ -62,11 +63,21 @@
       listen("menu://import-transcript", () => void chooseTranscript()),
       listen("menu://pseudonymise", () => openReview()),
       listen(UPDATE_FOUND, () => void updater.check(true)),
+      listen(UPDATE_INSTALL, () => void installFromSettings()),
       modelStore.init(),
       batch.init(),
     ];
     return () => cleanups.forEach((c) => void c.then((stop) => stop()));
   });
+
+  /** "Install" in the settings (#69): question and progress show here. */
+  async function installFromSettings(): Promise<void> {
+    const win = getCurrentWindow();
+    await win.unminimize().catch(() => {});
+    await win.show().catch(() => {});
+    await win.setFocus().catch(() => {});
+    await updater.installRequested();
+  }
 
   // Updates (#56): asked once per launch, not in development. A restart
   // must not lose work: running and unsaved work is asked about first.

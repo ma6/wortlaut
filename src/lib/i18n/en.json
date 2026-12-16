@@ -684,7 +684,6 @@
     "checking": "Checking for updates…",
     "upToDate": "Wortlaut is up to date.",
     "available": "Version {version} is available",
-    "installHint": "Install it from the sidebar of the main window.",
     "install": "Install",
     "notes": "What’s New",
     "downloading": "Downloading version {version}… {percent}",

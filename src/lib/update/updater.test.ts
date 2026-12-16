@@ -117,3 +117,34 @@ describe("failureMessage", () => {
     expect(failureMessage(new Error("connection reset"))).toBe(t("update.error.other"));
   });
 });
+
+describe("Updater.installRequested (#69)", () => {
+  it("looks for the update first when the main window does not know it", async () => {
+    const update = handle("0.5.4");
+    const check = vi.fn(async () => update);
+    const { updater, deps } = setup({ check });
+    await updater.installRequested();
+    expect(check).toHaveBeenCalledTimes(1);
+    expect(update.installed).toBe(true);
+    expect(deps.relaunch).toHaveBeenCalled();
+  });
+
+  it("uses a known update and still asks about running work", async () => {
+    const update = handle("0.5.4");
+    const check = vi.fn(async () => update);
+    const { updater, deps } = setup({ check, confirm: vi.fn(async () => false) });
+    await updater.check(true);
+    updater.busy = () => "running";
+    await updater.installRequested();
+    expect(check).toHaveBeenCalledTimes(1);
+    expect(deps.confirm).toHaveBeenCalledWith("running");
+    expect(update.installed).toBe(false);
+  });
+
+  it("does nothing when there is no update", async () => {
+    const { updater, deps } = setup();
+    await updater.installRequested();
+    expect(deps.relaunch).not.toHaveBeenCalled();
+    expect(updater.phase).toEqual({ name: "idle" });
+  });
+});
