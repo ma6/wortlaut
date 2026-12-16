@@ -124,6 +124,7 @@ auftauchen.
 | Weitere Optionen | more options | aufklappbarer Bereich vor dem Transkribieren |
 | Darstellung | appearance / view | Bereich der Einstellungen (Farbschema, Sprache, Schrift, Zoom) und Menü für die Ansicht des Transkripts |
 | Farbschema | colour scheme | System, Hell oder Dunkel |
+| Weitere Aktionen | more actions | Button „…“ in der Leiste des Editors mit seltenen Aktionen |
 | Details | details | Seitenleiste im Editor: Titel, Aufnahme, Interview, Personen; Menü „Details einblenden“ |
 | Formatiert | formatted | Ansicht des Texts im Editor mit Formatierung |
 | Quelltext | source | Ansicht des Texts als Markdown, ohne Front-Matter; Menü „Quelltext anzeigen“ |

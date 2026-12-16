@@ -221,7 +221,8 @@ languages** before you transcribe (it is also part of a profile):
   transcribed again. Passages detected in another language keep theirs.
   **Cancel** keeps the language as it was.
 - **A passage missed?** In the editor, put the cursor in a turn or select
-  several, then choose **Edit → Transcribe Passage Again…** (⇧⌘R) and the
+  several, then choose **Edit → Transcribe Passage Again…** (⇧⌘R, also
+  under **…** at the top of the editor) and the
   language. Wortlaut transcribes these turns again from the recording (each
   runs to the next timestamp) and replaces their text; the heads stay, and
   ⌘Z undoes it. This also works for transcripts made without **Mixed
@@ -267,6 +268,9 @@ entry takes it off the list; the file stays where it is.
 
 - Correct the text directly. Formatting works with shortcuts and Markdown
   (`**bold**`, `*italic*`); there is no toolbar.
+- The bar at the top has the view, **Review**, **Details** and a **…**
+  button with the rarer actions: transcribe a passage again, save a
+  pseudonymised version, and show the file in the Finder.
 - Switch between **Formatted** and **Source** at the top, or with ⌘/
   (**View → Show Source**). Source shows the transcript text as plain
   Markdown; title and people stay in the details.
@@ -358,8 +362,9 @@ original recordings and keep working with the pseudonymised version.
 
 ## Pseudonymising
 
-To pass a transcript on without real names, click **Pseudonymised
-version…** in the editor (or **File → Save Pseudonymised Version…**). If you
+To pass a transcript on without real names, choose **Pseudonymised
+version…** from the **…** button at the top of the editor (or **File → Save
+Pseudonymised Version…**). If you
 turned on **Offer a pseudonymised version** under **More options**, this
 opens right after the first save.
 

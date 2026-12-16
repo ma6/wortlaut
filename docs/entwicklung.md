@@ -450,6 +450,11 @@ Milkdown (`MarkdownEditor.svelte`), ohne Werkzeugleiste, rechts die
 Seitenleiste „Details“ (Titel, Aufnahme, Interview, Personen). Beide scrollen
 für sich. Die `.md` ist immer die maßgebliche Fassung.
 
+- **Leiste (#61):** Ansicht, „Überarbeiten“, „…“ und „Details“. „…“
+  („Weitere Aktionen“) öffnet ein natives Menü (`Menu.new`/`popup` aus
+  `@tauri-apps/api/menu`) unter dem Button: Stelle neu transkribieren
+  (nur wenn möglich), Pseudonymisierte Fassung, Im Finder zeigen. Alle drei
+  stehen auch im App-Menü.
 - **Details (#41, #52):** `detailsOpen` in `settings.json` blendet sie ein und
   aus, per Button in der Leiste oben oder „Darstellung → Details
   einblenden“ (`CheckMenuItem`, `menu://details`). Den Haken hält das

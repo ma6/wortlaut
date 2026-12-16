@@ -492,7 +492,8 @@
       "label": "Text view",
       "formatted": "Formatted",
       "source": "Source"
-    }
+    },
+    "more": "More actions"
   },
   "about": {
     "title": "About Wortlaut",

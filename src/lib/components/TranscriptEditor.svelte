@@ -3,6 +3,9 @@
   // interview, people) in a sidebar on the right (#41). Changes are saved on
   // their own; the .md file stays what counts.
   import { revealItemInDir } from "@tauri-apps/plugin-opener";
+  import { isTauri } from "@tauri-apps/api/core";
+  import { LogicalPosition } from "@tauri-apps/api/dpi";
+  import { Menu } from "@tauri-apps/api/menu";
   import { i18n, t } from "$lib/i18n/index.svelte";
   import { EDITOR_VIEWS, setSetting, settings } from "$lib/settings.svelte";
   import { formatPercent } from "$lib/format";
@@ -122,6 +125,22 @@
     retranscribe?.open();
   }
 
+  // Rare actions behind "…" (#61): a native menu, so keyboard, VoiceOver and
+  // light/dark come from the system. The app menu has all of them too.
+  let moreButton: HTMLButtonElement | undefined = $state();
+
+  async function openMore(): Promise<void> {
+    if (!isTauri() || !moreButton) return;
+    const items = [
+      ...(retranscribable ? [{ id: "retranscribe", text: t("retranscribe.open"), action: openRetranscribe }] : []),
+      { id: "pseudonymise", text: t("pseudonym.open"), action: onpseudonymise },
+      { id: "reveal", text: revealLabel, action: () => void revealItemInDir(session.path) },
+    ];
+    const menu = await Menu.new({ items });
+    const box = moreButton.getBoundingClientRect();
+    await menu.popup(new LogicalPosition(box.left, box.bottom + 4));
+  }
+
   /** Menu "Edit" (#58). */
   export function reviewAction(action: ReviewAction): void {
     if (action === "toggle") return toggleReview();
@@ -233,11 +252,15 @@
         title={t("review.startHint")}
         onclick={toggleReview}>{t("review.start")}</button
       >
-      {#if retranscribable}
-        <button class="button" type="button" onclick={openRetranscribe}>{t("retranscribe.open")}</button>
-      {/if}
-      <button class="button" type="button" onclick={onpseudonymise}>{t("pseudonym.open")}</button>
-      <button class="button" type="button" onclick={() => revealItemInDir(session.path)}>{revealLabel}</button>
+      <button
+        bind:this={moreButton}
+        class="button more"
+        type="button"
+        aria-haspopup="menu"
+        aria-label={t("editor.more")}
+        title={t("editor.more")}
+        onclick={() => void openMore()}>…</button
+      >
       <button
         class="button toggle"
         class:toggle--on={settings.detailsOpen}
@@ -572,6 +595,10 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
+  }
+
+  .more {
+    min-width: 2.25rem;
   }
 
   .toggle--on {
