@@ -14,7 +14,7 @@ import { defaultPeople, type Person, type Role } from "../export/people";
 import { DEFAULT_OPTIONS, type TranscriptionOptions } from "../options";
 import { buildPrompt } from "../transcribe/prompt";
 import { numbered, transcribeAndSeparate, type MixedResult } from "../transcribe/pipeline";
-import { applyReplacements } from "../transcribe/replace";
+import { cleanTranscript } from "../transcribe/clean";
 import { changedRegions, mainLanguage, regionsOverTime, replaceSegments } from "../transcribe/regions";
 import { EMPTY_INTERVIEW, recordingDate, type Interview } from "../export/interview";
 import { errorMessage, extensionOf, fileName, toImportError } from "./text";
@@ -467,13 +467,13 @@ class Importer {
     announce(t("people.relanguaging", { percent: formatPercent(0, i18n.locale) }));
     try {
       const { mode, glossary } = p.choices;
-      const part = applyReplacements(
+      const part = cleanTranscript(
         await invoke<Transcript>("transcribe_regions", {
           wavPath: p.audio.wavPath,
           regions: changed.map((r) => ({ ...r, prompt: buildPrompt(mode, glossary, r.language) })),
           model: p.transcript.model,
         }),
-        p.choices.replacements ?? [],
+        { replacements: p.choices.replacements ?? [], locale: i18n.locale },
       );
       if (this.phase.name !== "transcribed") return;
       const segments = replaceSegments(this.phase.transcript.segments, changed, part.segments);

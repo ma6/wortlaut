@@ -758,5 +758,14 @@
     "done": "Stelle auf {language} neu transkribiert.",
     "unavailable": "Diese Fassung lässt sich nicht neu transkribieren: Sie ist pseudonymisiert oder hat keine genauen Zeiten.",
     "busy": "Gerade läuft eine andere Transkription. Versuch es, wenn sie fertig ist."
+  },
+  "marks": {
+    "laugh": "lacht",
+    "sigh": "seufzt",
+    "cough": "hustet",
+    "noise": "Geräusch",
+    "inaudible": "unverständlich",
+    "crosstalk": "überlappend",
+    "redacted": "anonymisiert"
   }
 }

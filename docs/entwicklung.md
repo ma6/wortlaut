@@ -189,9 +189,20 @@ dauert das einige Minuten.
   `OptionsForm`, eine Regel pro Zeile `falsch → richtig`).
   `src/lib/transcribe/replace.ts`: `applyReplacements` ersetzt nach jeder
   Transkription Wortfolgen (ohne Groß/Klein, ganze Wörter, Satzzeichen nur
-  außen) durch ein Wort mit Wahrscheinlichkeit 1, also ohne Markierung;
-  aufgerufen in `transcribeAndSeparate` und beim Neu-Transkribieren einer
-  Person. `replaceInMarkdown` ersetzt im offenen Transkript (nicht in den
+  außen) durch ein Wort mit Wahrscheinlichkeit 1, also ohne Markierung.
+- **Nachbearbeitung der Spracherkennung:** `src/lib/transcribe/clean.ts`,
+  `cleanTranscript` läuft nach jeder Transkription (`pipeline.ts` zweimal,
+  Sprache einer Person neu, „Stelle neu transkribieren“): erfundene Sätze
+  (#73) → Marken (#71) → Ersetzungen (#59).
+  - **Erfundenes (#73):** Whisper hat aus Untertiteln gelernt und schreibt
+    in Stille deren Abspann. Ganze Segmente, die auf `CREDITS` passen
+    („Untertitel im Auftrag des ZDF“, Amara.org, „Copyright WDR …“), fallen
+    weg; `Transcript.removed` zählt sie, das Front-Matter schreibt
+    `transcription.removed_phrases`. Video-Schlüsse (`ENDINGS`: „Vielen Dank
+    fürs Zuschauen“, „Thank you.“) sagen Menschen auch, deshalb nur bei
+    `noSpeechProbability ≥ 0.6` und dann nur als unsicher (Wahrscheinlichkeit
+    0), damit das Überarbeiten sie findet. Ein Satz, der die Worte nur
+    enthält, bleibt. `replaceInMarkdown` ersetzt im offenen Transkript (nicht in den
   Köpfen, `==…==` drumherum fällt weg).
 - **Lesehilfen (#11):** `src/lib/export/turntext.ts` setzt jeden
   Redebeitrag aus seinen Wörtern zusammen. Wörter unter der Schwelle

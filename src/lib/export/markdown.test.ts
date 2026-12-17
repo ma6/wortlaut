@@ -206,6 +206,12 @@ describe("mixed languages (#27)", () => {
     const meta = FrontMatter.parse(md).meta();
     expect(meta).toMatchObject({ profile: "Onboarding", profileId: "onboarding-2" });
   });
+
+  it("counts the sentences made up in silence that were dropped (#73)", () => {
+    const front = (t: Transcript) => parse(renderMarkdown(input(defaultPeople(merged), { transcript: t })).split("---")[1]);
+    expect(front({ ...transcript, removed: 2 }).transcription.removed_phrases).toBe(2);
+    expect(front(transcript).transcription.removed_phrases).toBeUndefined();
+  });
 });
 
 describe("speakers", () => {

@@ -23,7 +23,8 @@
   import { player } from "$lib/playback/player.svelte";
   import { settings } from "$lib/settings.svelte";
   import { buildPrompt } from "$lib/transcribe/prompt";
-  import { applyReplacements, type Replacement } from "$lib/transcribe/replace";
+  import type { Replacement } from "$lib/transcribe/replace";
+  import { cleanTranscript } from "$lib/transcribe/clean";
   import { toTranscribeError, transcribeErrorMessage } from "$lib/transcribe/text";
   import type { Transcript, TranscribeProgress } from "$lib/transcribe/types";
 
@@ -82,13 +83,13 @@
       wav = prepared.wavPath;
       const aids = session.transcriptionSettings();
       const prompt = buildPrompt(aids.mode, aids.glossary, language);
-      const transcript = applyReplacements(
+      const transcript = cleanTranscript(
         await invoke<Transcript>("transcribe_regions", {
           wavPath: wav,
           regions: [{ ...range, language, prompt }],
           model: used,
         }),
-        replacements,
+        { replacements, locale: i18n.locale },
       );
       const words: Token[] = transcript.segments.flatMap((s) =>
         s.words.length > 0 ? s.words : [{ text: s.text.trim(), start: s.start, end: s.end, probability: 1 }],

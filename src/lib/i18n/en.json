@@ -758,5 +758,14 @@
     "done": "Passage transcribed again in {language}.",
     "unavailable": "This version cannot be transcribed again: it is pseudonymised or has no exact times.",
     "busy": "Another transcription is running. Try again when it is done."
+  },
+  "marks": {
+    "laugh": "laughs",
+    "sigh": "sighs",
+    "cough": "coughs",
+    "noise": "noise",
+    "inaudible": "inaudible",
+    "crosstalk": "crosstalk",
+    "redacted": "redacted"
   }
 }

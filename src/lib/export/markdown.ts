@@ -105,6 +105,7 @@ export function renderMarkdown(input: ExportInput): string {
         ...(Object.keys(readingAids).length > 0 ? { reading_aids: readingAids } : {}),
         ...(withSpeakers ? { diarization: DIARIZATION } : {}),
         ...(input.options.mixedLanguages ? { mixed_languages: true } : {}),
+        ...(transcript.removed ? { removed_phrases: transcript.removed } : {}),
         app: `Wortlaut ${input.appVersion}`,
         created: input.created,
       };

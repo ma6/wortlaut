@@ -9,7 +9,9 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { Detection, Diarization, Merged, Options, Transcript } from "./types";
 import { toTranscribeError } from "./text";
-import { applyReplacements, type Replacement } from "./replace";
+import type { Replacement } from "./replace";
+import { cleanTranscript } from "./clean";
+import { i18n } from "../i18n/index.svelte";
 import {
   blocksFor,
   chunkDetections,
@@ -96,10 +98,10 @@ export async function transcribeAndSeparate(request: PipelineRequest): Promise<P
       }
     }
     const options = await request.options();
-    const transcript = applyReplacements(
-      await invoke<Transcript>("transcribe", { wavPath: request.wavPath, options }),
-      request.replacements ?? [],
-    );
+    const transcript = cleanTranscript(await invoke<Transcript>("transcribe", { wavPath: request.wavPath, options }), {
+      replacements: request.replacements ?? [],
+      locale: i18n.locale,
+    });
     request.onTranscribed?.();
     const diarization = await diarizing;
     // Cancelled while waiting for the speakers: the transcript is dropped too.
@@ -173,10 +175,10 @@ async function transcribeMixed(
   const languageOf = new Map(numbered(speakerLanguages));
   const regions = regionsOverTime(diarization.segments, languageOf, chunks, detections, duration, fallback, mixed.allowed);
 
-  const transcript = applyReplacements(
-    await transcribeRegions(request.wavPath, regions, options.model, mixed.prompt),
-    request.replacements ?? [],
-  );
+  const transcript = cleanTranscript(await transcribeRegions(request.wavPath, regions, options.model, mixed.prompt), {
+    replacements: request.replacements ?? [],
+    locale: i18n.locale,
+  });
   request.onTranscribed?.();
   const merged = await invoke<Merged>("merge_transcript", { transcript, diarization });
   return {

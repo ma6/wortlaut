@@ -31,6 +31,8 @@ export interface Transcript {
   language: string | null;
   durationSeconds: number;
   segments: Segment[];
+  /** Sentences whisper made up in silence that were dropped (#73); app side only. */
+  removed?: number;
 }
 
 export type TranscribeErrorCode = "modelMissing" | "unreadableAudio" | "alreadyRunning" | "cancelled" | "failed";

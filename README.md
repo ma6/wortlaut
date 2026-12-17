@@ -463,6 +463,9 @@ Also meistens [Pause 4 s] schaue ich zuerst in die ==Wunschliste==.
   thresholds for uncertain words and pauses (left out when turned off).
 - `==word==` marks a word the recognition was unsure about; Obsidian and
   many editors show it highlighted. `[Pause 4 s]` is a silence.
+- `removed_phrases` under `transcription` counts sentences the recognition
+  made up in silence and Wortlaut left out (see
+  [Good to know](#good-to-know)); it is missing when there were none.
 - `role` is `moderator`, `participant` or `observer`, and is left out if you
   don't set one.
 - An [imported transcript](#importing-an-existing-transcript) has
@@ -513,6 +516,14 @@ the same name: they become one in the transcript.
 that is not on your list, Wortlaut offers to add it. If people speak
 different languages, see
 [Interviews in more than one language](#interviews-in-more-than-one-language).
+
+**Sentences nobody said?** In silence, the recognition sometimes writes
+the credits of the subtitles it learnt from, such as "Untertitel im Auftrag
+des ZDF" or "Subtitles by the Amara.org community". Wortlaut leaves these
+out and counts them under `removed_phrases`. Endings like "Thank you for
+watching" or "Vielen Dank fürs Zuschauen" may be real, so Wortlaut only
+marks them as uncertain, and only where the recognition heard no speech;
+[reviewing](#reviewing-uncertain-words) takes you there.
 
 **Which languages?** Interviews can be in any language Whisper supports
 (about 100). The app itself is in English and German. It follows your
