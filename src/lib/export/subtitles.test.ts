@@ -14,6 +14,8 @@ const body = [
 describe("subtitles", () => {
   it("reads turns as plain text", () => {
     expect(plainText("==äh== *so* \\*wirklich\\* [Pause 6 s] ja")).toBe("äh so *wirklich* ja");
+    // Work notes stay out (#72), marks stay in (#71).
+    expect(plainText("Ja <!-- reinhören --> genau [lacht].")).toBe("Ja genau [lacht].");
     expect(turnBlocks(body)).toEqual([
       { start: 0, speaker: "Søren", text: "Hallo, wie geht's? Ich bin Søren und moderiere heute." },
       { start: 10, speaker: "A*B", text: "Gut." },

@@ -37,6 +37,8 @@
   import { parseGlossary } from "$lib/options";
   import { withReplacement } from "$lib/transcribe/replace";
   import { MARKS, markLabel, markText } from "$lib/transcribe/marks";
+  import { notesIn } from "$lib/document/annotate";
+  import NoteDialog from "./NoteDialog.svelte";
 
   let { session, onpseudonymise }: { session: DocumentSession; onpseudonymise: () => void } = $props();
 
@@ -171,9 +173,54 @@
     await menu.popup(at ? new LogicalPosition(at.x, at.y) : undefined);
   }
 
+  // Work notes (#72): listed in the details, added and changed in a dialog.
+  let body = $state("");
+  $effect(() => {
+    body = session.currentBody();
+  });
+  const notes = $derived(notesIn(body));
+  let noteDialog: NoteDialog | undefined = $state();
+  /** Index of the note being changed; null for a new one. */
+  let editingNote: number | null = null;
+
+  function addNote(): void {
+    if (!text) return;
+    editingNote = null;
+    noteDialog?.open();
+  }
+
+  function editNote(index: number): void {
+    const span = text?.noteSpans()[index];
+    if (!span) return;
+    editingNote = index;
+    noteDialog?.open(span.text);
+  }
+
+  function saveNote(value: string | null): void {
+    if (!text) return;
+    if (editingNote === null) {
+      if (value) text.insertNote(value);
+      announce(t("notes.added"));
+      return;
+    }
+    const span = text.noteSpans()[editingNote];
+    if (!span) return;
+    text.setNote(span, value);
+    announce(value === null ? t("notes.deleted") : t("notes.saved"));
+  }
+
+  /** Jumps to a note from the list. */
+  function showNote(index: number): void {
+    const span = text?.noteSpans()[index];
+    if (!span || !text) return;
+    void text.showSpan(span);
+    if (!review.active) setTimeout(() => !review.active && void text?.showSpan(null), 1500);
+  }
+
   /** Edit › Insert Mark… and Add Note… (#71, #72). */
   export function annotate(kind: string): void {
     if (kind === "mark") void insertMark();
+    else if (kind === "note") addNote();
   }
 
   /** Menu "Edit" (#58). */
@@ -187,6 +234,7 @@
   }
 
   function onBodyChange(md: string): void {
+    body = md;
     session.onBodyChange(md);
     review.refresh();
   }
@@ -364,6 +412,7 @@
               onchange={onBodyChange}
               onrename={(from, to) => session.renameByName(from, to)}
               onplay={session.meta.pseudonymized ? undefined : (seconds) => void player.playFrom(seconds)}
+              onnote={editNote}
             />
           {/if}
         </div>
@@ -460,6 +509,23 @@
           </ul>
         </section>
       {/if}
+
+      <section class="notes" aria-labelledby="doc-notes-title">
+        <h2 id="doc-notes-title">{t("notes.title")}{notes.length > 0 ? ` (${notes.length})` : ""}</h2>
+        <p class="text-secondary small">{notes.length > 0 ? t("notes.intro") : t("notes.none")}</p>
+        {#if notes.length > 0}
+          <ul class="notes__list">
+            {#each notes as note, i (i + note.text)}
+              <li class="note-item">
+                <button class="note-item__text" type="button" title={t("notes.show")} onclick={() => showNote(i)}>
+                  {note.text}
+                </button>
+                <button class="button" type="button" onclick={() => editNote(i)}>{t("notes.edit")}</button>
+              </li>
+            {/each}
+          </ul>
+        {/if}
+      </section>
     </aside>
   </div>
 
@@ -474,6 +540,7 @@
   {/if}
   <PlayerBar />
   <ExportDialog bind:this={exportDialog} {session} />
+  <NoteDialog bind:this={noteDialog} onsave={saveNote} />
   <RetranscribeDialog
     bind:this={retranscribe}
     {session}
@@ -687,5 +754,50 @@
   .person input,
   .person select {
     width: 100%;
+  }
+
+  .notes {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .notes h2 {
+    margin: 0;
+  }
+
+  .notes p {
+    margin: 0;
+  }
+
+  .notes__list {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .note-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  /* The text itself jumps to the note. */
+  .note-item__text {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  .note-item__text:hover {
+    color: var(--accent-ink);
   }
 </style>

@@ -35,12 +35,18 @@ export function splitText(value: string): MdNode[] {
   return out;
 }
 
+/** An inline `<!-- note -->` (#72); other HTML stays HTML. */
+const INLINE_COMMENT = /^<!--([\s\S]*?)-->$/;
+
 function transform(node: MdNode): void {
   if (!node.children) return;
   // Code keeps its text as it is.
   if (node.type === "inlineCode" || node.type === "code") return;
+  const inline = node.type === "paragraph" || node.type === "heading" || node.type === "strong" || node.type === "emphasis";
   node.children = node.children.flatMap((child) => {
     if (child.type === "text" && typeof child.value === "string") return splitText(child.value);
+    const comment = inline && child.type === "html" ? INLINE_COMMENT.exec(child.value ?? "") : null;
+    if (comment) return [{ type: "comment", value: comment[1].trim() }];
     transform(child);
     return [child];
   });
@@ -63,6 +69,7 @@ export const remarkTranscript = $remark("remarkTranscript", () =>
         timestamp: bracketed,
         pause: bracketed,
         note: bracketed,
+        comment: Object.assign((node: MdNode) => `<!-- ${node.value ?? ""} -->`, { peek: () => "<" }),
         uncertain(
           node: MdNode,
           _parent: unknown,
@@ -191,6 +198,38 @@ export const noteSchema = $nodeSchema("note", () => ({
   },
 }));
 
+/** `<!-- nochmal reinhören -->`: a work note (#72), invisible in other Markdown apps. */
+export const commentSchema = $nodeSchema("comment", () => ({
+  group: "inline",
+  inline: true,
+  atom: true,
+  selectable: true,
+  attrs: { value: { default: "", validate: "string" } },
+  toDOM: (node) => [
+    "span",
+    { class: "comment", "data-type": "comment", title: String(node.attrs.value) },
+    String(node.attrs.value),
+  ],
+  parseDOM: [
+    {
+      tag: 'span[data-type="comment"]',
+      getAttrs: (dom) => ({ value: (dom as HTMLElement).textContent ?? "" }),
+    },
+  ],
+  parseMarkdown: {
+    match: (node) => node.type === "comment",
+    runner: (state, node, type) => {
+      state.addNode(type, { value: node.value as string });
+    },
+  },
+  toMarkdown: {
+    match: (node) => node.type.name === "comment",
+    runner: (state, node) => {
+      state.addNode("comment", undefined, node.attrs.value as string);
+    },
+  },
+}));
+
 /** `==word==`: a word the recognition was unsure about (#11). */
 export const uncertainSchema = $markSchema("uncertain", () => ({
   parseDOM: [{ tag: "mark" }],
@@ -211,4 +250,11 @@ export const uncertainSchema = $markSchema("uncertain", () => ({
   },
 }));
 
-export const transcriptSyntax = [remarkTranscript, timestampSchema, pauseSchema, noteSchema, uncertainSchema].flat();
+export const transcriptSyntax = [
+  remarkTranscript,
+  timestampSchema,
+  pauseSchema,
+  noteSchema,
+  commentSchema,
+  uncertainSchema,
+].flat();

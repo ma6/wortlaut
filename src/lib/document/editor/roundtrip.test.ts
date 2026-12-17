@@ -49,6 +49,9 @@ const bodies = {
     "**P08** [01:02:05]",
     "#onboarding ist [laughs] wichtig, auch #checkout und [unverständlich].",
     "",
+    "**P09** [01:02:06]",
+    "Also <!-- nochmal reinhören --> das war **wichtig <!-- Begriff klären -->** für uns.",
+    "",
   ].join("\n"),
 };
 
@@ -110,5 +113,15 @@ describe("marks (#71)", () => {
     expect(classes).toContain("[lacht] note note--mark");
     expect(classes).toContain("[laughs] note note--mark");
     expect(classes).toContain("[Firma] note");
+  });
+});
+
+describe("work notes (#72)", () => {
+  it("shows a note as one unit with its text", async () => {
+    const editor = await make(bodies.special, true);
+    const notes = editor.action((ctx) =>
+      [...ctx.get(editorViewCtx).dom.querySelectorAll('[data-type="comment"]')].map((el) => el.textContent),
+    );
+    expect(notes).toEqual(["nochmal reinhören", "Begriff klären"]);
   });
 });

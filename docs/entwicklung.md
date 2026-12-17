@@ -558,6 +558,20 @@ für sich. Die `.md` ist immer die maßgebliche Fassung.
   `normalizeMarks` (`clean.ts`) macht aus Whispers `(lacht)`, `[LAUGHTER]`,
   `*seufzt*` (auch über bis zu vier Wörter) eine Marke mit
   Wahrscheinlichkeit 1. TXT und Untertitel behalten Marken.
+- **Notizen (#72):** im Markdown `<!-- Text -->` mitten im Turn-Text.
+  `remarkTranscript` macht aus inline-`html`-Knoten, die nur ein Kommentar
+  sind, den Knoten `comment` (atom, Darstellung als Etikett); andere HTML
+  bleibt HTML. `src/lib/document/annotate.ts`: `noteText` (eine Zeile, `--`
+  wird `–`, damit der Kommentar nicht früh endet), `notesIn`,
+  `withoutNotes`, `notePlace`: nie in eine Kopfzeile und nie an den
+  Zeilenanfang (eine Zeile mit `<!--` am Anfang wäre in CommonMark ein
+  HTML-Block und zerrisse den Absatz), sondern hinter das erste Wort.
+  Bearbeiten › „Notiz hinzufügen …“ (⇧⌘K, `annotate:note`) öffnet
+  `NoteDialog.svelte`; Doppelklick auf eine Notiz (`onnote`) ebenso zum
+  Ändern oder Löschen. Beide Editoren haben `insertNote`, `noteSpans`,
+  `setNote`; die Liste in den Details liest `notesIn` aus dem Text und
+  springt über `showSpan`. `plainText` (TXT, SRT, VTT) und `pseudonymise`
+  lassen Notizen weg, `textsForModel` liest sie nicht.
 - **Umbenennen** ändert das Front-Matter und alle Kopfzeilen
   `**Name** [hh:mm:ss]` als ein Schritt (`rename.ts`), also mit
   Rückgängig.

@@ -31,6 +31,8 @@ const STAMP_ONLY = /^\[(\d{2}:\d{2}:\d{2})\][ \t]*$/;
 /** Markdown of a turn as plain text. */
 export function plainText(markdown: string): string {
   return markdown
+    // Work notes are for reviewing, not for readers (#72).
+    .replace(/<!--[\s\S]*?-->/g, " ")
     .replace(/\[[Pp]ause [^\]\n]+\]/g, " ")
     .replace(/==([^=\n]+)==/g, "$1")
     .replace(/(\*\*|__)(.+?)\1/g, "$2")

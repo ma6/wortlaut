@@ -4,6 +4,7 @@
 
 import type { Role } from "../export/people";
 import { FrontMatter, type OwnTerm } from "../document/frontmatter";
+import { withoutNotes } from "../document/annotate";
 import type { NameSuggestion, Hint } from "../names/detect";
 
 export type Source = "speaker" | "introduction" | "model" | "own";
@@ -229,7 +230,7 @@ export function findOccurrences(body: string, terms: readonly Term[]): Occurrenc
 
 /** Texts for the name recognition model: sentences of the body, grouped. */
 export function textsForModel(body: string, maxChars = 300): string[] {
-  const lines = body
+  const lines = withoutNotes(body)
     .replace(HEAD, "")
     .split(/\n+/)
     .map((l) => l.trim())
@@ -311,5 +312,6 @@ export function pseudonymise(input: PseudonymiseInput): string {
     else if (kept.length !== glossary.length) front.setIn(["transcription", "glossary"], kept);
   }
   front.setField("pseudonymized", true);
-  return front.compose(body);
+  // Work notes may name people and are not for others (#72).
+  return front.compose(withoutNotes(body));
 }

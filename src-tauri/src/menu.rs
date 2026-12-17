@@ -39,6 +39,7 @@ pub const REVIEW_LISTEN_ID: &str = "review:listen";
 pub const RETRANSCRIBE_ID: &str = "retranscribe";
 /// Transcription marks (#71) and work notes (#72), sent as `menu://annotate`.
 pub const INSERT_MARK_ID: &str = "annotate:mark";
+pub const ADD_NOTE_ID: &str = "annotate:note";
 /// Shows the transcript text as Markdown source (#42).
 pub const SOURCE_ID: &str = "source";
 /// Menu items whose check mark the main window keeps in step.
@@ -92,6 +93,7 @@ pub struct Labels {
     pub review_listen: &'static str,
     pub retranscribe: &'static str,
     pub insert_mark: &'static str,
+    pub add_note: &'static str,
     pub view: &'static str,
     pub zoom_in: &'static str,
     pub zoom_out: &'static str,
@@ -147,6 +149,7 @@ pub fn labels(lang: Lang) -> Labels {
             review_listen: "Unsichere Stelle anhören",
             retranscribe: "Stelle neu transkribieren\u{202f}…",
             insert_mark: "Marke einfügen\u{202f}…",
+            add_note: "Notiz hinzufügen\u{202f}…",
             view: "Darstellung",
             zoom_in: "Vergrößern",
             zoom_out: "Verkleinern",
@@ -191,6 +194,7 @@ pub fn labels(lang: Lang) -> Labels {
             review_listen: "Listen to Uncertain Word",
             retranscribe: "Transcribe Passage Again…",
             insert_mark: "Insert Mark…",
+            add_note: "Add Note…",
             view: "View",
             zoom_in: "Zoom In",
             zoom_out: "Zoom Out",
@@ -255,6 +259,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
             &MenuItem::with_id(app, RETRANSCRIBE_ID, l.retranscribe, true, Some("Shift+CmdOrCtrl+R"))?,
             &PredefinedMenuItem::separator(app)?,
             &MenuItem::with_id(app, INSERT_MARK_ID, l.insert_mark, true, Some("Shift+CmdOrCtrl+M"))?,
+            &MenuItem::with_id(app, ADD_NOTE_ID, l.add_note, true, Some("Shift+CmdOrCtrl+K"))?,
         ],
     )?;
 
@@ -437,7 +442,7 @@ mod tests {
         // An ellipsis signals that a further step follows (Dessau writing rule).
         for lang in [Lang::De, Lang::En] {
             let l = labels(lang);
-            for label in [l.settings, l.open, l.import_transcript, l.pseudonymise, l.export, l.retranscribe, l.insert_mark] {
+            for label in [l.settings, l.open, l.import_transcript, l.pseudonymise, l.export, l.retranscribe, l.insert_mark, l.add_note] {
                 assert!(label.ends_with('…'), "{label}");
                 // Narrow no-break space, never a plain one (#54).
                 assert!(!label.ends_with(" …"), "{label}");

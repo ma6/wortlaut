@@ -24,7 +24,7 @@
   import type { ReviewSpan } from "$lib/review/review";
   import { $prose as prose } from "@milkdown/kit/utils";
   import { settings } from "$lib/settings.svelte";
-  import { spaced } from "$lib/document/annotate";
+  import { notePlace, noteText, spaced } from "$lib/document/annotate";
 
   interface Props {
     /** The markdown body (without front matter) to start with. */
@@ -38,9 +38,27 @@
     onrename?: (from: string, to: string) => void;
     /** A timestamp was clicked (#25), in seconds. */
     onplay?: (seconds: number) => void;
+    /** A work note was double-clicked (#72): its index among all notes. */
+    onnote?: (index: number) => void;
   }
 
-  let { markdown, lang, label, onchange, onrename, onplay }: Props = $props();
+  let { markdown, lang, label, onchange, onrename, onplay, onnote }: Props = $props();
+
+  /** Double-clicking a work note opens it for editing (#72). */
+  const editNoteOnDoubleClick = new Plugin({
+    props: {
+      handleDoubleClickOn(view, _pos, node, nodePos) {
+        if (node.type.name !== "comment") return false;
+        let index = -1;
+        view.state.doc.descendants((n, p) => {
+          if (n.type.name === "comment" && p <= nodePos) index++;
+          return true;
+        });
+        if (index >= 0) onnote?.(index);
+        return true;
+      },
+    },
+  });
 
   /** Clicking a timestamp plays the recording from there (#25). */
   const playOnClick = new Plugin({
@@ -76,6 +94,7 @@
       .use(transcriptSyntax)
       .use(prose(() => speakerPlugin({ replacing: () => replacing, onrename: (a, b) => onrename?.(a, b) })))
       .use(prose(() => playOnClick))
+      .use(prose(() => editNoteOnDoubleClick))
       .use(prose(() => reviewPlugin()))
       .create()
       .then((created) => {
@@ -231,6 +250,72 @@
     });
   }
 
+  /** Work notes (#72), in text order. */
+  export function noteSpans(): ReviewSpan[] {
+    const spans: ReviewSpan[] = [];
+    editor?.action((ctx) => {
+      ctx.get(editorViewCtx).state.doc.descendants((node, pos) => {
+        if (node.type.name === "comment") {
+          spans.push({ from: pos, to: pos + node.nodeSize, text: String(node.attrs.value), time: null });
+        }
+        return true;
+      });
+    });
+    return spans;
+  }
+
+  /**
+   * Adds a work note at the cursor (#72): never into a turn head and never
+   * at the start of a line (see `notePlace`).
+   */
+  export function insertNote(text: string): void {
+    const value = noteText(text);
+    if (!value) return;
+    editor?.action((ctx) => {
+      const view = ctx.get(editorViewCtx);
+      const { state } = view;
+      const cursor = state.selection.$head;
+      if (!cursor.parent.isTextblock) return;
+      const start = cursor.start();
+      const leaf = (node: { type: { name: string } }) => (node.type.name === "hardbreak" ? "\n" : "\uFFFC");
+      const block = state.doc.textBetween(start, cursor.end(), "", leaf);
+      let hasStamp = false;
+      cursor.parent.forEach((child) => {
+        if (child.type.name === "timestamp") hasStamp = true;
+      });
+      const at = start + notePlace(block, cursor.pos - start, (line, index) => hasStamp && index === 0);
+      const before = state.doc.textBetween(Math.max(start, at - 1), at, "", leaf);
+      const after = state.doc.textBetween(at, Math.min(cursor.end(), at + 1), "", leaf);
+      const around = spaced(before, after, "x");
+      const nodes = [
+        ...(around.startsWith(" ") ? [state.schema.text(" ")] : []),
+        state.schema.nodes.comment.create({ value }),
+        ...(around.endsWith(" ") ? [state.schema.text(" ")] : []),
+      ];
+      const tr = state.tr.insert(at, nodes);
+      const end = at + nodes.reduce((n, x) => n + x.nodeSize, 0);
+      view.dispatch(tr.setSelection(TextSelection.create(tr.doc, end)).scrollIntoView());
+      view.focus();
+    });
+  }
+
+  /** Changes a work note, or removes it with `null`, as one undo step. */
+  export function setNote(span: ReviewSpan, text: string | null): void {
+    editor?.action((ctx) => {
+      const view = ctx.get(editorViewCtx);
+      const { state } = view;
+      if (state.doc.nodeAt(span.from)?.type.name !== "comment") return;
+      const value = text === null ? "" : noteText(text);
+      if (value) {
+        view.dispatch(state.tr.setNodeMarkup(span.from, undefined, { value }));
+        return;
+      }
+      // The space before the note goes with it.
+      const from = state.doc.textBetween(Math.max(0, span.from - 1), span.from) === " " ? span.from - 1 : span.from;
+      view.dispatch(state.tr.delete(from, span.to));
+    });
+  }
+
   /** Where the cursor is on screen, for a menu next to it. */
   export function caretPoint(): { x: number; y: number } | null {
     return (
@@ -287,6 +372,25 @@
 
   .editor :global(.note) {
     color: var(--text-secondary);
+  }
+
+  /* Work notes (#72): a small label in the text, not part of what was said. */
+  .editor :global(.comment) {
+    display: inline-block;
+    max-width: 18em;
+    overflow: hidden;
+    padding: 0 0.4em;
+    border: var(--border-width) solid var(--separator);
+    border-radius: var(--radius-sm);
+    background: var(--surface-sunken);
+    color: var(--text-secondary);
+    font-family: var(--font-ui);
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-tight);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: baseline;
+    cursor: default;
   }
 
   /* Transcription marks (#71): one unit, quieter than the words. */

@@ -115,6 +115,15 @@ describe("pseudonymise", () => {
     expect(meta.pseudonyms()).toEqual([]);
   });
 
+  it("leaves out work notes, which may name people (#72)", () => {
+    const withNote = original.replace("Wie war", "Wie war <!-- Jonas fragen --> ");
+    expect(withNote).toContain("<!--");
+    const { terms, occurrences } = prepare();
+    const out = pseudonymise({ original: withNote, terms, accepted: occurrences, labels });
+    expect(out).not.toContain("<!--");
+    expect(out).not.toContain("Jonas fragen");
+  });
+
   it("drops the address, title and channel of a video (#19)", () => {
     const fromLink = original
       .replace("title: Interview mit Łucja Wiśniewska", "title: Talk about onboarding")

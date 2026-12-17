@@ -13,7 +13,7 @@
   import { timestampAtCaret } from "$lib/playback/time";
   import { uncertainSpans, type ReviewSpan } from "$lib/review/review";
   import { turnSpans, turnsBetween } from "$lib/document/retranscribe";
-  import { spaced } from "$lib/document/annotate";
+  import { commentOf, notePlace, notesIn, noteText, spaced } from "$lib/document/annotate";
 
   interface Props {
     /** The markdown body (without front matter) to start with. */
@@ -187,6 +187,30 @@
     if (!area) return;
     const { selectionStart: from, selectionEnd: to, value } = area;
     edit(from, to, spaced(value.slice(Math.max(0, from - 1), from), value.slice(to, to + 1), `[${label}]`));
+  }
+
+  const HEAD = /^(?:\*\*.+?\*\* )?\[\d{2}:\d{2}:\d{2}\][ \t]*$/;
+
+  /** Work notes (#72), in text order. */
+  export function noteSpans(): ReviewSpan[] {
+    return area ? notesIn(area.value).map((n) => ({ ...n, time: null })) : [];
+  }
+
+  /** Adds a work note at the caret, never in a head or at the start of a line (#72). */
+  export function insertNote(text: string): void {
+    if (!area || !noteText(text)) return;
+    const { value } = area;
+    const at = notePlace(value, area.selectionEnd, (line) => HEAD.test(line));
+    edit(at, at, spaced(value.slice(Math.max(0, at - 1), at), value.slice(at, at + 1), commentOf(text)));
+  }
+
+  /** Changes a work note, or removes it with `null`. */
+  export function setNote(span: ReviewSpan, text: string | null): void {
+    if (!area) return;
+    const value = text === null ? "" : noteText(text);
+    if (value) return edit(span.from, span.to, commentOf(value));
+    const from = area.value[span.from - 1] === " " ? span.from - 1 : span.from;
+    edit(from, span.to, "");
   }
 
   /** Where the caret is on screen, for a menu next to it. */

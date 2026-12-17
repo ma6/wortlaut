@@ -310,6 +310,13 @@ entry takes it off the list; the file stays where it is.
   stay in plain text and subtitles.
 - Tags like `#onboarding` that you type yourself stay as they are, also at
   the start of a line.
+- **Notes** are for you while reviewing, such as “listen again” or “check
+  this term”: **Edit → Add Note…** (⇧⌘K) puts one at the cursor. It shows
+  as a small label in the text; double-click it to change or delete it.
+  **Details** list all notes: click one to jump there. In the file a note
+  is an HTML comment (`<!-- listen again -->`), so Obsidian and other
+  Markdown apps don't show it. Plain text, subtitles and the pseudonymised
+  version leave notes out.
 
 ## Reviewing uncertain words
 
@@ -353,7 +360,8 @@ plain text (TXT), next to the transcript and with the same name:
 
 Subtitles have at most two lines of about 42 characters; the speaker's
 name starts each turn (`Name: …` in SRT, a voice tag in WebVTT). Wortlaut
-asks before it replaces a file.
+asks before it replaces a file. Marks like `[laughs]` stay in, notes are
+left out.
 
 ## Listening to the recording
 

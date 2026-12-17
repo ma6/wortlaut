@@ -767,5 +767,20 @@
     "inaudible": "unverständlich",
     "crosstalk": "überlappend",
     "redacted": "anonymisiert"
+  },
+  "notes": {
+    "title": "Notizen",
+    "intro": "Notizen fürs Überarbeiten. In anderen Markdown-Programmen sind sie unsichtbar, in Text, Untertiteln und der pseudonymisierten Fassung fehlen sie.",
+    "none": "Keine Notizen. Notiz hinzufügen mit ⇧⌘K.",
+    "add": "Notiz hinzufügen",
+    "edit": "Notiz bearbeiten",
+    "label": "Notiz",
+    "save": "Sichern",
+    "delete": "Löschen",
+    "cancel": "Abbrechen",
+    "show": "Zeigen",
+    "added": "Notiz hinzugefügt.",
+    "saved": "Notiz gesichert.",
+    "deleted": "Notiz gelöscht."
   }
 }

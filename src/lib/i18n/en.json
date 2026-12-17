@@ -767,5 +767,20 @@
     "inaudible": "inaudible",
     "crosstalk": "crosstalk",
     "redacted": "redacted"
+  },
+  "notes": {
+    "title": "Notes",
+    "intro": "Notes for reviewing. Other Markdown apps don’t show them, and plain text, subtitles and the pseudonymised version leave them out.",
+    "none": "No notes. Add one with ⇧⌘K.",
+    "add": "Add Note",
+    "edit": "Edit Note",
+    "label": "Note",
+    "save": "Save",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "show": "Show",
+    "added": "Note added.",
+    "saved": "Note saved.",
+    "deleted": "Note deleted."
   }
 }
