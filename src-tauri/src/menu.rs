@@ -37,6 +37,8 @@ pub const REVIEW_KEEP_ID: &str = "review:accept";
 pub const REVIEW_LISTEN_ID: &str = "review:listen";
 /// Transcribes the turns at the cursor again in another language (#60).
 pub const RETRANSCRIBE_ID: &str = "retranscribe";
+/// Transcription marks (#71) and work notes (#72), sent as `menu://annotate`.
+pub const INSERT_MARK_ID: &str = "annotate:mark";
 /// Shows the transcript text as Markdown source (#42).
 pub const SOURCE_ID: &str = "source";
 /// Menu items whose check mark the main window keeps in step.
@@ -89,6 +91,7 @@ pub struct Labels {
     pub review_keep: &'static str,
     pub review_listen: &'static str,
     pub retranscribe: &'static str,
+    pub insert_mark: &'static str,
     pub view: &'static str,
     pub zoom_in: &'static str,
     pub zoom_out: &'static str,
@@ -143,6 +146,7 @@ pub fn labels(lang: Lang) -> Labels {
             review_keep: "Wort behalten",
             review_listen: "Unsichere Stelle anhören",
             retranscribe: "Stelle neu transkribieren\u{202f}…",
+            insert_mark: "Marke einfügen\u{202f}…",
             view: "Darstellung",
             zoom_in: "Vergrößern",
             zoom_out: "Verkleinern",
@@ -186,6 +190,7 @@ pub fn labels(lang: Lang) -> Labels {
             review_keep: "Keep Word",
             review_listen: "Listen to Uncertain Word",
             retranscribe: "Transcribe Passage Again…",
+            insert_mark: "Insert Mark…",
             view: "View",
             zoom_in: "Zoom In",
             zoom_out: "Zoom Out",
@@ -248,6 +253,8 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
             &MenuItem::with_id(app, REVIEW_LISTEN_ID, l.review_listen, true, Some("Alt+CmdOrCtrl+L"))?,
             &PredefinedMenuItem::separator(app)?,
             &MenuItem::with_id(app, RETRANSCRIBE_ID, l.retranscribe, true, Some("Shift+CmdOrCtrl+R"))?,
+            &PredefinedMenuItem::separator(app)?,
+            &MenuItem::with_id(app, INSERT_MARK_ID, l.insert_mark, true, Some("Shift+CmdOrCtrl+M"))?,
         ],
     )?;
 
@@ -430,7 +437,7 @@ mod tests {
         // An ellipsis signals that a further step follows (Dessau writing rule).
         for lang in [Lang::De, Lang::En] {
             let l = labels(lang);
-            for label in [l.settings, l.open, l.import_transcript, l.pseudonymise, l.export, l.retranscribe] {
+            for label in [l.settings, l.open, l.import_transcript, l.pseudonymise, l.export, l.retranscribe, l.insert_mark] {
                 assert!(label.ends_with('…'), "{label}");
                 // Narrow no-break space, never a plain one (#54).
                 assert!(!label.ends_with(" …"), "{label}");

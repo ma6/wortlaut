@@ -52,6 +52,9 @@
       listen<ReviewAction>("menu://review", (event) => {
         if (view === "editor") editor?.reviewAction(event.payload);
       }),
+      listen<string>("menu://annotate", (event) => {
+        if (view === "editor") editor?.annotate(event.payload);
+      }),
       listen("menu://retranscribe", () => {
         if (view === "editor") editor?.openRetranscribe();
       }),

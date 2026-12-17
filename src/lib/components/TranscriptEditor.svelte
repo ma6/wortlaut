@@ -36,6 +36,7 @@
   import { profileOf, rememberTarget } from "$lib/profiles/profiles";
   import { parseGlossary } from "$lib/options";
   import { withReplacement } from "$lib/transcribe/replace";
+  import { MARKS, markLabel, markText } from "$lib/transcribe/marks";
 
   let { session, onpseudonymise }: { session: DocumentSession; onpseudonymise: () => void } = $props();
 
@@ -150,6 +151,29 @@
     const menu = await Menu.new({ items });
     const box = moreButton.getBoundingClientRect();
     await menu.popup(new LogicalPosition(box.left, box.bottom + 4));
+  }
+
+  /**
+   * Edit › Insert Mark… (#71): a native menu at the cursor with the fixed
+   * marks, in the language of the interface.
+   */
+  async function insertMark(): Promise<void> {
+    if (!isTauri() || !text) return;
+    const editor = text;
+    const locale = i18n.locale;
+    const items = MARKS.map((mark) => ({
+      id: `mark-${mark}`,
+      text: markText(mark, locale),
+      action: () => editor.insertMark(markLabel(mark, locale)),
+    }));
+    const menu = await Menu.new({ items });
+    const at = await editor.caretPoint();
+    await menu.popup(at ? new LogicalPosition(at.x, at.y) : undefined);
+  }
+
+  /** Edit › Insert Mark… and Add Note… (#71, #72). */
+  export function annotate(kind: string): void {
+    if (kind === "mark") void insertMark();
   }
 
   /** Menu "Edit" (#58). */

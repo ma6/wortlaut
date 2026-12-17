@@ -543,7 +543,21 @@ für sich. Die `.md` ist immer die maßgebliche Fassung.
   Zeilenumbruch direkt davor nicht zum Leerzeichen wird (remark hält eine
   Zeile, die mit `[` beginnt, sonst für eine mögliche Linkdefinition).
   `==unsicher==` ist eine Markierung. Die Round-trip-Tests in
-  `roundtrip.test.ts` laufen mit `happy-dom`.
+  `roundtrip.test.ts` laufen mit `happy-dom`. `configureTranscript(ctx)`
+  gehört in `.config()` jedes Transkript-Editors: Milkdowns eigener
+  `text`-Handler schlägt remark-Erweiterungen, deshalb wird er umhüllt,
+  damit `#tag` am Zeilenanfang nicht zu `\#tag` wird.
+- **Marken (#71):** `src/lib/transcribe/marks.ts`, feste Liste `MARKS`
+  (`laugh` … `redacted`), Texte in `marks.*` der i18n-Dateien, geschrieben
+  in der Oberflächensprache (`markText`), erkannt in beiden (`markOf`), nie
+  übersetzt. Im Editor ein `note`-Knoten mit Klasse `note--mark`.
+  Bearbeiten › „Marke einfügen …“ (⇧⌘M, `annotate:mark` → `menu://annotate`)
+  öffnet ein natives Popup an der Cursorstelle (`caretPoint`, im Quelltext
+  über die Kopie hinter dem Textfeld), `insertMark` setzt sie mit den
+  nötigen Leerzeichen (`spaced` in `src/lib/document/annotate.ts`).
+  `normalizeMarks` (`clean.ts`) macht aus Whispers `(lacht)`, `[LAUGHTER]`,
+  `*seufzt*` (auch über bis zu vier Wörter) eine Marke mit
+  Wahrscheinlichkeit 1. TXT und Untertitel behalten Marken.
 - **Umbenennen** ändert das Front-Matter und alle Kopfzeilen
   `**Name** [hh:mm:ss]` als ein Schritt (`rename.ts`), also mit
   Rückgängig.

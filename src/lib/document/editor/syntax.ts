@@ -4,6 +4,9 @@
 // escape the brackets (`\[00:12:34]`) when a block is written again.
 
 import { $markSchema, $nodeSchema, $remark } from "@milkdown/kit/utils";
+import { remarkStringifyOptionsCtx } from "@milkdown/kit/core";
+import type { Ctx } from "@milkdown/kit/ctx";
+import { markOf } from "../../transcribe/marks";
 
 interface MdNode {
   type: string;
@@ -74,6 +77,30 @@ export const remarkTranscript = $remark("remarkTranscript", () =>
   },
 );
 
+type TextHandler = (node: MdNode, parent: unknown, state: unknown, info: unknown) => string;
+
+/**
+ * For `.config()` of every editor of transcripts: `#tag` at the start of a
+ * line is no heading (that needs a space), so it stays as typed instead of
+ * becoming `\#tag` (#71). Milkdown's own text handler wins over remark
+ * extensions, so this wraps it.
+ */
+export function configureTranscript(ctx: Ctx): void {
+  ctx.update(remarkStringifyOptionsCtx, (options) => {
+    const handlers = (options.handlers ?? {}) as Record<string, TextHandler>;
+    const text = handlers.text;
+    if (!text) return options;
+    return {
+      ...options,
+      handlers: {
+        ...handlers,
+        text: (node: MdNode, parent: unknown, state: unknown, info: unknown) =>
+          text(node, parent, state, info).replace(/(^|\n)\\#(?=[^\s#\\])/g, "$1#"),
+      },
+    } as typeof options;
+  });
+}
+
 /** `[00:12:34]`: one unit in the editor, written back as it was. */
 export const timestampSchema = $nodeSchema("timestamp", () => ({
   group: "inline",
@@ -138,7 +165,12 @@ export const noteSchema = $nodeSchema("note", () => ({
   atom: true,
   selectable: true,
   attrs: { value: { default: "", validate: "string" } },
-  toDOM: (node) => ["span", { class: "note", "data-type": "note" }, `[${node.attrs.value}]`],
+  // A transcription mark (#71) looks a little different from a placeholder.
+  toDOM: (node) => [
+    "span",
+    { class: markOf(String(node.attrs.value)) ? "note note--mark" : "note", "data-type": "note" },
+    `[${node.attrs.value}]`,
+  ],
   parseDOM: [
     {
       tag: 'span[data-type="note"]',

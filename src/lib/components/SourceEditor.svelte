@@ -13,6 +13,7 @@
   import { timestampAtCaret } from "$lib/playback/time";
   import { uncertainSpans, type ReviewSpan } from "$lib/review/review";
   import { turnSpans, turnsBetween } from "$lib/document/retranscribe";
+  import { spaced } from "$lib/document/annotate";
 
   interface Props {
     /** The markdown body (without front matter) to start with. */
@@ -179,6 +180,25 @@
     )
       end++;
     edit(start, old.length - end, next.slice(start, next.length - end));
+  }
+
+  /** Puts a mark like `[lacht]` at the caret, as typing would (#71). */
+  export function insertMark(label: string): void {
+    if (!area) return;
+    const { selectionStart: from, selectionEnd: to, value } = area;
+    edit(from, to, spaced(value.slice(Math.max(0, from - 1), from), value.slice(to, to + 1), `[${label}]`));
+  }
+
+  /** Where the caret is on screen, for a menu next to it. */
+  export async function caretPoint(): Promise<{ x: number; y: number } | null> {
+    if (!area) return null;
+    const before = shown;
+    const at = area.selectionEnd;
+    shown = { text: area.value, span: { from: at, to: at, text: "", time: null } };
+    await tick();
+    const box = backdrop?.querySelector("mark")?.getBoundingClientRect();
+    shown = before;
+    return box ? { x: box.left, y: box.bottom + 4 } : null;
   }
 
   /** Renames a person in every turn head. */

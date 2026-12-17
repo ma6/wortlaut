@@ -8,7 +8,7 @@ import unnamed from "../../export/__snapshots__/unnamed.md?raw";
 import plain from "../../export/__snapshots__/plain.md?raw";
 import aids from "../../export/__snapshots__/aids.md?raw";
 import { splitDocument } from "../frontmatter";
-import { transcriptSyntax } from "./syntax";
+import { configureTranscript, transcriptSyntax } from "./syntax";
 import { renameSpeakerInDoc } from "./rename";
 
 async function make(markdown: string, preserve: boolean) {
@@ -17,6 +17,7 @@ async function make(markdown: string, preserve: boolean) {
       ctx.set(rootCtx, document.createElement("div"));
       ctx.set(defaultValueCtx, markdown);
       ctx.set(preserveSourceCtx, preserve);
+      configureTranscript(ctx);
     })
     .use(commonmark)
     .use(transcriptSyntax)
@@ -44,6 +45,9 @@ const bodies = {
     "",
     "**P07** [01:02:04]",
     "Ich arbeite bei [Firma] mit [Person A]. [lacht] Ein [Link](https://example.org) bleibt.",
+    "",
+    "**P08** [01:02:05]",
+    "#onboarding ist [laughs] wichtig, auch #checkout und [unverständlich].",
     "",
   ].join("\n"),
 };
@@ -93,5 +97,18 @@ describe("editing", () => {
     expect(out).toBe(body.replaceAll("**Søren Kühn** [", "**Søren K. \\[Moderation]** ["));
     // Mentions in running text stay as they are.
     expect(renameSpeakerInDoc(editor.action((ctx) => ctx.get(editorViewCtx).state), "nobody", "x")).toBeNull();
+  });
+});
+
+describe("marks (#71)", () => {
+  it("shows a known mark differently from a placeholder, in both languages", async () => {
+    const editor = await make(bodies.special, true);
+    const classes = editor.action((ctx) => {
+      const dom = ctx.get(editorViewCtx).dom;
+      return [...dom.querySelectorAll('[data-type="note"]')].map((el) => `${el.textContent} ${el.className}`);
+    });
+    expect(classes).toContain("[lacht] note note--mark");
+    expect(classes).toContain("[laughs] note note--mark");
+    expect(classes).toContain("[Firma] note");
   });
 });

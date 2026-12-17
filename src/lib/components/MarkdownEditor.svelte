@@ -10,7 +10,7 @@
   import { getMarkdown, replaceAll } from "@milkdown/kit/utils";
   import { Plugin, Selection, TextSelection } from "@milkdown/kit/prose/state";
   import { parseTimestamp } from "$lib/format";
-  import { transcriptSyntax } from "$lib/document/editor/syntax";
+  import { configureTranscript, transcriptSyntax } from "$lib/document/editor/syntax";
   import { renameSpeakerInDoc } from "$lib/document/editor/rename";
   import { speakerPlugin } from "$lib/document/editor/speakers";
   import {
@@ -24,6 +24,7 @@
   import type { ReviewSpan } from "$lib/review/review";
   import { $prose as prose } from "@milkdown/kit/utils";
   import { settings } from "$lib/settings.svelte";
+  import { spaced } from "$lib/document/annotate";
 
   interface Props {
     /** The markdown body (without front matter) to start with. */
@@ -64,6 +65,7 @@
         ctx.set(rootCtx, root);
         ctx.set(defaultValueCtx, markdown);
         ctx.set(preserveSourceCtx, true);
+        configureTranscript(ctx);
         ctx.get(listenerCtx).markdownUpdated((_ctx, next, prev) => {
           if (!replacing && next !== prev) onchange(next);
         });
@@ -206,6 +208,40 @@
     });
   }
 
+  /** Puts a mark like `[lacht]` at the cursor, as one unit (#71). */
+  export function insertMark(label: string): void {
+    editor?.action((ctx) => {
+      const view = ctx.get(editorViewCtx);
+      const { state } = view;
+      const { from, to } = state.selection;
+      const leaf = "\uFFFC";
+      const before = state.doc.textBetween(Math.max(0, from - 1), from, "\n", leaf);
+      const after = state.doc.textBetween(to, Math.min(state.doc.content.size, to + 1), "\n", leaf);
+      const around = spaced(before, after, "x");
+      const node = state.schema.nodes.note.create({ value: label });
+      const nodes = [
+        ...(around.startsWith(" ") ? [state.schema.text(" ")] : []),
+        node,
+        ...(around.endsWith(" ") ? [state.schema.text(" ")] : []),
+      ];
+      const tr = state.tr.replaceWith(from, to, nodes);
+      const end = from + nodes.reduce((n, x) => n + x.nodeSize, 0);
+      view.dispatch(tr.setSelection(TextSelection.create(tr.doc, end)).scrollIntoView());
+      view.focus();
+    });
+  }
+
+  /** Where the cursor is on screen, for a menu next to it. */
+  export function caretPoint(): { x: number; y: number } | null {
+    return (
+      editor?.action((ctx) => {
+        const view = ctx.get(editorViewCtx);
+        const box = view.coordsAtPos(view.state.selection.head);
+        return { x: box.left, y: box.bottom + 4 };
+      }) ?? null
+    );
+  }
+
   /** Renames a person in every turn head, as one undo step. */
   export function rename(from: string, to: string): void {
     editor?.action((ctx) => {
@@ -251,6 +287,14 @@
 
   .editor :global(.note) {
     color: var(--text-secondary);
+  }
+
+  /* Transcription marks (#71): one unit, quieter than the words. */
+  .editor :global(.note--mark) {
+    padding: 0 0.15em;
+    border-radius: var(--radius-sm);
+    background: var(--surface-sunken);
+    font-style: italic;
   }
 
   /* People in the turn heads (#47); accent while the name is being edited. */

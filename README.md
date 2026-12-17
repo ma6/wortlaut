@@ -301,6 +301,15 @@ entry takes it off the list; the file stays where it is.
   the size.
 - Choose the font of the transcript text under **Settings → Appearance**:
   System, Serif, Rounded or Monospace.
+- **Marks** note how something was said: **Edit → Insert Mark…** (⇧⌘M)
+  offers `[laughs]`, `[sighs]`, `[coughs]`, `[noise]`, `[inaudible]`,
+  `[crosstalk]` and `[redacted]` at the cursor, in the language of the app
+  (`[lacht]` … in German). Marks of both languages are recognised and never
+  translated afterwards. When the recognition writes something like
+  `(laughs)` or `[LAUGHTER]`, Wortlaut turns it into the same mark. Marks
+  stay in plain text and subtitles.
+- Tags like `#onboarding` that you type yourself stay as they are, also at
+  the start of a line.
 
 ## Reviewing uncertain words
 
