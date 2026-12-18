@@ -974,6 +974,18 @@ fehlendem Modell zu „Komponenten“. Die Kennung heißt weiter `models`, auch
 seit der Bereich „Komponenten“ heißt (#85): Sie wird nirgends gespeichert,
 und Rust (`SETTINGS_SECTIONS`) muss nicht mitziehen.
 
+**Ein Muster für alle Bereiche (#90):** Jeder Bereich ist aufgebaut wie die
+macOS-Systemeinstellungen: Titel, Einleitung, dann Gruppen aus Zeilen. Die
+Klassen stehen in `src/lib/styles/settings.css` (nur unter `.settings`):
+`.pane` für einen Bereich, `.rows-group` mit optionalem `.rows__title` und
+`.rows__note`, `.rows` als Kasten, `.row` als Zeile (Beschriftung links,
+Bedienelement rechts), `.row__text` mit `.row__label` und `.row__hint` für
+mehrzeilige Zeilen, `.row__actions` für Buttons. Eine Einstellung mit einem
+Wert steht direkt in der Zeile. Nur wenn es zu einem Eintrag Details gibt
+(Profil, Verbindung, Ziel), wird die Zeile ein `.row--link` mit `.chevron`
+und öffnet eine Unterseite über `DrillDown` und `PageHeader`. Keine eigenen
+Kästen und Innenränder in den Bereichen.
+
 **Darstellung (#39):** `transcriptZoom` (0,8 bis 2, `src/lib/zoom.ts`) setzt
 CSS `zoom` um den Editortext; die Details behalten ihre Größe. Das Menü „Darstellung“
 schickt `menu://zoom` (`in`/`out`/`reset`) ans Hauptfenster. Weil ⌘= auf

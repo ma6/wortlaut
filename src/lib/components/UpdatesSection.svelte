@@ -56,94 +56,53 @@
   });
 </script>
 
-<section class="updates" aria-labelledby="updates-title">
+<section class="pane" aria-labelledby="updates-title">
   <h2 id="updates-title">{t("update.title")}</h2>
   <p class="text-secondary">{t("update.intro")}</p>
 
-  <div class="group">
-    <div class="field">
-      <label class="check">
-        <input
-          type="checkbox"
-          checked={settings.checkForUpdates}
-          aria-describedby="updates-auto-hint"
-          onchange={(e) => setSetting("checkForUpdates", e.currentTarget.checked)}
-        />
-        <span class="field__label">{t("update.auto.label")}</span>
-      </label>
-      <p class="field__hint" id="updates-auto-hint">{t("update.auto.hint")}</p>
-    </div>
+  <ul class="rows">
+    <li class="row">
+      <div class="row__text">
+        <label class="row__label" for="updates-auto">{t("update.auto.label")}</label>
+        <p class="row__hint" id="updates-auto-hint">{t("update.auto.hint")}</p>
+      </div>
+      <input
+        id="updates-auto"
+        type="checkbox"
+        checked={settings.checkForUpdates}
+        aria-describedby="updates-auto-hint"
+        onchange={(e) => setSetting("checkForUpdates", e.currentTarget.checked)}
+      />
+    </li>
 
-    <div class="row">
-      <p class="field__label">{version ? t("update.current", { version }) : ""}</p>
-      <button
-        class="button"
-        type="button"
-        disabled={phase.name === "checking" || phase.name === "downloading" || phase.name === "ready"}
-        onclick={() => void checkNow()}
-      >
-        {t("update.checkNow")}
-      </button>
-    </div>
-    <div class="result">
-      <p role="status">{result}</p>
-      {#if installable}
-        <button class="button" type="button" onclick={() => void install()}>{t("update.install")}</button>
-      {/if}
-      {#if updater.version}
-        <a href={RELEASES_URL} title={t("about.opensInBrowser")} onclick={openNotes}>{t("update.notes")}</a>
-      {/if}
-    </div>
-  </div>
+    <li class="row">
+      <div class="row__text">
+        <span class="row__label">{version ? t("update.current", { version }) : ""}</span>
+        <p class="row__hint" role="status">{result}</p>
+        {#if updater.version}
+          <a class="row__hint" href={RELEASES_URL} title={t("about.opensInBrowser")} onclick={openNotes}>{t("update.notes")}</a>
+        {/if}
+      </div>
+      <div class="row__actions">
+        {#if installable}
+          <button class="button" type="button" onclick={() => void install()}>{t("update.install")}</button>
+        {/if}
+        <button
+          class="button"
+          type="button"
+          disabled={phase.name === "checking" || phase.name === "downloading" || phase.name === "ready"}
+          onclick={() => void checkNow()}
+        >
+          {t("update.checkNow")}
+        </button>
+      </div>
+    </li>
+  </ul>
 </section>
 
 <style>
-  .updates {
-    display: grid;
-    gap: var(--space-3);
-  }
-
-  .group {
-    display: grid;
-    gap: var(--space-4);
-    padding: var(--space-4);
-    border-radius: var(--radius-lg);
-    background: var(--surface-raised);
-    box-shadow: 0 0 0 var(--border-width) var(--separator);
-  }
-
-  .check {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
-
-  .row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    padding-top: var(--space-4);
-    border-top: var(--border-width) solid var(--separator);
-  }
-
-  .row p {
-    margin: 0;
-  }
-
-  .result {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-1) var(--space-3);
-  }
-
-  .result p {
-    margin: 0;
-  }
-
-  .result a {
+  .row__text a {
+    justify-self: start;
     color: var(--accent-ink);
   }
 </style>

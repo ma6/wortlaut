@@ -40,15 +40,15 @@
   }
 </script>
 
-<section class="languages" aria-labelledby="input-languages-title">
+<section class="pane" aria-labelledby="input-languages-title">
   <h2 id="input-languages-title">{t("settings.inputLanguages.title")}</h2>
   <p class="text-secondary">{t("settings.inputLanguages.intro")}</p>
 
-  <div class="group">
-    <ul class="list" aria-labelledby="input-languages-title">
+  <div class="rows-group">
+    <ul class="rows" aria-labelledby="input-languages-title">
       {#each chosen as language (language.code)}
         <li class="row">
-          <span lang={language.code}>{language.name}</span>
+          <span class="row__label" lang={language.code}>{language.name}</span>
           <button
             class="button"
             type="button"
@@ -60,74 +60,26 @@
           </button>
         </li>
       {/each}
+      <li>
+        <form
+          class="row"
+          onsubmit={(e) => {
+            e.preventDefault();
+            add();
+          }}
+        >
+          <label for="add-language">{t("settings.inputLanguages.addLabel")}</label>
+          <select id="add-language" bind:value={toAdd} disabled={addable.length === 0}>
+            {#each addable as language (language.code)}
+              <option value={language.code}>{language.name}</option>
+            {/each}
+          </select>
+          <button class="button" type="submit" disabled={!toAdd}>{t("settings.inputLanguages.add")}</button>
+        </form>
+      </li>
     </ul>
     {#if onlyOne}
-      <p class="field__hint">{t("settings.inputLanguages.lastHint")}</p>
+      <p class="rows__note">{t("settings.inputLanguages.lastHint")}</p>
     {/if}
-
-    <form
-      class="add"
-      onsubmit={(e) => {
-        e.preventDefault();
-        add();
-      }}
-    >
-      <div class="field">
-        <label class="field__label" for="add-language">{t("settings.inputLanguages.addLabel")}</label>
-        <select id="add-language" bind:value={toAdd} disabled={addable.length === 0}>
-          {#each addable as language (language.code)}
-            <option value={language.code}>{language.name}</option>
-          {/each}
-        </select>
-      </div>
-      <button class="button" type="submit" disabled={!toAdd}>{t("settings.inputLanguages.add")}</button>
-    </form>
   </div>
 </section>
-
-<style>
-  .languages {
-    display: grid;
-    gap: var(--space-3);
-  }
-
-  .group {
-    display: grid;
-    gap: var(--space-3);
-    padding: var(--space-4);
-    border-radius: var(--radius-lg);
-    background: var(--surface-raised);
-    box-shadow: 0 0 0 var(--border-width) var(--separator);
-  }
-
-  .list {
-    display: grid;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
-    padding: var(--space-2) 0;
-  }
-
-  .row + .row {
-    border-top: var(--border-width) solid var(--separator);
-  }
-
-  .add {
-    display: flex;
-    align-items: end;
-    gap: var(--space-2);
-    padding-top: var(--space-3);
-    border-top: var(--border-width) solid var(--separator);
-  }
-
-  select {
-    min-width: 16rem;
-  }
-</style>

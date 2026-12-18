@@ -20,14 +20,17 @@
   }
 </script>
 
-<section class="appearance" aria-labelledby="appearance-title">
+<section class="pane" aria-labelledby="appearance-title">
   <h2 id="appearance-title">{t("appearance.title")}</h2>
   <p class="text-secondary">{t("appearance.intro")}</p>
 
-  <div class="group">
-    <fieldset class="field" aria-describedby="scheme-hint">
-      <legend class="field__label">{t("appearance.colourScheme.label")}</legend>
-      <div class="segmented">
+  <ul class="rows">
+    <li class="row">
+      <div class="row__text">
+        <span class="row__label" id="scheme-label">{t("appearance.colourScheme.label")}</span>
+        <p id="scheme-hint" class="row__hint">{t("appearance.colourScheme.hint")}</p>
+      </div>
+      <div class="segmented" role="radiogroup" aria-labelledby="scheme-label" aria-describedby="scheme-hint">
         {#each COLOUR_SCHEMES as scheme (scheme)}
           <label>
             <input
@@ -41,11 +44,13 @@
           </label>
         {/each}
       </div>
-      <p id="scheme-hint" class="field__hint">{t("appearance.colourScheme.hint")}</p>
-    </fieldset>
+    </li>
 
-    <div class="field">
-      <label class="field__label" for="ui-language">{t("appearance.language.label")}</label>
+    <li class="row">
+      <div class="row__text">
+        <label class="row__label" for="ui-language">{t("appearance.language.label")}</label>
+        <p id="language-hint" class="row__hint">{t("appearance.language.hint")}</p>
+      </div>
       <select
         id="ui-language"
         value={settings.uiLanguage}
@@ -62,12 +67,16 @@
           {/if}
         {/each}
       </select>
-      <p id="language-hint" class="field__hint">{t("appearance.language.hint")}</p>
-    </div>
+    </li>
+  </ul>
 
-    <fieldset class="field fonts">
-      <legend class="field__label">{t("appearance.font.label")}</legend>
-      <div class="segmented">
+  <ul class="rows">
+    <li class="row">
+      <div class="row__text">
+        <span class="row__label" id="font-label">{t("appearance.font.label")}</span>
+        <p id="font-hint" class="row__hint">{t("appearance.font.hint")}</p>
+      </div>
+      <div class="segmented" role="radiogroup" aria-labelledby="font-label" aria-describedby="font-hint">
         {#each TRANSCRIPT_FONTS as font (font)}
           <label style:font-family="var(--font-transcript-{font})">
             <input
@@ -81,17 +90,19 @@
           </label>
         {/each}
       </div>
+    </li>
+
+    <li class="row sample-row">
       <p class="sample" style:font-family="var(--font-transcript-{settings.transcriptFont})">
         <strong>Søren</strong> <span class="mono text-secondary">[00:01:12]</span>
         {t("appearance.font.sample")}
       </p>
-      <p class="field__hint">{t("appearance.font.hint")}</p>
-    </fieldset>
+    </li>
 
-    <div class="row">
-      <div>
-        <p class="field__label" id="zoom-label">{t("appearance.zoom.label")}</p>
-        <p class="field__hint" id="zoom-hint">{t("appearance.zoom.hint")}</p>
+    <li class="row">
+      <div class="row__text">
+        <span class="row__label" id="zoom-label">{t("appearance.zoom.label")}</span>
+        <p class="row__hint" id="zoom-hint">{t("appearance.zoom.hint")}</p>
       </div>
       <div class="zoom" role="group" aria-labelledby="zoom-label" aria-describedby="zoom-hint">
         <button
@@ -113,45 +124,24 @@
           {t("appearance.zoom.reset")}
         </button>
       </div>
-    </div>
-  </div>
+    </li>
+  </ul>
 </section>
 
 <style>
-  select {
-    justify-self: start;
-    min-width: 16rem;
+  /* Next to a label with a hint, the menu keeps its own width. */
+  .row > select {
+    flex: none;
+    min-width: 12rem;
   }
 
-  .appearance {
-    display: grid;
-    gap: var(--space-3);
-  }
-
-  .group {
-    display: grid;
-    gap: var(--space-4);
-    padding: var(--space-4);
-    border-radius: var(--radius-lg);
-    background: var(--surface-raised);
-    box-shadow: 0 0 0 var(--border-width) var(--separator);
-  }
-
-  .row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-  }
-
-  .row {
-    padding-top: var(--space-4);
-    border-top: var(--border-width) solid var(--separator);
+  .sample-row {
+    padding-block: var(--space-3);
   }
 
   .sample {
-    margin: 0;
+    flex: 1;
+    max-width: none;
     padding: var(--space-3);
     border-radius: var(--radius);
     background: var(--surface-sunken);
@@ -164,6 +154,7 @@
 
   .zoom {
     display: flex;
+    flex: none;
     align-items: center;
     gap: var(--space-2);
   }
