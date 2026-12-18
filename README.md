@@ -402,6 +402,9 @@ address which kind it is:
   and the token.
 - **Data Center:** click **Open access tokens in Confluence** (your profile →
   **Personal Access Tokens**), create a token and paste it.
+  If your company's Confluence uses its own certificate, Wortlaut trusts it
+  once it is installed on your Mac (your IT usually does this); otherwise it
+  says the certificate is not trusted.
 
 Then choose a **space** as the target, and if you like a page in it that the
 transcripts go below (search by title); without one they go to the top of

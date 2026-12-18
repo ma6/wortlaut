@@ -680,7 +680,8 @@ Plan: [plaene/exporte.md](plaene/exporte.md).
   (`POST /wiki/rest/api/content/{id}/label`; scheitert das, steht die Seite
   trotzdem, der Dialog sagt es). Data Center nimmt ein persönliches
   Zugriffstoken (Bearer) und hat nur v1 (`POST /rest/api/content` mit
-  `space.key`, `ancestors`, `metadata.labels`). Für beide über v1:
+  `space.key`, `ancestors`; Labels danach wie bei Cloud über v1, denn
+  Data Center 9 übergeht `metadata.labels` beim Anlegen). Für beide über v1:
   `confluence_check` (`user/current`, anonym gilt als abgelehnt),
   `confluence_spaces` (Cloud v2 `spaces` mit Cursor, DC `space`, höchstens
   1000, nach Name), `confluence_pages` (CQL `content/search`, Wörter als
@@ -691,6 +692,27 @@ Plan: [plaene/exporte.md](plaene/exporte.md).
   geprüft. Test gegen ein echtes Confluence mit dem Token aus der App:
   `TT_CONFLUENCE_ACCOUNT=confluence:<id> TT_CONFLUENCE_URL=… TT_CONFLUENCE_EMAIL=… cargo test -- --ignored confluence_live --nocapture`
   (ohne E-Mail Data Center, `TT_CONFLUENCE_SPACE` wählt den Space).
+- **Zertifikate** (#77): reqwest vertraut den mitgelieferten Wurzeln
+  (`webpki-roots`) und denen des Systems (`rustls-tls-native-roots`, auf
+  macOS der Schlüsselbund). So geht ein Data Center hinter einer Firmen-CA,
+  sobald die IT das Zertifikat auf dem Rechner eingerichtet hat; sonst
+  kommt `certificate` mit einem Satz für die IT.
+- **Confluence Data Center zum Testen** (#77): `scripts/confluence-dc.sh up`
+  startet in einer eigenen colima-VM („wortlaut“, 4 CPUs, 6 GB, die
+  Standard-VM bleibt unberührt) Confluence 9.2 mit Postgres
+  (`scripts/confluence-dc/compose.yaml`, nur an 127.0.0.1). Datenbank und
+  Lizenz sind voreingestellt: die öffentliche 3-Stunden-Lizenz von
+  Atlassian („timebomb“) holt das Skript beim Start, sie liegt nicht im
+  Repo. Beim ersten Start füllt das Skript den Einrichtungsassistenten aus
+  (ein Knoten, leere Site, Benutzer in Confluence, Admin `admin` /
+  `wortlaut`) und legt den Space „UX Research“ (`UXR`) mit der Seite
+  „Interviews“ an. Zum Verbinden auf http://localhost:8090 anmelden, unter
+  Profil › „Persönliche Zugriffstoken“ ein Token erstellen. Der Live-Test
+  geht auch ohne App: `TT_CONFLUENCE_TOKEN=… TT_CONFLUENCE_URL=http://localhost:8090
+  cargo test -- --ignored confluence_live --nocapture`.
+  https://localhost:8443 ist dasselbe hinter Caddy mit eigener, nicht
+  vertrauenswürdiger CA und zeigt den Zertifikatsfehler. `status`,
+  `down` (Daten bleiben), `reset` (Daten weg).
 - **Notion-Seite** (`src/lib/export/remote/notion.ts`, rein):
   `toNotionMarkdown` schreibt den Kopf als `**Name** \[00:12:34\]`,
   Unsicheres als `<span color="yellow_bg">` oder ohne Markierung (Einstellung

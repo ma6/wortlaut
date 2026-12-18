@@ -264,7 +264,7 @@ pub async fn send<R: Runtime>(
     }
     report(1);
     let labels: Vec<Value> = page.labels.iter().map(|l| json!({"prefix": "global", "name": l})).collect();
-    let (created, labels_failed) = match site.flavor {
+    let created = match site.flavor {
         Flavor::Cloud => {
             let mut body = json!({
                 "spaceId": ok_id(page.space_id)?,
@@ -275,17 +275,7 @@ pub async fn send<R: Runtime>(
             if let Some(p) = parent {
                 body["parentId"] = json!(p);
             }
-            let created = api.call(reqwest::Method::POST, &api.v2("/pages"), Some(&body)).await?;
-            report(2);
-            let id = created["id"].as_str().unwrap_or_default().to_string();
-            let failed = if labels.is_empty() || id.is_empty() {
-                false
-            } else {
-                api.call(reqwest::Method::POST, &api.v1(&format!("/content/{}/label", ok_id(&id)?)), Some(&json!(labels)))
-                    .await
-                    .is_err()
-            };
-            (created, failed)
+            api.call(reqwest::Method::POST, &api.v2("/pages"), Some(&body)).await?
         }
         Flavor::DataCenter => {
             let mut body = json!({
@@ -293,18 +283,25 @@ pub async fn send<R: Runtime>(
                 "title": page.title,
                 "space": {"key": key},
                 "body": {"storage": {"value": page.storage, "representation": "storage"}},
-                "metadata": {"labels": labels},
             });
             if let Some(p) = parent {
                 body["ancestors"] = json!([{"id": p}]);
             }
-            let created = api.call(reqwest::Method::POST, &api.v1("/content"), Some(&body)).await?;
-            report(2);
-            (created, false)
+            api.call(reqwest::Method::POST, &api.v1("/content"), Some(&body)).await?
         }
     };
-    report(3);
+    report(2);
+    // Labels through v1 on both: Data Center 9 ignores `metadata.labels`
+    // when creating. A failure here leaves the page as it is.
     let id = created["id"].as_str().unwrap_or_default().to_string();
+    let labels_failed = if labels.is_empty() || id.is_empty() {
+        false
+    } else {
+        api.call(reqwest::Method::POST, &api.v1(&format!("/content/{}/label", ok_id(&id)?)), Some(&json!(labels)))
+            .await
+            .is_err()
+    };
+    report(3);
     let base = created.pointer("/_links/base").and_then(Value::as_str).map(str::to_string).unwrap_or_else(|| match site.flavor {
         Flavor::Cloud => format!("{}/wiki", api.base),
         Flavor::DataCenter => api.base.clone(),
@@ -369,6 +366,7 @@ mod tests {
         let server = testserver::start(vec![
             (200, "", r#"{"results":[]}"#.into()),
             (200, "", r#"{"id":"789","_links":{"webui":"/display/UXR/P07","base":"https://wiki.firma.de"}}"#.into()),
+            (200, "", r#"{"results":[]}"#.into()),
         ])
         .await;
         let state = RemoteState::default();
@@ -382,7 +380,8 @@ mod tests {
         let body: Value = serde_json::from_str(&seen[1].body).unwrap();
         assert_eq!(body["space"]["key"], "UXR");
         assert_eq!(body["ancestors"][0]["id"], "456");
-        assert_eq!(body["metadata"]["labels"][0]["name"], "interview");
+        assert_eq!(seen[2].path, "/rest/api/content/789/label");
+        assert!(seen[2].body.contains("interview"));
     }
 
     #[tokio::test]
@@ -427,13 +426,17 @@ mod tests {
 
     /// `TT_CONFLUENCE_ACCOUNT=confluence:<id> TT_CONFLUENCE_URL=… [TT_CONFLUENCE_EMAIL=…]
     /// cargo test -- --ignored confluence_live --nocapture`. The token comes
-    /// from the keychain (entered in the app). Lists the spaces and adds a
+    /// from the keychain (entered in the app), or for the local test
+    /// Confluence (`scripts/confluence-dc.sh`) from `TT_CONFLUENCE_TOKEN`. Lists the spaces and adds a
     /// short page to `TT_CONFLUENCE_SPACE`, or the first.
     #[tokio::test]
     #[ignore]
     async fn confluence_live() {
-        let account = std::env::var("TT_CONFLUENCE_ACCOUNT").expect("TT_CONFLUENCE_ACCOUNT=confluence:<connection id>");
-        let token = crate::secrets::get(&account).expect("token in the keychain");
+        // A throwaway token of the local test Confluence may come directly.
+        let token = std::env::var("TT_CONFLUENCE_TOKEN").unwrap_or_else(|_| {
+            let account = std::env::var("TT_CONFLUENCE_ACCOUNT").expect("TT_CONFLUENCE_ACCOUNT=confluence:<connection id>");
+            crate::secrets::get(&account).expect("token in the keychain")
+        });
         let url = std::env::var("TT_CONFLUENCE_URL").expect("TT_CONFLUENCE_URL");
         let email = std::env::var("TT_CONFLUENCE_EMAIL").unwrap_or_default();
         let flavor = if email.is_empty() { Flavor::DataCenter } else { Flavor::Cloud };
