@@ -16,7 +16,7 @@ your Mac, use a local model.
 
 ## Status
 
-Version 0.5.3 is out: install it with Homebrew or download it from
+Version 0.6.0 is out: install it with Homebrew or download it from
 [Releases](https://github.com/ma6/wortlaut/releases/latest) (see
 [Install](#install)). What comes next is in the [issues](https://github.com/ma6/wortlaut/issues).
 
@@ -526,7 +526,7 @@ transcription:
     uncertain_below: 0.5
     pauses_from: 3
   diarization: sherpa-onnx (pyannote-segmentation-3.0, campplus-voxceleb)
-  app: Wortlaut 0.5.3
+  app: Wortlaut 0.6.0
   created: "2026-12-14T17:30:00+01:00"
 ---
 
