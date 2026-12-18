@@ -436,6 +436,19 @@ im Editor aus dem Text (`turns.ts` liest die Kopfzeilen
 - Angezeigt unter leeren Namensfeldern (`NameHint.svelte`), im Editor nur
   bei „Person n“. Übernommen wird erst per Klick.
 
+## Transkript-Format (#82)
+
+Das Dateiformat ist festgeschrieben: [format.md](format.md) (englisch, für
+Nutzende und fremde Werkzeuge), Version 1 steht als `transcription.format`
+in jeder neuen Datei (`FORMAT_VERSION` in `src/lib/export/markdown.ts`).
+Innerhalb einer Version kommen Felder und Werte nur hinzu. Ein neues Feld
+braucht einen Eintrag in `src/lib/export/format.ts` (Pfad, Art, erlaubte
+Werte, „since“) und eine Zeile in `docs/format.md`; sonst schlägt
+`format.test.ts` fehl. Der Test schreibt jede Art von Datei (transkribiert,
+Link, Import mit allen Timings, gemischte Sprachen, pseudonymisiert, mit
+eigenen Begriffen) und prüft jedes Feld gegen die Liste, die Liste gegen
+die Doku und dass unbekannte Felder das Bearbeiten überstehen.
+
 ## Pseudonymisierung
 
 `src/lib/pseudonym/pseudonym.ts` (rein, getestet) macht aus einem

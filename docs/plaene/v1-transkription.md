@@ -103,7 +103,8 @@ Svelte-UI (de/en)  ──Tauri-Commands/Events──►  Rust-Kern
     es lesbar.
   - *Pausen:* Lücken ab einer Schwelle (Standard 3 s) werden als
     `[Pause 6 s]` eingefügt, berechnet aus den Wort-Zeitstempeln.
-- **Markdown-Format:**
+- **Markdown-Format:** (Stand von damals; maßgeblich ist jetzt
+  [docs/format.md](../format.md), #82)
 
   ```markdown
   ---

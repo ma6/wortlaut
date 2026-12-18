@@ -539,33 +539,21 @@ Also meistens [Pause 4 s] schaue ich zuerst in die ==Wunschliste==.
 ```
 
 - The block between `---` lines is YAML front matter with facts about the
-  interview. The keys are always in English, whatever language the
-  interview or the app is in.
-- `study`, `participant` (the participant's ID), `moderator` and
-  `recorded` come from the *Interview* fields after transcribing; you can
-  change them later in the editor. The recording date is prefilled from the
-  file's metadata, or from the day the file was last changed. Empty fields
-  are left out.
-- `talk_time` is how long a person spoke, `talk_share` the same as a
-  fraction of the recording (0.3 = 30 %). The rest is pauses and overlap.
-- `transcription` says how the transcript was made: `mode` is `verbatim`
-  or `smoothed`, `glossary` lists the terms you gave, `reading_aids` the
-  thresholds for uncertain words and pauses (left out when turned off).
-- `==word==` marks a word the recognition was unsure about; Obsidian and
-  many editors show it highlighted. `[Pause 4 s]` is a silence.
-- `removed_phrases` under `transcription` counts sentences the recognition
-  made up in silence and Wortlaut left out (see
-  [Good to know](#good-to-know)); it is missing when there were none.
-- `role` is `moderator`, `participant` or `observer`, and is left out if you
-  don't set one.
-- An [imported transcript](#importing-an-existing-transcript) has
-  `imported_from` and `timing` under `transcription` instead of model and
-  reading aids.
-- With [mixed languages](#interviews-in-more-than-one-language),
-  `languages` lists all languages, longest first, and each person has a
-  `language`.
-- Each paragraph starts with the person and the time it begins (`hh:mm:ss`).
-  Without speaker separation, paragraphs only have the time.
+  interview (study, participant ID, moderator, recording date, the people
+  with their roles and speaking time) and how the transcript was made. The
+  keys are always in English. `study`, `participant`, `moderator` and
+  `recorded` come from the *Interview* fields; you can change them later in
+  the editor.
+- Each paragraph starts with the person and the time it begins
+  (`hh:mm:ss`). `==word==` marks a word the recognition was unsure about,
+  `[Pause 4 s]` a silence, `[laughs]` and the other marks how something was
+  said, `<!-- … -->` a work note.
+
+**Every field and notation is described in
+[docs/format.md](docs/format.md)**, the transcript format, version 1
+(`format: 1`). Within that version Wortlaut only ever adds fields, keeps
+fields it does not know, and never renames or removes one, so your
+transcripts and your own scripts keep working with later versions.
 
 If the file was changed outside Wortlaut since you saved it, Wortlaut asks
 before overwriting it.
