@@ -91,12 +91,17 @@ Erneuerungen gleich.
 
 **Zertifikat anlegen** (einmal, ohne Kosten):
 
-1. Xcode aus dem App Store installieren und einmal starten (lädt Apples
-   Zwischenzertifikate).
+1. Xcode aus dem App Store installieren und einmal starten.
 2. Xcode → Settings → Accounts: mit der Apple-ID anmelden (Personal Team),
    dann **Manage Certificates…** → **+** → **Apple Development**.
 3. Prüfen: `security find-identity -v -p codesigning` zeigt
-   `Apple Development: <Name> (<ID>)`.
+   `Apple Development: <Name> (<ID>)`. Steht es nur ohne `-v` da (ungültig),
+   fehlt Apples Zwischenzertifikat „WWDR G3“ (Xcode bringt es nicht immer
+   mit):
+   `curl -fLO https://www.apple.com/certificateauthority/AppleWWDRCAG3.cer`,
+   `security verify-cert -c AppleWWDRCAG3.cer` (muss auf „Apple Root CA“
+   enden), dann `security import AppleWWDRCAG3.cer -k
+   ~/Library/Keychains/login.keychain-db`.
 
 Xcode kann danach wieder weg. Das Zertifikat gilt ein Jahr; zum Erneuern
 Schritt 2 wiederholen. Die Team-ID bleibt dieselbe, Installationen fragen
