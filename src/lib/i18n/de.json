@@ -847,9 +847,8 @@
   "connections": {
     "title": "Verbindungen",
     "intro": "Transkripte als Seite in eine Notion-Datenbank senden. Jede Verbindung ist ein Notion-Workspace, etwa einer pro Kunde. Tokens liegen im Schlüsselbund, nicht in den Einstellungen.",
-    "none": "Noch keine Verbindung.",
-    "add": "Notion verbinden …",
-    "remove": "Verbindung entfernen",
+    "none": "Noch keine Verbindung. Füg eine hinzu, um Transkripte nach Notion zu senden.",
+    "add": "Verbindung hinzufügen …",
     "removed": "Verbindung „{name}“ entfernt.",
     "removeTitle": "Verbindung „{name}“ entfernen?",
     "removeMessage": "Das Token kommt aus dem Schlüsselbund, die Ziele dieser Verbindung aus Wortlaut. In Notion bleibt alles, wie es ist.",
@@ -861,7 +860,6 @@
     "connected": "Verbunden mit {workspace}.",
     "cancel": "Abbrechen",
     "notion": {
-      "title": "Notion",
       "step1": "1. Integration anlegen",
       "step1Text": "Öffne die Integrationen in Notion und leg mit „Neue Integration“ eine interne Integration für den Workspace an, z. B. „Wortlaut“. Kopiere ihr Token unter „Konfiguration“.",
       "openIntegrations": "Integrationen in Notion öffnen",
@@ -888,7 +886,6 @@
       "database": "Datenbank",
       "choose": "Datenbank wählen",
       "noDatabases": "Die Integration sieht keine Datenbank. Gib eine in Notion frei (in der Datenbank „•••“ › „Verbindungen“) oder leg eine neue an.",
-      "reload": "Neu laden",
       "addButton": "Hinzufügen",
       "mapping": "Spalten zuordnen",
       "mappingHint": "Der Titel geht immer in die Titelspalte „{column}“. Für die anderen Angaben wählst du eine Spalte passender Art.",
@@ -896,7 +893,27 @@
       "noPages": "Notion lässt Wortlaut eine Datenbank nur unter einer Seite anlegen, die für die Integration freigegeben ist. Eine leere Seite reicht:",
       "share1": "In Notion eine Seite öffnen oder neu anlegen, z. B. „Research“.",
       "share2": "Oben rechts auf „•••“ klicken, dann „Verbindungen“ und die Integration wählen.",
-      "share3": "Zurück zu Wortlaut: Die Seite erscheint hier von selbst."
-    }
+      "share3": "Zurück zu Wortlaut: Die Seite erscheint hier von selbst.",
+      "addTitle": "Ziel hinzufügen",
+      "loadingColumns": "Spalten werden geladen …",
+      "mappedCount": "{count} Angaben zugeordnet",
+      "mappedCount_one": "{count} Angabe zugeordnet",
+      "kind": "Notion-Datenbank"
+    },
+    "addTitle": "Notion verbinden",
+    "connectedNext": "Verbunden mit „{name}“. Leg jetzt eine Datenbank für die Transkripte an.",
+    "later": "Später",
+    "tokenTitle": "Token",
+    "tokenHint": "Das alte Token bleibt, bis Notion das neue annimmt.",
+    "tokenSaved": "Token ersetzt.",
+    "status": {
+      "checking": "Wird geprüft …",
+      "ok": "Verbunden",
+      "unauthorized": "Token abgelehnt",
+      "offline": "Nicht erreichbar",
+      "failed": "Fehler"
+    },
+    "replaceToken": "Token ersetzen",
+    "removeButton": "Verbindung entfernen …"
   }
 }

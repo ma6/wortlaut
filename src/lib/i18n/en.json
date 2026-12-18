@@ -847,9 +847,8 @@
   "connections": {
     "title": "Connections",
     "intro": "Send transcripts as pages to a Notion database. Each connection is one Notion workspace, for example one per client. Tokens are kept in the keychain, not in the settings.",
-    "none": "No connection yet.",
-    "add": "Connect Notion…",
-    "remove": "Remove connection",
+    "none": "No connection yet. Add one to send transcripts to Notion.",
+    "add": "Add connection…",
     "removed": "Connection “{name}” removed.",
     "removeTitle": "Remove connection “{name}”?",
     "removeMessage": "The token leaves the keychain and the targets of this connection leave Wortlaut. Nothing changes in Notion.",
@@ -861,7 +860,6 @@
     "connected": "Connected to {workspace}.",
     "cancel": "Cancel",
     "notion": {
-      "title": "Notion",
       "step1": "1. Create an integration",
       "step1Text": "Open the integrations in Notion and create an internal integration for the workspace with “New integration”, for example “Wortlaut”. Copy its token under “Configuration”.",
       "openIntegrations": "Open integrations in Notion",
@@ -888,7 +886,6 @@
       "database": "Database",
       "choose": "Choose a database",
       "noDatabases": "The integration cannot see any database. Share one in Notion (in the database, “•••” › “Connections”) or create a new one.",
-      "reload": "Reload",
       "addButton": "Add",
       "mapping": "Map columns",
       "mappingHint": "The title always goes into the title column “{column}”. For the other details, choose a column of a fitting type.",
@@ -896,7 +893,27 @@
       "noPages": "Notion only lets Wortlaut create a database under a page that is shared with the integration. An empty page is enough:",
       "share1": "In Notion, open a page or create one, for example “Research”.",
       "share2": "Click “•••” at the top right, then “Connections”, and choose the integration.",
-      "share3": "Back in Wortlaut, the page shows up here by itself."
-    }
+      "share3": "Back in Wortlaut, the page shows up here by itself.",
+      "addTitle": "Add target",
+      "loadingColumns": "Loading columns…",
+      "mappedCount": "{count} details mapped",
+      "mappedCount_one": "{count} detail mapped",
+      "kind": "Notion database"
+    },
+    "addTitle": "Connect Notion",
+    "connectedNext": "Connected to “{name}”. Now create a database for your transcripts.",
+    "later": "Later",
+    "tokenTitle": "Token",
+    "tokenHint": "The old token stays until Notion accepts the new one.",
+    "tokenSaved": "Token replaced.",
+    "status": {
+      "checking": "Checking…",
+      "ok": "Connected",
+      "unauthorized": "Token refused",
+      "offline": "Not reachable",
+      "failed": "Error"
+    },
+    "replaceToken": "Replace token",
+    "removeButton": "Remove connection…"
   }
 }

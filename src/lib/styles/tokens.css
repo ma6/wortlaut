@@ -57,6 +57,8 @@
   /* Motion */
   --duration-fast: 120ms;
   --duration-base: 200ms;
+  /* A page sliding in, e.g. in Settings › Connections (#79). */
+  --duration-page: 320ms;
   --easing: cubic-bezier(0.2, 0, 0, 1);
 
   /* Colour: light */
@@ -119,5 +121,6 @@
   :root {
     --duration-fast: 0ms;
     --duration-base: 0ms;
+    --duration-page: 0ms;
   }
 }

@@ -689,19 +689,27 @@ Plan: [plaene/exporte.md](plaene/exporte.md).
   1“, „Kunde 2“). Ein Ziel ist eine Datenbank darin (`settings.targets`,
   `{id, connection, label, dataSource, mapping}`), `settings.lastTarget` ist
   im Dialog vorausgewählt. `removeConnection` nimmt die Ziele mit.
-- **Einstellungen › Verbindungen** (`ConnectionsSection.svelte`): „Notion
-  verbinden …“ in zwei Schritten (Integration anlegen mit Knopf zu
-  `NOTION_INTEGRATIONS_URL`, Token einfügen); `notion_check` prüft sofort,
-  ein abgelehntes Token kommt wieder aus dem Schlüsselbund. Ohne Namen
-  heißt die Verbindung wie der Workspace. `NotionConnection.svelte` je
-  Verbindung: Name, Entfernen (fragt, löscht Token und Ziele), Ziele mit
-  Name und Zuordnung (`<details>`, Spalten erst beim Aufklappen), „Ziel
-  hinzufügen …“: **neue Datenbank** (`databaseSchema`: eine Spalte passender
-  Art pro Angabe, Namen aus `send.fields.*` in der Oberflächensprache,
-  Zuordnung steht damit sofort; unter einer freigegebenen Seite, ohne Seite
-  eine Anleitung zum Freigeben, die Liste lädt beim Zurückkehren ins
-  Fenster neu)
-  oder **bestehende Datenbank** (`suggestMapping`).
+- **Einstellungen › Verbindungen** (#79), aufgebaut wie die
+  macOS-Systemeinstellungen: `ConnectionsSection.svelte` zeigt gruppierte
+  Zeilen (Name, „Notion · Status“, „›“); ein Klick öffnet die Unterseite an
+  derselben Stelle (Zustand `view`, kein Dialog, kein neues Fenster), oben
+  „‹ Zurück“ (`connections/PageHeader.svelte`, setzt den Fokus auf den
+  Titel), Escape geht eine Seite zurück. Vorwärts gleitet die Seite von
+  rechts herein, zurück von links (`--duration-page`, 320 ms, bei „Bewegung
+  reduzieren“ 0). Unterseiten: `ConnectionPage`
+  (Name, Ziele als Zeilen, Token ersetzen: das neue Token wird erst unter
+  einem Probekonto geprüft, Verbindung entfernen), `TargetPage` (Name,
+  Spalten zuordnen, Ziel entfernen), `AddConnectionPage` (Integration
+  anlegen mit Knopf zu `NOTION_INTEGRATIONS_URL`, Token, Name; danach direkt
+  `AddTargetPage`). Status immer in Worten (`connections/status.ts`). Die
+  Logik liegt im Store `src/lib/export/remote/connections.svelte.ts` (Status
+  je Verbindung, Anlegen, Datenbank anlegen, Ziele ändern); ein abgelehntes
+  Token kommt wieder aus dem Schlüsselbund. `TargetForm`: **neue Datenbank**
+  (`databaseSchema`: eine Spalte passender Art pro Angabe, Namen aus
+  `send.fields.*`, Zuordnung steht damit sofort) unter einer freigegebenen
+  Seite, ohne Seite eine Anleitung zum Freigeben, die Liste lädt beim
+  Zurückkehren ins Fenster neu; oder **bestehende Datenbank**
+  (`suggestMapping`).
 - **Senden** (`SendDialog.svelte`, `send.svelte.ts`): „Datei → Senden an …“
   (`send` → `menu://send`) und „…“ im Editor. Der Dialog wählt das Ziel
   (`targetName`: „Interviews · Kunde 1“); ohne Ziel führt er in die
