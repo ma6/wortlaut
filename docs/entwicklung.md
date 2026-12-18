@@ -635,6 +635,23 @@ Plan: [plaene/exporte.md](plaene/exporte.md).
   Teilnehmende Person, Moderation, Datum, Dauer, Sprache, Personen,
   pseudonymisiert) als Text und je nach Art als Datum, Zahl (Minuten), Liste
   oder Ja/Nein.
+- **HTTP** (`src-tauri/src/remote/mod.rs`): `request` wartet 340 ms
+  zwischen zwei Aufrufen (Notion erlaubt etwa 3 pro Sekunde), wiederholt nach
+  429/529 laut `Retry-After` (höchstens 3-mal, je höchstens 30 s) und bricht
+  ab, sobald `cancel_remote` kommt. Fehler als `RemoteError`: `noToken`,
+  `unauthorized`, `forbidden`, `notFound`, `exists`, `offline`,
+  `certificate`, `rateLimited`, `tooLarge`, `cancelled`, `other`.
+  Fortschritt über `remote://progress` (`{done, total}`). Tests laufen gegen
+  einen kleinen Server im Test (`remote::testserver`).
+- **Notion** (`remote/notion.rs`, Header `Notion-Version: 2026-12-01`):
+  `notion_check` (`/users/me`), `notion_databases` (`/search` nach
+  `data_source`), `notion_columns` (`/data_sources/{id}`), `notion_send`:
+  `POST /pages` mit Eltern `data_source_id`, Spalten und dem ersten Teil als
+  `markdown` (`markdown_version: "v2"`), dann jeder weitere Teil per
+  `PATCH /pages/{id}/markdown` (`insert_content` am Ende). Schlägt ein Teil
+  fehl oder wird abgebrochen, kommt die halbe Seite in den Papierkorb
+  (`in_trash`). Test mit echtem Token:
+  `TT_NOTION_TOKEN=… cargo test -- --ignored notion_live --nocapture`.
 
 ## Stapel (#16)
 

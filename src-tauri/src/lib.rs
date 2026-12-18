@@ -7,6 +7,7 @@ mod textimport;
 mod models;
 mod names;
 mod profiles;
+mod remote;
 mod secrets;
 mod transcribe;
 mod ytdlp;
@@ -492,6 +493,53 @@ fn secret_delete(account: String) -> Result<(), secrets::SecretError> {
     secrets::delete(&account)
 }
 
+fn notion_token() -> Result<String, remote::RemoteError> {
+    Ok(secrets::get("notion")?)
+}
+
+/// The integration and workspace behind the stored Notion token (#75).
+#[tauri::command]
+async fn notion_check(state: tauri::State<'_, remote::RemoteState>) -> Result<remote::notion::Workspace, remote::RemoteError> {
+    state.reset();
+    remote::notion::check(remote::notion::API, &notion_token()?, &state).await
+}
+
+#[tauri::command]
+async fn notion_databases(
+    state: tauri::State<'_, remote::RemoteState>,
+) -> Result<Vec<remote::notion::Database>, remote::RemoteError> {
+    state.reset();
+    remote::notion::databases(remote::notion::API, &notion_token()?, &state).await
+}
+
+#[tauri::command]
+async fn notion_columns(
+    state: tauri::State<'_, remote::RemoteState>,
+    id: String,
+) -> Result<Vec<remote::notion::Column>, remote::RemoteError> {
+    state.reset();
+    remote::notion::columns(remote::notion::API, &notion_token()?, &id, &state).await
+}
+
+/// Creates a page in a Notion database. Emits `remote://progress`.
+#[tauri::command]
+async fn notion_send(
+    app: AppHandle,
+    state: tauri::State<'_, remote::RemoteState>,
+    data_source: String,
+    properties: serde_json::Value,
+    parts: Vec<String>,
+) -> Result<remote::notion::Sent, remote::RemoteError> {
+    state.reset();
+    let token = notion_token()?;
+    remote::notion::send(Some(&app), remote::notion::API, &token, &data_source, &properties, &parts, &state).await
+}
+
+#[tauri::command]
+fn cancel_remote(state: tauri::State<'_, remote::RemoteState>) {
+    state.cancel();
+}
+
 /// File extensions the open dialog and drag & drop accept.
 #[tauri::command]
 fn supported_extensions() -> Vec<&'static str> {
@@ -515,6 +563,7 @@ pub fn run() {
         .manage(document::WatchState::default())
         .manage(names::NamesState::default())
         .manage(ytdlp::LinkState::default())
+        .manage(remote::RemoteState::default())
         .setup(|app| {
             // Folders of the old identifier move first (#50), so the main
             // window, created here and not from the config, reads the moved
@@ -630,7 +679,12 @@ pub fn run() {
             delete_model,
             secret_set,
             secret_exists,
-            secret_delete
+            secret_delete,
+            notion_check,
+            notion_databases,
+            notion_columns,
+            notion_send,
+            cancel_remote
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
