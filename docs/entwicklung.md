@@ -616,6 +616,17 @@ für sich. Die `.md` ist immer die maßgebliche Fassung.
   speichern als“) beim Speichern im Import, und „Datei → Exportieren …“
   (⇧⌘E, `menu://export`, `ExportDialog.svelte`) im Editor.
 
+## Nach Notion und Confluence senden (#75–#77)
+
+Plan: [plaene/exporte.md](plaene/exporte.md).
+
+- **Schlüsselbund:** `src-tauri/src/secrets.rs` (Crate `keyring`) legt die
+  Tokens im Schlüsselbund ab (Windows: Anmeldeinformationsverwaltung, Linux:
+  Secret Service), Dienst `com.martin-gude.wortlaut`, Konten `notion` und
+  `confluence`. Befehle `secret_set` (leer = entfernen), `secret_exists`,
+  `secret_delete`; das Frontend liest einen Token nie zurück. Test gegen den
+  echten Schlüsselbund: `cargo test -- --ignored keeps_a_token`.
+
 ## Stapel (#16)
 
 - `src/lib/import/batch.svelte.ts`: Liste mit Zustand pro Datei

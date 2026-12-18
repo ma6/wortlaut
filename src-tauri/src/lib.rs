@@ -7,6 +7,7 @@ mod textimport;
 mod models;
 mod names;
 mod profiles;
+mod secrets;
 mod transcribe;
 mod ytdlp;
 
@@ -475,6 +476,22 @@ fn system_locale() -> String {
     sys_locale_lang()
 }
 
+/// Stores the token of an export target (#75–#77); an empty token removes it.
+#[tauri::command]
+fn secret_set(account: String, token: String) -> Result<(), secrets::SecretError> {
+    secrets::set(&account, &token)
+}
+
+#[tauri::command]
+fn secret_exists(account: String) -> Result<bool, secrets::SecretError> {
+    secrets::exists(&account)
+}
+
+#[tauri::command]
+fn secret_delete(account: String) -> Result<(), secrets::SecretError> {
+    secrets::delete(&account)
+}
+
 /// File extensions the open dialog and drag & drop accept.
 #[tauri::command]
 fn supported_extensions() -> Vec<&'static str> {
@@ -610,7 +627,10 @@ pub fn run() {
             list_models,
             download_model,
             cancel_model_download,
-            delete_model
+            delete_model,
+            secret_set,
+            secret_exists,
+            secret_delete
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
