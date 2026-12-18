@@ -113,6 +113,84 @@ pub async fn databases(base: &str, token: &str, state: &RemoteState) -> Result<V
 }
 
 #[derive(Debug, Serialize, PartialEq)]
+pub struct Page {
+    pub id: String,
+    pub title: String,
+}
+
+/// Pages shared with the integration, as parents for a new database; at most 300.
+pub async fn pages(base: &str, token: &str, state: &RemoteState) -> Result<Vec<Page>, RemoteError> {
+    let api = Notion { client: super::client()?, base, token, state };
+    let mut out = Vec::new();
+    let mut cursor: Option<String> = None;
+    for _ in 0..3 {
+        let mut body = json!({"filter": {"property": "object", "value": "page"}, "page_size": 100});
+        if let Some(c) = &cursor {
+            body["start_cursor"] = json!(c);
+        }
+        let page = api.call(reqwest::Method::POST, "/search", Some(&body)).await?;
+        for item in page["results"].as_array().into_iter().flatten() {
+            let Some(id) = item["id"].as_str() else { continue };
+            // Pages inside a database are rows, not places for a new database.
+            if item.pointer("/parent/type").and_then(Value::as_str) == Some("data_source_id")
+                || item.pointer("/parent/type").and_then(Value::as_str) == Some("database_id")
+            {
+                continue;
+            }
+            // The title is the property of type "title", whatever its name.
+            let title = item["properties"]
+                .as_object()
+                .into_iter()
+                .flatten()
+                .find(|(_, p)| p["type"] == "title")
+                .map(|(_, p)| plain_title(p.get("title")))
+                .unwrap_or_default();
+            out.push(Page { id: id.to_string(), title });
+        }
+        cursor = page["next_cursor"].as_str().map(str::to_string);
+        if cursor.is_none() || page["has_more"] != json!(true) {
+            break;
+        }
+    }
+    Ok(out)
+}
+
+#[derive(Debug, Serialize, PartialEq)]
+pub struct Created {
+    /// The new database's data source, the parent of pages.
+    pub id: String,
+    pub url: String,
+}
+
+/// A new database for transcripts: under `parent` (a page id) or, without
+/// one, at the top of the workspace. `properties` is the column schema.
+pub async fn create_database(
+    base: &str,
+    token: &str,
+    parent: Option<&str>,
+    title: &str,
+    properties: &Value,
+    state: &RemoteState,
+) -> Result<Created, RemoteError> {
+    let parent = match parent {
+        Some(id) => json!({"type": "page_id", "page_id": safe_id(id)?}),
+        None => json!({"type": "workspace", "workspace": true}),
+    };
+    let api = Notion { client: super::client()?, base, token, state };
+    let body = json!({
+        "parent": parent,
+        "title": [{"type": "text", "text": {"content": title}}],
+        "initial_data_source": {"properties": properties},
+    });
+    let db = api.call(reqwest::Method::POST, "/databases", Some(&body)).await?;
+    let id = db
+        .pointer("/data_sources/0/id")
+        .and_then(Value::as_str)
+        .ok_or_else(|| RemoteError::Other { status: 200, message: "no data source".into() })?;
+    Ok(Created { id: id.to_string(), url: db["url"].as_str().unwrap_or_default().to_string() })
+}
+
+#[derive(Debug, Serialize, PartialEq)]
 pub struct Column {
     pub name: String,
     /// Notion's property type: title, rich_text, select, date …
@@ -293,18 +371,65 @@ mod tests {
         assert_eq!(cols.iter().map(|c| c.name.as_str()).collect::<Vec<_>>(), ["Name", "Datum", "Studie"]);
     }
 
-    /// Against the real API with a token from the environment:
-    /// `TT_NOTION_TOKEN=… cargo test -- --ignored notion_live --nocapture`
+    #[tokio::test]
+    async fn creates_a_database() {
+        let server = testserver::start(vec![
+            (200, "", r#"{"object":"database","id":"db1","url":"https://notion.so/db1","data_sources":[{"id":"0a1b-2c","name":"Interviews"}]}"#.into()),
+            (200, "", r#"{"object":"database","id":"db2","data_sources":[{"id":"3d4e","name":"Interviews"}]}"#.into()),
+        ])
+        .await;
+        let state = RemoteState::default();
+        let schema = json!({"Name": {"title": {}}, "Datum": {"date": {}}});
+        let created = create_database(&server.base, "t", None, "Interviews", &schema, &state).await.unwrap();
+        assert_eq!(created, Created { id: "0a1b-2c".into(), url: "https://notion.so/db1".into() });
+        let under = create_database(&server.base, "t", Some("9f9f"), "Interviews", &schema, &state).await.unwrap();
+        assert_eq!(under.id, "3d4e");
+        let seen = server.seen.lock().unwrap();
+        let first: Value = serde_json::from_str(&seen[0].body).unwrap();
+        assert_eq!(first["parent"], json!({"type": "workspace", "workspace": true}));
+        assert_eq!(first["initial_data_source"]["properties"], schema);
+        let second: Value = serde_json::from_str(&seen[1].body).unwrap();
+        assert_eq!(second["parent"]["page_id"], "9f9f");
+    }
+
+    #[tokio::test]
+    async fn lists_pages_but_not_rows() {
+        let server = testserver::start(vec![(
+            200,
+            "",
+            r#"{"results":[
+                {"object":"page","id":"p1","parent":{"type":"workspace"},"properties":{"title":{"type":"title","title":[{"plain_text":"Research"}]}}},
+                {"object":"page","id":"p2","parent":{"type":"data_source_id"},"properties":{"Name":{"type":"title","title":[{"plain_text":"Zeile"}]}}}
+            ],"has_more":false}"#.into(),
+        )])
+        .await;
+        let state = RemoteState::default();
+        assert_eq!(pages(&server.base, "t", &state).await.unwrap(), vec![Page { id: "p1".into(), title: "Research".into() }]);
+    }
+
+    /// Against the real API with the token saved in the app (keychain):
+    /// `TT_NOTION_ACCOUNT=notion:<id> cargo test -- --ignored notion_live --nocapture`. Lists the databases
+    /// and adds a short page in two parts to the one chosen in the app
+    /// (`TT_NOTION_DS`), or the first.
     #[tokio::test]
     #[ignore]
     async fn notion_live() {
-        let token = std::env::var("TT_NOTION_TOKEN").expect("TT_NOTION_TOKEN");
+        let account = std::env::var("TT_NOTION_ACCOUNT").expect("TT_NOTION_ACCOUNT=notion:<connection id>");
+        let token = crate::secrets::get(&account).expect("token in the keychain");
         let state = RemoteState::default();
-        println!("{:?}", check(API, &token, &state).await);
+        println!("{:?}", check(API, &token, &state).await.unwrap());
         let list = databases(API, &token, &state).await.unwrap();
         println!("{list:#?}");
-        if let Some(db) = list.first() {
-            println!("{:#?}", columns(API, &token, &db.id, &state).await);
-        }
+        let id = std::env::var("TT_NOTION_DS").unwrap_or_else(|_| list[0].id.clone());
+        let cols = columns(API, &token, &id, &state).await.unwrap();
+        println!("{cols:#?}");
+        let title = &cols.iter().find(|c| c.kind == "title").unwrap().name;
+        let props = json!({ title: {"title": [{"type": "text", "text": {"content": "Wortlaut-Test"}}]} });
+        let parts = [
+            "**Søren** \\[00:00:00\\]\n\nHallo, ich bin <span color=\"yellow_bg\">Søren</span> <span color=\"gray\">\\[lacht\\]</span>.".to_string(),
+            "**P\\_07** \\[00:00:10\\]\n\n\\- kein Listenpunkt \\<b\\>, 5 \\$ und \\[Firma\\]".to_string(),
+        ];
+        let sent = send(NO_APP, API, &token, &id, &props, &parts, &state).await.unwrap();
+        println!("{sent:?}");
     }
 }

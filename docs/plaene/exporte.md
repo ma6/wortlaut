@@ -164,3 +164,20 @@ Kein Deploy pro Ticket. Nach #77: Angebot, 0.6.0 zu bauen und zu veröffentliche
 
 „senden“ als Verb im Menü („Nach Notion senden …“), damit „Exportieren“ bei Dateien
 bleibt.
+
+## Nachtrag nach dem ersten Live-Test (#75)
+
+Eine Datenbank für die Integration freizugeben, ist in Notion schwer zu finden.
+Deshalb:
+
+- **Verbindung → Ziel:** Eine Verbindung ist eine Notion-Instanz (Workspace mit
+  dem Token seiner Integration), beliebig viele nebeneinander („Kunde 1“,
+  „Kunde 2“). Ein Ziel ist eine Datenbank in einer Verbindung, auch mehrere pro
+  Verbindung. Schlüsselbund-Konto pro Verbindung `notion:<id>`. Confluence
+  (#76/#77) kommt in dasselbe Modell: Verbindung = Seite mit Zugang, Ziel = Space
+  und Elternseite.
+- **Wortlaut legt die Datenbank an** (`POST /databases`): oben im Workspace,
+  falls Notion das internen Integrationen erlaubt, sonst unter einer
+  freigegebenen Seite; Titel wählbar, Spalten passend benannt, Zuordnung steht
+  sofort. Eine bestehende Datenbank wählen bleibt möglich.
+- **Ein Menüpunkt** „Datei → Senden an …“, das Ziel wählt man im Dialog.

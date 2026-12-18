@@ -20,7 +20,7 @@ const SETTINGS_WINDOW: &str = "settings";
 const ABOUT_WINDOW: &str = "about";
 
 /// Sections of the settings window, see routes/settings/+page.svelte.
-const SETTINGS_SECTIONS: [&str; 5] = ["profiles", "languages", "models", "appearance", "updates"];
+const SETTINGS_SECTIONS: [&str; 6] = ["profiles", "languages", "models", "connections", "appearance", "updates"];
 
 /// Opens the settings window, or focuses it if it is already open; with
 /// `section`, at that section.
@@ -493,32 +493,60 @@ fn secret_delete(account: String) -> Result<(), secrets::SecretError> {
     secrets::delete(&account)
 }
 
-fn notion_token() -> Result<String, remote::RemoteError> {
-    Ok(secrets::get("notion")?)
+fn notion_token(connection: &str) -> Result<String, remote::RemoteError> {
+    Ok(secrets::get(&format!("notion:{connection}"))?)
 }
 
-/// The integration and workspace behind the stored Notion token (#75).
+/// The integration and workspace behind a Notion connection's token (#75).
 #[tauri::command]
-async fn notion_check(state: tauri::State<'_, remote::RemoteState>) -> Result<remote::notion::Workspace, remote::RemoteError> {
+async fn notion_check(
+    state: tauri::State<'_, remote::RemoteState>,
+    connection: String,
+) -> Result<remote::notion::Workspace, remote::RemoteError> {
     state.reset();
-    remote::notion::check(remote::notion::API, &notion_token()?, &state).await
+    remote::notion::check(remote::notion::API, &notion_token(&connection)?, &state).await
 }
 
 #[tauri::command]
 async fn notion_databases(
     state: tauri::State<'_, remote::RemoteState>,
+    connection: String,
 ) -> Result<Vec<remote::notion::Database>, remote::RemoteError> {
     state.reset();
-    remote::notion::databases(remote::notion::API, &notion_token()?, &state).await
+    remote::notion::databases(remote::notion::API, &notion_token(&connection)?, &state).await
+}
+
+#[tauri::command]
+async fn notion_pages(
+    state: tauri::State<'_, remote::RemoteState>,
+    connection: String,
+) -> Result<Vec<remote::notion::Page>, remote::RemoteError> {
+    state.reset();
+    remote::notion::pages(remote::notion::API, &notion_token(&connection)?, &state).await
 }
 
 #[tauri::command]
 async fn notion_columns(
     state: tauri::State<'_, remote::RemoteState>,
+    connection: String,
     id: String,
 ) -> Result<Vec<remote::notion::Column>, remote::RemoteError> {
     state.reset();
-    remote::notion::columns(remote::notion::API, &notion_token()?, &id, &state).await
+    remote::notion::columns(remote::notion::API, &notion_token(&connection)?, &id, &state).await
+}
+
+/// A database for transcripts, under a page or at the top of the workspace.
+#[tauri::command]
+async fn notion_create_database(
+    state: tauri::State<'_, remote::RemoteState>,
+    connection: String,
+    parent: Option<String>,
+    title: String,
+    properties: serde_json::Value,
+) -> Result<remote::notion::Created, remote::RemoteError> {
+    state.reset();
+    let token = notion_token(&connection)?;
+    remote::notion::create_database(remote::notion::API, &token, parent.as_deref(), &title, &properties, &state).await
 }
 
 /// Creates a page in a Notion database. Emits `remote://progress`.
@@ -526,12 +554,13 @@ async fn notion_columns(
 async fn notion_send(
     app: AppHandle,
     state: tauri::State<'_, remote::RemoteState>,
+    connection: String,
     data_source: String,
     properties: serde_json::Value,
     parts: Vec<String>,
 ) -> Result<remote::notion::Sent, remote::RemoteError> {
     state.reset();
-    let token = notion_token()?;
+    let token = notion_token(&connection)?;
     remote::notion::send(Some(&app), remote::notion::API, &token, &data_source, &properties, &parts, &state).await
 }
 
@@ -627,6 +656,8 @@ pub fn run() {
                 let _ = app.emit_to("main", "menu://pseudonymise", ());
             } else if event.id() == menu::EXPORT_ID {
                 let _ = app.emit_to("main", "menu://export", ());
+            } else if let Some(target) = event.id().as_ref().strip_prefix("send:") {
+                let _ = app.emit_to("main", "menu://send", target);
             }
         })
         .invoke_handler(tauri::generate_handler![
@@ -683,6 +714,8 @@ pub fn run() {
             notion_check,
             notion_databases,
             notion_columns,
+            notion_pages,
+            notion_create_database,
             notion_send,
             cancel_remote
         ])

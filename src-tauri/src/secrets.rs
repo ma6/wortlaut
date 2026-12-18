@@ -8,8 +8,17 @@ use serde::Serialize;
 
 const SERVICE: &str = "com.martin-gude.wortlaut";
 
-/// Who a token belongs to; one token per service.
-pub const ACCOUNTS: [&str; 2] = ["notion", "confluence"];
+/// Services with tokens; an account is `<service>:<connection id>`, so
+/// several Notion workspaces ("Kunde 1", "Kunde 2") each keep their own.
+pub const SERVICES: [&str; 2] = ["notion", "confluence"];
+
+fn valid_account(account: &str) -> bool {
+    account.split_once(':').is_some_and(|(service, id)| {
+        SERVICES.contains(&service)
+            && (1..=40).contains(&id.len())
+            && id.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+    })
+}
 
 #[derive(Debug, thiserror::Error, Serialize, PartialEq)]
 #[serde(tag = "code", content = "detail", rename_all = "camelCase")]
@@ -23,7 +32,7 @@ pub enum SecretError {
 }
 
 fn entry(account: &str) -> Result<keyring::Entry, SecretError> {
-    if !ACCOUNTS.contains(&account) {
+    if !valid_account(account) {
         return Err(SecretError::UnknownAccount(account.to_string()));
     }
     keyring::Entry::new(SERVICE, account).map_err(|e| SecretError::Store(e.to_string()))
@@ -69,20 +78,25 @@ mod tests {
     #[test]
     fn only_known_accounts() {
         assert_eq!(
-            get("github").unwrap_err(),
-            SecretError::UnknownAccount("github".into())
+            get("github:x").unwrap_err(),
+            SecretError::UnknownAccount("github:x".into())
         );
+        assert!(valid_account("notion:kunde-1"));
+        assert!(valid_account("confluence:3f2a"));
+        for bad in ["notion", "notion:", "notion:Kunde", "notion:a/b", "notion:a:b"] {
+            assert!(!valid_account(bad), "{bad}");
+        }
     }
 
     /// Touches the real keychain: `cargo test -- --ignored keeps_a_token`.
     #[test]
     #[ignore]
     fn keeps_a_token() {
-        set("notion", "test-token").unwrap();
-        assert!(exists("notion").unwrap());
-        assert_eq!(get("notion").unwrap(), "test-token");
-        delete("notion").unwrap();
-        assert!(!exists("notion").unwrap());
-        delete("notion").unwrap();
+        set("notion:test", "test-token").unwrap();
+        assert!(exists("notion:test").unwrap());
+        assert_eq!(get("notion:test").unwrap(), "test-token");
+        delete("notion:test").unwrap();
+        assert!(!exists("notion:test").unwrap());
+        delete("notion:test").unwrap();
     }
 }
