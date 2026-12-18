@@ -22,7 +22,8 @@
 
   let view = $state<View>({ name: "list" });
   /** Which way the next page slides in, as in the System Settings. */
-  let direction = $state<"forward" | "back">("forward");
+  /** Null on the first page: opening the section does not slide. */
+  let direction = $state<"forward" | "back" | null>(null);
   const viewKey = $derived(JSON.stringify(view));
 
   function go(next: View): void {
@@ -72,7 +73,7 @@
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <section class="connections" aria-labelledby="connections-title" {onkeydown}>
   {#key viewKey}
-  <div class="page page--{direction}">
+  <div class="page" class:page--forward={direction === "forward"} class:page--back={direction === "back"}>
   {#if view.name === "list"}
     <h2 id="connections-title" bind:this={listHeading} tabindex="-1">{t("connections.title")}</h2>
     <p class="text-secondary">{t("connections.intro")}</p>
@@ -130,6 +131,10 @@
   .page {
     display: grid;
     gap: var(--space-3);
+  }
+
+  .page--forward,
+  .page--back {
     animation: var(--duration-page) var(--easing) both;
   }
 

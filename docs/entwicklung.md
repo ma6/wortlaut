@@ -720,7 +720,7 @@ Plan: [plaene/exporte.md](plaene/exporte.md).
   derselben Stelle (Zustand `view`, kein Dialog, kein neues Fenster), oben
   „‹ Zurück“ (`connections/PageHeader.svelte`, setzt den Fokus auf den
   Titel), Escape geht eine Seite zurück. Vorwärts gleitet die Seite von
-  rechts herein, zurück von links (`--duration-page`, 320 ms, bei „Bewegung
+  rechts herein, zurück von links, beim Öffnen des Bereichs gar nicht (`--duration-page`, 320 ms, bei „Bewegung
   reduzieren“ 0). Unterseiten: `ConnectionPage`
   (Name, Ziele als Zeilen, Token ersetzen: das neue Token wird erst unter
   einem Probekonto geprüft, Verbindung entfernen), `TargetPage` (Name,
