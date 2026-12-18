@@ -13,6 +13,7 @@ speakers:
     talk_time: "00:31:40"
     talk_share: 0.67
 transcription:
+  format: 1
   model: large-v3-turbo
   mode: verbatim
   reading_aids:

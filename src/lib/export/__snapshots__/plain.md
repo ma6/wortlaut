@@ -3,6 +3,7 @@ title: interview-p07
 source: interview-p07.mp4
 duration: "00:47:12"
 transcription:
+  format: 1
   model: large-v3-turbo
   mode: verbatim
   reading_aids:

@@ -35,6 +35,9 @@ export interface ExportInput {
   locale: Locale;
 }
 
+/** Version of the transcript format (docs/format.md, #82). Only additions within a version. */
+export const FORMAT_VERSION = 1;
+
 export const DIARIZATION = "sherpa-onnx (pyannote-segmentation-3.0, campplus-voxceleb)";
 
 export function fileStem(path: string): string {
@@ -88,6 +91,7 @@ export function renderMarkdown(input: ExportInput): string {
   };
   front.transcription = imported
     ? {
+        format: FORMAT_VERSION,
         ...(input.profile ? { profile: input.profile } : {}),
         ...(input.profileId ? { profile_id: input.profileId } : {}),
         imported_from: imported.format,
@@ -97,6 +101,7 @@ export function renderMarkdown(input: ExportInput): string {
         created: input.created,
       }
     : {
+        format: FORMAT_VERSION,
         ...(input.profile ? { profile: input.profile } : {}),
         ...(input.profileId ? { profile_id: input.profileId } : {}),
         model: transcript.model,

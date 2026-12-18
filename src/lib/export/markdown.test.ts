@@ -130,6 +130,7 @@ Meeting ended after 00:07:31
     expect(front.duration).toBe("00:07:31");
     expect(front.speakers).toEqual([{ name: "Anna Muster" }, { name: "Ben Beispiel" }]);
     expect(front.transcription).toEqual({
+      format: 1,
       imported_from: "google-meet",
       timing: "approximate",
       mode: "smoothed",
