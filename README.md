@@ -250,9 +250,11 @@ study and moderator for the interview details. Profiles fit a study or a kind of
   what you need. Changed values are marked **changed**; the profile itself
   stays as it is. **Update Profile** writes your changes into it, **Save
   as New Profile…** keeps them under a new name.
-- **In Settings → Profiles:** edit, duplicate and delete profiles, and pick
-  the one that is preselected for new recordings with **Use as Default**.
-  Changes are saved right away. **Standard** comes with Wortlaut and can't
+- **In Settings → Profiles:** the profiles are listed with their language
+  and model. Click one to edit it, duplicate or delete it, or make it the
+  one preselected for new recordings with **Use as Default**; **‹ Profiles**
+  or Escape takes you back. **New profile…** starts from a copy of
+  **Standard**. Changes are saved right away. **Standard** comes with Wortlaut and can't
   be changed or deleted, so you always have a working profile: duplicate
   it for your own settings. For a recording made with **Standard**, only
   **Save as New Profile…** is offered.

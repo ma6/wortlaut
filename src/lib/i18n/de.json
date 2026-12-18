@@ -161,7 +161,14 @@
       "message": "Transkripte, die mit diesem Profil entstanden sind, bleiben unverändert.",
       "confirm": "Profil „{name}“ löschen",
       "cancel": "Profil behalten"
-    }
+    },
+    "new": "Neues Profil …",
+    "preselected": "Vorausgewählt",
+    "preselectedLong": "Für neue Aufnahmen vorausgewählt.",
+    "builtIn": "mitgeliefert",
+    "deleteButton": "Profil löschen …",
+    "interview": "Interview",
+    "transcription": "Transkription"
   },
   "appearance": {
     "title": "Darstellung",

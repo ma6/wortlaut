@@ -161,7 +161,14 @@
       "message": "Transcripts made with this profile stay as they are.",
       "confirm": "Delete Profile “{name}”",
       "cancel": "Keep Profile"
-    }
+    },
+    "new": "New profile…",
+    "preselected": "Preselected",
+    "preselectedLong": "Preselected for new recordings.",
+    "builtIn": "built in",
+    "deleteButton": "Delete profile…",
+    "interview": "Interview",
+    "transcription": "Transcription"
   },
   "appearance": {
     "title": "Appearance",

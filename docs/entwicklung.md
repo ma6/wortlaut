@@ -164,6 +164,13 @@ dauert das einige Minuten.
     gelöscht. Einstellungen › Profile zeigt Standard in einem
     `<fieldset disabled>`, die Profilwahl beim Import bietet dafür kein
     „Profil aktualisieren“.
+  - Einstellungen › Profile (#80) ist wie die Verbindungen aufgebaut
+    (`settings/DrillDown.svelte`): `ProfilesSection.svelte` listet die
+    Profile als Zeilen (Name, „Vorausgewählt“, Sprache · Modell), „Neues
+    Profil …“ kopiert Standard und öffnet die Kopie.
+    `profiles/ProfilePage.svelte`: Name, Sprache, Modell, Personen, Rollen,
+    Studie, Moderation als Zeilen, darunter `OptionsForm` (auch im Import),
+    dann Duplizieren und Löschen; jede Änderung wird sofort gespeichert.
   - Der Store meldet Änderungen per Event `profiles://changed` an alle
     Fenster.
   - Welches Profil vorausgewählt ist, steht in der Einstellung

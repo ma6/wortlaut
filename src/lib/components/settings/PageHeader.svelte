@@ -4,14 +4,31 @@
   // keyboard and VoiceOver users land on the new page.
   import { onMount, type Snippet } from "svelte";
 
-  let { back, title, onback, actions }: { back: string; title: string; onback: () => void; actions?: Snippet } = $props();
+  let {
+    back,
+    title,
+    onback,
+    actions,
+    aside,
+  }: {
+    back: string;
+    title: string;
+    onback: () => void;
+    /** Next to the title. */
+    actions?: Snippet;
+    /** Right-aligned on the height of "‹ Back". */
+    aside?: Snippet;
+  } = $props();
 
   let heading: HTMLHeadingElement;
   onMount(() => heading.focus());
 </script>
 
 <div class="page-head">
-  <button class="back" type="button" onclick={onback}><span aria-hidden="true">‹</span> {back}</button>
+  <div class="back-row">
+    <button class="back" type="button" onclick={onback}><span aria-hidden="true">‹</span> {back}</button>
+    {#if aside}{@render aside()}{/if}
+  </div>
   <div class="title-row">
     <h2 bind:this={heading} tabindex="-1">{title}</h2>
     {#if actions}{@render actions()}{/if}
@@ -24,8 +41,15 @@
     gap: var(--space-1);
   }
 
+  .back-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: var(--control-height);
+  }
+
   .back {
-    justify-self: start;
     padding: 0;
     border: 0;
     background: none;
