@@ -626,6 +626,15 @@ Plan: [plaene/exporte.md](plaene/exporte.md).
   `confluence`. Befehle `secret_set` (leer = entfernen), `secret_exists`,
   `secret_delete`; das Frontend liest einen Token nie zurück. Test gegen den
   echten Schlüsselbund: `cargo test -- --ignored keeps_a_token`.
+- **Teile:** `src/lib/export/remote/parts.ts` (rein) macht aus dem Body
+  Beiträge (`speaker`, `time`, Absätze) aus Stücken `text`, `uncertain`
+  (`==…==`), `mark` (#71, über `markOf`) und `pause`. Notizen (#72) entfernt
+  schon `withoutNotes`, Fett/Kursiv wird zu Text, maskierte Zeichen
+  (`\[Firma\]`) bleiben Text. `splitLong` teilt lange Absätze nach Sätzen.
+  `fields.ts` liefert die Angaben aus dem Front-Matter (Titel, Studie,
+  Teilnehmende Person, Moderation, Datum, Dauer, Sprache, Personen,
+  pseudonymisiert) als Text und je nach Art als Datum, Zahl (Minuten), Liste
+  oder Ja/Nein.
 
 ## Stapel (#16)
 

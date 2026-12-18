@@ -25,8 +25,8 @@ export interface Cue {
 /** Characters per subtitle line; two lines at most. */
 export const LINE_CHARS = 42;
 
-const HEAD = /^\*\*(.+?)\*\* \[(\d{2}:\d{2}:\d{2})\][ \t]*$/;
-const STAMP_ONLY = /^\[(\d{2}:\d{2}:\d{2})\][ \t]*$/;
+export const HEAD = /^\*\*(.+?)\*\* \[(\d{2}:\d{2}:\d{2})\][ \t]*$/;
+export const STAMP_ONLY = /^\[(\d{2}:\d{2}:\d{2})\][ \t]*$/;
 
 /** Markdown of a turn as plain text. */
 export function plainText(markdown: string): string {
