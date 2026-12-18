@@ -938,6 +938,13 @@ src-tauri/               Rust-Kern
   deny.toml              Lizenz-Allowlist für Rust
 ```
 
+**Befehle und Hauptthread (#86):**
+- Ein `#[tauri::command]` ohne `async` läuft auf dem Hauptthread, und solange er läuft, zeichnet das Fenster nicht.
+- Befehle mit Platten-, Netz-, Prozess- oder Schlüsselbundzugriff sind deshalb `async`.
+- Was länger dauern kann (große Dateien lesen oder kopieren, ein Programm starten), läuft zusätzlich über `blocking(…)` in `lib.rs`, also auf dem Blocking-Pool.
+- Synchron bleiben nur Fenster- und Menübefehle, reine Berechnungen und `cancel_*`.
+- Weil Befehle so gleichzeitig laufen können, schreiben alle Dateien der App über `document::write_atomic`. Die Temp-Datei hat einen eindeutigen Namen und wird erst danach umbenannt.
+
 ## Gestaltung
 
 - Komponenten verwenden nur die semantischen Variablen aus

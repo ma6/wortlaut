@@ -2,7 +2,6 @@
 //! `<app data>/profiles/<id>.json`. The frontend checks the values; this
 //! module only stores files, atomically, under safe names.
 
-use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use serde::Serialize;
@@ -89,19 +88,9 @@ pub fn save_in(dir: &Path, id: &str, profile: &serde_json::Value) -> Result<(), 
         return Err(ProfileError::Protected);
     }
     let path = dir.join(format!("{id}.json"));
-    let tmp = dir.join(format!(".{id}.json.{}", std::process::id()));
     let text =
         serde_json::to_string_pretty(profile).map_err(|e| ProfileError::Io(e.to_string()))?;
-    let result = (|| {
-        let mut file = std::fs::File::create(&tmp)?;
-        file.write_all(text.as_bytes())?;
-        file.sync_all()?;
-        std::fs::rename(&tmp, &path)
-    })();
-    if result.is_err() {
-        let _ = std::fs::remove_file(&tmp);
-    }
-    Ok(result?)
+    Ok(crate::document::write_atomic(&path, text.as_bytes())?)
 }
 
 pub fn delete_in(dir: &Path, id: &str) -> Result<(), ProfileError> {

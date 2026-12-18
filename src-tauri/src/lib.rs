@@ -85,7 +85,7 @@ fn set_menu_language(app: AppHandle, lang: String) -> Result<(), String> {
 /// from the front matter) next to the .md, or a path chosen before. The file
 /// is allowed for the asset protocol; None if it does not exist.
 #[tauri::command]
-fn find_recording(
+async fn find_recording(
     app: AppHandle,
     md_path: PathBuf,
     source: Option<String>,
@@ -124,6 +124,15 @@ fn recording_candidate(
     })
 }
 
+/// Runs file, process or keychain work on the blocking pool, so the main
+/// thread keeps drawing the window (#86). With `panic = "abort"` the task
+/// cannot fail to join, so there is no error to pass on.
+async fn blocking<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
+    tauri::async_runtime::spawn_blocking(f)
+        .await
+        .expect("blocking task ends unless the app aborts")
+}
+
 /// The text of a transcript made elsewhere (#18); .docx is unpacked.
 #[tauri::command]
 async fn read_transcript_source(path: std::path::PathBuf) -> Result<String, textimport::TextImportError> {
@@ -134,8 +143,8 @@ async fn read_transcript_source(path: std::path::PathBuf) -> Result<String, text
 
 /// Whether yt-dlp is there, and which version (#19).
 #[tauri::command]
-fn ytdlp_status(app: AppHandle) -> Result<ytdlp::ToolStatus, ytdlp::LinkError> {
-    ytdlp::status(&app)
+async fn ytdlp_status(app: AppHandle) -> Result<ytdlp::ToolStatus, ytdlp::LinkError> {
+    blocking(move || ytdlp::status(&app)).await
 }
 
 /// Downloads or updates yt-dlp, checked against the release's checksums.
@@ -145,7 +154,7 @@ async fn ytdlp_install(app: AppHandle) -> Result<ytdlp::ToolStatus, ytdlp::LinkE
 }
 
 #[tauri::command]
-fn ytdlp_remove(app: AppHandle) -> Result<(), ytdlp::LinkError> {
+async fn ytdlp_remove(app: AppHandle) -> Result<(), ytdlp::LinkError> {
     ytdlp::remove(&app)
 }
 
@@ -161,14 +170,14 @@ fn cancel_link(app: AppHandle) {
 }
 
 #[tauri::command]
-fn discard_link(app: AppHandle, path: PathBuf) -> Result<(), ytdlp::LinkError> {
+async fn discard_link(app: AppHandle, path: PathBuf) -> Result<(), ytdlp::LinkError> {
     ytdlp::discard(&app, &path)
 }
 
 /// Keeps the downloaded audio next to the transcript ("Keep audio").
 #[tauri::command]
-fn keep_link_audio(downloaded: PathBuf, md_path: PathBuf) -> Result<String, ytdlp::LinkError> {
-    ytdlp::keep(&downloaded, &md_path).map(|p| p.to_string_lossy().into_owned())
+async fn keep_link_audio(downloaded: PathBuf, md_path: PathBuf) -> Result<String, ytdlp::LinkError> {
+    blocking(move || ytdlp::keep(&downloaded, &md_path).map(|p| p.to_string_lossy().into_owned())).await
 }
 
 /// Keeps a check mark in the View menu in step with its setting (#41, #42).
@@ -213,7 +222,7 @@ fn show_about(app: &AppHandle, title: Option<&str>) -> tauri::Result<()> {
 /// The app's own licence ("license") or the third-party notices ("notices"),
 /// read from the bundle; during development from the repository.
 #[tauri::command]
-fn licence_text(app: AppHandle, kind: String) -> Result<String, String> {
+async fn licence_text(app: AppHandle, kind: String) -> Result<String, String> {
     let name = match kind.as_str() {
         "license" => "LICENSE",
         "notices" => "THIRD_PARTY_NOTICES.md",
@@ -229,7 +238,7 @@ fn licence_text(app: AppHandle, kind: String) -> Result<String, String> {
             .join("..")
             .join(name)
     });
-    std::fs::read_to_string(&path).map_err(|e| e.to_string())
+    blocking(move || std::fs::read_to_string(&path).map_err(|e| e.to_string())).await
 }
 
 /// Inspects a recording: duration, audio tracks, recording date.
@@ -257,7 +266,7 @@ fn cancel_import(app: AppHandle) {
 
 /// Deletes a converted WAV from the app cache once it is no longer needed.
 #[tauri::command]
-fn discard_audio(app: AppHandle, path: std::path::PathBuf) -> Result<(), audio::ImportError> {
+async fn discard_audio(app: AppHandle, path: std::path::PathBuf) -> Result<(), audio::ImportError> {
     audio::discard(&app, &path)
 }
 
@@ -341,12 +350,12 @@ fn cancel_diarization(app: AppHandle) {
 }
 
 #[tauri::command]
-fn list_profiles(app: AppHandle) -> Result<Vec<serde_json::Value>, profiles::ProfileError> {
+async fn list_profiles(app: AppHandle) -> Result<Vec<serde_json::Value>, profiles::ProfileError> {
     profiles::list(&app)
 }
 
 #[tauri::command]
-fn save_profile(
+async fn save_profile(
     app: AppHandle,
     id: String,
     profile: serde_json::Value,
@@ -355,7 +364,7 @@ fn save_profile(
 }
 
 #[tauri::command]
-fn delete_profile(app: AppHandle, id: String) -> Result<(), profiles::ProfileError> {
+async fn delete_profile(app: AppHandle, id: String) -> Result<(), profiles::ProfileError> {
     profiles::delete(&app, &id)
 }
 
@@ -379,29 +388,29 @@ fn merge_transcript(
 
 /// Saves a transcript atomically; returns the SHA-256 of the written file.
 #[tauri::command]
-fn write_transcript(
+async fn write_transcript(
     path: std::path::PathBuf,
     content: String,
     expected_hash: Option<String>,
 ) -> Result<String, document::DocumentError> {
-    document::write_transcript(&path, &content, expected_hash.as_deref())
+    blocking(move || document::write_transcript(&path, &content, expected_hash.as_deref())).await
 }
 
 /// Which of these files exist already, to ask before replacing them (#15).
 #[tauri::command]
-fn files_exist(paths: Vec<PathBuf>) -> Vec<bool> {
+async fn files_exist(paths: Vec<PathBuf>) -> Vec<bool> {
     paths.iter().map(|p| p.exists()).collect()
 }
 
 /// Saves an export of a transcript: .srt, .vtt or .txt (#15).
 #[tauri::command]
-fn write_export(path: PathBuf, content: String) -> Result<(), document::DocumentError> {
-    document::write_export(&path, &content)
+async fn write_export(path: PathBuf, content: String) -> Result<(), document::DocumentError> {
+    blocking(move || document::write_export(&path, &content)).await
 }
 
 #[tauri::command]
-fn read_transcript(path: std::path::PathBuf) -> Result<document::Loaded, document::DocumentError> {
-    document::read_transcript(&path)
+async fn read_transcript(path: std::path::PathBuf) -> Result<document::Loaded, document::DocumentError> {
+    blocking(move || document::read_transcript(&path)).await
 }
 
 /// Watches the transcript open in the editor; replaces an earlier watch.
@@ -419,12 +428,12 @@ fn unwatch_transcript(app: AppHandle, path: std::path::PathBuf) {
 }
 
 #[tauri::command]
-fn save_interim(app: AppHandle, id: String, json: String) -> Result<(), document::DocumentError> {
+async fn save_interim(app: AppHandle, id: String, json: String) -> Result<(), document::DocumentError> {
     document::save_interim(&app, &id, &json)
 }
 
 #[tauri::command]
-fn discard_interim(app: AppHandle, id: String) -> Result<(), document::DocumentError> {
+async fn discard_interim(app: AppHandle, id: String) -> Result<(), document::DocumentError> {
     document::discard_interim(&app, &id)
 }
 
@@ -450,7 +459,7 @@ fn cancel_transcription(app: AppHandle) {
 }
 
 #[tauri::command]
-fn list_models(app: AppHandle) -> Result<Vec<models::ModelInfo>, models::ModelError> {
+async fn list_models(app: AppHandle) -> Result<Vec<models::ModelInfo>, models::ModelError> {
     models::list(&app)
 }
 
@@ -466,8 +475,8 @@ fn cancel_model_download(app: AppHandle, id: String) {
 }
 
 #[tauri::command]
-fn delete_model(app: AppHandle, id: String) -> Result<(), models::ModelError> {
-    models::delete(&app, &id)
+async fn delete_model(app: AppHandle, id: String) -> Result<(), models::ModelError> {
+    blocking(move || models::delete(&app, &id)).await
 }
 
 /// The operating system's language (BCP 47), e.g. "de-DE". The webview's
@@ -479,17 +488,17 @@ fn system_locale() -> String {
 
 /// Stores the token of an export target (#75–#77); an empty token removes it.
 #[tauri::command]
-fn secret_set(account: String, token: String) -> Result<(), secrets::SecretError> {
+async fn secret_set(account: String, token: String) -> Result<(), secrets::SecretError> {
     secrets::set(&account, &token)
 }
 
 #[tauri::command]
-fn secret_exists(account: String) -> Result<bool, secrets::SecretError> {
+async fn secret_exists(account: String) -> Result<bool, secrets::SecretError> {
     secrets::exists(&account)
 }
 
 #[tauri::command]
-fn secret_delete(account: String) -> Result<(), secrets::SecretError> {
+async fn secret_delete(account: String) -> Result<(), secrets::SecretError> {
     secrets::delete(&account)
 }
 

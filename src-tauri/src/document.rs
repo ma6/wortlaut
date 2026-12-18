@@ -5,6 +5,7 @@
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use serde::Serialize;
@@ -129,22 +130,30 @@ pub fn write_transcript(
 
 /// A temporary file next to the target, then rename.
 fn write_atomically(path: &Path, content: &str) -> Result<(), DocumentError> {
-    let dir = path
-        .parent()
-        .ok_or_else(|| DocumentError::NotAllowed("no folder".into()))?;
+    if path.parent().is_none() {
+        return Err(DocumentError::NotAllowed("no folder".into()));
+    }
+    Ok(write_atomic(path, content.as_bytes())?)
+}
+
+/// Writes through a temporary file next to `path`, then renames it over.
+/// The name counts up, so two writes at the same time never share one (#86).
+pub fn write_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let dir = path.parent().unwrap_or(Path::new("."));
     let name = path.file_name().unwrap_or_default().to_string_lossy();
-    let tmp = dir.join(format!(".{name}.wortlaut-{}", std::process::id()));
+    let n = NEXT.fetch_add(1, Ordering::Relaxed);
+    let tmp = dir.join(format!(".{name}.wortlaut-{}-{n}", std::process::id()));
     let result = (|| {
         let mut file = std::fs::File::create(&tmp)?;
-        file.write_all(content.as_bytes())?;
+        file.write_all(bytes)?;
         file.sync_all()?;
         std::fs::rename(&tmp, path)
     })();
-    if let Err(e) = result {
+    if result.is_err() {
         let _ = std::fs::remove_file(&tmp);
-        return Err(e.into());
     }
-    Ok(())
+    result
 }
 
 // --- Watching the open file ----------------------------------------------------
@@ -272,7 +281,7 @@ pub fn save_interim<R: Runtime>(
     id: &str,
     json: &str,
 ) -> Result<(), DocumentError> {
-    std::fs::write(interim_path(app, id)?, json)?;
+    write_atomic(&interim_path(app, id)?, json.as_bytes())?;
     Ok(())
 }
 
@@ -329,6 +338,24 @@ pub fn clip(samples: &[f32], start: f64, end: f64) -> Result<Vec<u8>, DocumentEr
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn writes_at_the_same_time_without_mixing() {
+        let dir = temp_dir("parallel");
+        let path = dir.join("a.json");
+        let a = "a".repeat(200_000);
+        let b = "b".repeat(200_000);
+        std::thread::scope(|s| {
+            for _ in 0..4 {
+                s.spawn(|| write_atomic(&path, a.as_bytes()).unwrap());
+                s.spawn(|| write_atomic(&path, b.as_bytes()).unwrap());
+            }
+        });
+        let written = std::fs::read_to_string(&path).unwrap();
+        assert!(written == a || written == b);
+        let left: Vec<_> = std::fs::read_dir(&dir).unwrap().collect();
+        assert_eq!(left.len(), 1, "no temporary files left");
+    }
 
     fn temp_dir(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("wortlaut-doc-{name}-{}", std::process::id()));
