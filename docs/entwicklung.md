@@ -973,6 +973,19 @@ src-tauri/               Rust-Kern
 - Synchron bleiben nur Fenster- und Menübefehle, reine Berechnungen und `cancel_*`.
 - Weil Befehle so gleichzeitig laufen können, schreiben alle Dateien der App über `document::write_atomic`. Die Temp-Datei hat einen eindeutigen Namen und wird erst danach umbenannt.
 
+**Beenden (#92):** Bei `RunEvent::Exit` (Fenster schließen, ⌘Q, Neustart nach
+einem Update) gibt `transcribe::release` den zwischengespeicherten
+Whisper-Kontext frei. Eine laufende Transkription wird vorher abgebrochen und
+bekommt bis zu 5 s, ihre Kopie loszulassen. Sonst lebt der Kontext bis nach
+`exit`, und ggml bricht beim statischen Abbau seines Metal-Geräts ab
+(`GGML_ASSERT([rsets->data count] == 0)`), mit Absturzbericht.
+Eine laufende Sprechertrennung (sherpa-onnx) lässt sich nicht anhalten; endet
+der Prozess unter ihr, wirft ONNX in ihrem Thread eine Ausnahme. `exit_cleanly`
+in `lib.rs` wartet deshalb bis zu 2 s (`diarize::wait_idle`) und beendet den
+Prozess sonst mit `libc::_exit` ohne die statischen Aufräumroutinen. Beim
+Neustart nach einem Update (`ExitRequested` mit `RESTART_EXIT_CODE`) nicht:
+Tauri startet erst nach dem `Exit`-Ereignis neu.
+
 ## Gestaltung
 
 - Komponenten verwenden nur die semantischen Variablen aus

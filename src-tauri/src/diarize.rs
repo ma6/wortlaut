@@ -180,6 +180,24 @@ pub fn cancel<R: Runtime>(app: &AppHandle<R>) {
     }
 }
 
+/// Waits up to `timeout` for a running separation to end; false if it still
+/// runs. sherpa-onnx cannot be stopped, and ending the process under it makes
+/// ONNX throw in that thread (#92), so the exit asks here first.
+pub fn wait_idle<R: Runtime>(app: &AppHandle<R>, timeout: std::time::Duration) -> bool {
+    cancel(app);
+    let busy = app.state::<DiarizeState>().busy.clone();
+    let start = std::time::Instant::now();
+    loop {
+        if busy.try_lock().is_ok() {
+            return true;
+        }
+        if start.elapsed() >= timeout {
+            return false;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+}
+
 /// Runs the separation on 16 kHz mono samples. `on_progress` gets 0.0 to 1.0.
 pub fn run(
     segmentation: &Path,

@@ -650,6 +650,33 @@ fn supported_extensions() -> Vec<&'static str> {
     audio::SUPPORTED_EXTENSIONS.to_vec()
 }
 
+/// Set when the exit is the restart after an update; Tauri restarts after
+/// the `Exit` event, so that one must run to its end.
+static RESTARTING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Closing the window, ⌘Q and the restart after an update (#92). The
+/// Whisper model goes before `exit`, or ggml aborts in its static cleanup.
+/// A speaker separation cannot be stopped, and the libraries' cleanup under
+/// it makes ONNX throw; after a short wait the process ends without that
+/// cleanup. Its result would be thrown away anyway.
+fn exit_cleanly(app: &AppHandle) {
+    transcribe::release(app);
+    if diarize::wait_idle(app, std::time::Duration::from_secs(2))
+        || RESTARTING.load(std::sync::atomic::Ordering::Relaxed)
+    {
+        return;
+    }
+    eprintln!("speaker separation still running at exit, ending without cleanup");
+    app.cleanup_before_exit();
+    #[cfg(unix)]
+    // SAFETY: ends the process at once; nothing runs afterwards.
+    unsafe {
+        libc::_exit(0)
+    };
+    #[cfg(not(unix))]
+    std::process::exit(0);
+}
+
 /// The main window, from the config (#50) with the macOS sidebar material.
 /// Also used again when a file arrives after it was closed (#83).
 pub(crate) fn create_main_window(app: &AppHandle) -> tauri::Result<tauri::WebviewWindow> {
@@ -819,14 +846,15 @@ pub fn run() {
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
-        .run(|app, event| {
+        .run(|app, event| match event {
+            tauri::RunEvent::ExitRequested { code: Some(tauri::RESTART_EXIT_CODE), .. } => {
+                RESTARTING.store(true, std::sync::atomic::Ordering::Relaxed);
+            }
+            tauri::RunEvent::Exit => exit_cleanly(app),
             // Finder "Open With", a double click and the Dock icon (#83).
             #[cfg(target_os = "macos")]
-            if let tauri::RunEvent::Opened { urls } = event {
-                opened::open(app, opened::paths_of(&urls));
-            }
-            #[cfg(not(target_os = "macos"))]
-            let _ = (app, event);
+            tauri::RunEvent::Opened { urls } => opened::open(app, opened::paths_of(&urls)),
+            _ => {}
         });
 }
 

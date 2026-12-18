@@ -7,6 +7,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, Runtime};
@@ -554,6 +555,33 @@ pub fn cancel<R: Runtime>(app: &AppHandle<R>) {
     }
 }
 
+/// Frees the Whisper model before the process ends (#92). ggml tears its
+/// Metal device down in a static destructor after `exit` and aborts
+/// (`GGML_ASSERT([rsets->data count] == 0)`) if a context still holds
+/// buffers. A running transcription is cancelled first and gets a moment
+/// to let go of its copy.
+pub fn release<R: Runtime>(app: &AppHandle<R>) {
+    cancel(app);
+    let cached = app.state::<TranscribeState>().context.lock().expect("lock").take();
+    if let Some((_, ctx)) = cached
+        && !wait_until_sole(&ctx, Duration::from_secs(5))
+    {
+        eprintln!("whisper context still in use at exit");
+    }
+}
+
+/// Waits until `arc` is the only copy left; false when the time runs out.
+fn wait_until_sole<T>(arc: &Arc<T>, timeout: Duration) -> bool {
+    let start = Instant::now();
+    while Arc::strong_count(arc) > 1 {
+        if start.elapsed() >= timeout {
+            return false;
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    true
+}
+
 fn cached_context<R: Runtime>(
     app: &AppHandle<R>,
     model: &str,
@@ -774,6 +802,25 @@ pub fn group_words(tokens: &[RawToken]) -> Vec<Word> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn waits_until_the_other_copy_is_gone() {
+        let ctx = std::sync::Arc::new(());
+        let copy = ctx.clone();
+        let worker = std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(60));
+            drop(copy);
+        });
+        assert!(super::wait_until_sole(&ctx, std::time::Duration::from_secs(2)));
+        worker.join().unwrap();
+    }
+
+    #[test]
+    fn gives_up_when_the_copy_stays() {
+        let ctx = std::sync::Arc::new(());
+        let _copy = ctx.clone();
+        assert!(!super::wait_until_sole(&ctx, std::time::Duration::from_millis(50)));
+    }
+
     use super::*;
 
     fn tok(text: &[u8], t0: i64, t1: i64, p: f32) -> RawToken {
