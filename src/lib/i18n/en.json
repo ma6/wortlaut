@@ -48,8 +48,8 @@
     }
   },
   "import": {
-    "choose": "Choose file…",
-    "chooseAnother": "Choose another file…",
+    "choose": "Choose File…",
+    "chooseAnother": "Choose Another File…",
     "dropHint": "Or drag one or more audio or video files into this window.",
     "formats": "Supported formats: {formats}",
     "filterName": "Audio and video",
@@ -58,12 +58,12 @@
     "converting": "Converting audio track…",
     "convertingPercent": "Converting audio track… {percent}",
     "progressLabel": "Conversion progress",
-    "cancel": "Cancel conversion",
+    "cancel": "Cancel Conversion",
     "cancelled": "Conversion cancelled. You can choose a file again.",
     "chooseTrack": {
       "legend": "Audio track",
       "hint": "This recording has {count} audio tracks. Choose the one with the interview.",
-      "use": "Use audio track"
+      "use": "Use Audio Track"
     },
     "track": {
       "name": "Track {number}",
@@ -162,11 +162,11 @@
       "confirm": "Delete Profile “{name}”",
       "cancel": "Keep Profile"
     },
-    "new": "New profile…",
+    "new": "New Profile…",
     "preselected": "Preselected",
     "preselectedLong": "Preselected for new recordings.",
     "builtIn": "built in",
-    "deleteButton": "Delete profile…",
+    "deleteButton": "Delete Profile…",
     "interview": "Interview",
     "transcription": "Transcription"
   },
@@ -235,16 +235,16 @@
       "downloadNamed": "Download {name}",
       "resume": "Resume",
       "resumeNamed": "Resume {name}",
-      "cancel": "Cancel download",
-      "cancelNamed": "Cancel download of {name}",
+      "cancel": "Cancel Download",
+      "cancelNamed": "Cancel Download of {name}",
       "delete": "Delete",
       "deleteNamed": "Delete {name}"
     },
     "confirmDelete": {
       "title": "Delete {name}",
       "message": "The model takes up {size}. It has to be downloaded again before the next transcription that needs it.",
-      "confirm": "Delete model",
-      "cancel": "Keep model"
+      "confirm": "Delete Model",
+      "cancel": "Keep Model"
     },
     "error": {
       "network": "{name} could not be downloaded because the connection dropped. Check your internet connection and try again. What was already downloaded is kept.",
@@ -266,7 +266,7 @@
     "running": "Transcribing… {percent}",
     "progressLabel": "Transcription progress",
     "elapsed": "So far: {time}",
-    "cancel": "Cancel transcription",
+    "cancel": "Cancel Transcription",
     "cancelled": "Transcription cancelled.",
     "done": {
       "title": "Transcription finished",
@@ -336,12 +336,12 @@
     "roleOf": "Role, {name}",
     "language": "Language",
     "languageOf": "Language, {name}",
-    "relanguaging": "Transcribing again … {percent}",
+    "relanguaging": "Transcribing again… {percent}",
     "relanguageCancel": "Cancel",
     "relanguageDone": "Transcribed again.",
     "relanguageCancelled": "Transcribing again was cancelled. The language is back as before.",
     "relanguageFailed": "Transcribing again did not work. The language is back as before.",
-    "sample": "Voice sample",
+    "sample": "Voice Sample",
     "sampleOf": "Voice sample, {name}",
     "stopSample": "Stop",
     "stopSampleOf": "Stop voice sample, {name}",
@@ -364,14 +364,14 @@
       "withId": "Interview {participant}"
     },
     "intro": "Check the findings in “{name}”. Places you keep checked are replaced by placeholders in a copy. Your transcript keeps the names.",
-    "back": "Back to the transcript",
+    "back": "Back to the Transcript",
     "incomplete": {
       "title": "The search does not find every name.",
       "text": "Nicknames, misrecognised names or details like “my boss in Hamburg” often remain. Read the copy before you pass it on."
     },
     "model": {
       "offer": "With name recognition, Wortlaut also finds other people, companies and places. It runs on your device.",
-      "download": "Download name recognition ({size})",
+      "download": "Download Name Recognition ({size})",
       "downloading": "Downloading name recognition",
       "running": "Looking for names…",
       "runningPercent": "Looking for names… {percent}",
@@ -392,7 +392,7 @@
     "places_one": "{count} place",
     "noPlace": "no place",
     "showPlaces": "Show places",
-    "remove": "Remove term",
+    "remove": "Remove Term",
     "add": {
       "title": "Add a term",
       "hint": "For example a company, another person or a place. Your terms are kept in the transcript and used again next time.",
@@ -401,8 +401,8 @@
       "placeholderExample": "e.g. Company",
       "button": "Add"
     },
-    "save": "Save pseudonymised version… ({count} places)",
-    "save_one": "Save pseudonymised version… ({count} place)",
+    "save": "Save Pseudonymised Version… ({count} places)",
+    "save_one": "Save Pseudonymised Version… ({count} place)",
     "saved": "Saved as “{name}”.",
     "failed": "The pseudonymised version could not be saved ({detail}). Try again.",
     "sameFile": "Choose another file name. The transcript itself is not overwritten.",
@@ -412,13 +412,13 @@
       "location": "Place"
     },
     "titleWithoutId": "Interview",
-    "open": "Pseudonymised version…",
+    "open": "Pseudonymised Version…",
     "noTranscript": "Open a transcript first. The pseudonymised version is made from a saved transcript.",
     "opened": "Opened the pseudonymised version: {name}"
   },
   "export": {
-    "save": "Save transcript…",
-    "saveAgain": "Save transcript",
+    "save": "Save Transcript…",
+    "saveAgain": "Save Transcript",
     "filterName": "Markdown",
     "saving": "Saving transcript…",
     "saved": "Transcript saved in {path}",
@@ -427,19 +427,19 @@
     "reveal": {
       "macos": "Show in Finder",
       "windows": "Show in Explorer",
-      "other": "Open folder"
+      "other": "Open Folder"
     },
     "changed": {
       "title": "File was changed outside Wortlaut",
       "message": "{name} was changed elsewhere since you last saved it. If you overwrite the file, those changes are lost.",
-      "confirm": "Overwrite file",
-      "cancel": "Keep file"
+      "confirm": "Overwrite File",
+      "cancel": "Keep File"
     },
     "discard": {
       "title": "Transcript not saved",
       "message": "If you open another recording, the transcript of {name} is lost, including all names and roles.",
-      "confirm": "Discard transcript",
-      "cancel": "Keep transcript"
+      "confirm": "Discard Transcript",
+      "cancel": "Keep Transcript"
     }
   },
   "setup": {
@@ -451,16 +451,16 @@
       "choice": "Speech recognition",
       "recommended": "Recommended",
       "speakers": "Speaker separation ({size}) is downloaded as well.",
-      "download": "Download models ({size})",
+      "download": "Download Models ({size})",
       "ready": "The models are downloaded."
     },
-    "finish": "Finish setup",
+    "finish": "Finish Setup",
     "finishDownloading": "The models keep downloading in the background.",
     "finishMissing": "Without the models you can’t transcribe yet. You can download them later in Settings."
   },
   "open": {
     "filterName": "Recordings and transcripts",
-    "dismiss": "Close message"
+    "dismiss": "Close Message"
   },
   "editor": {
     "title": "Title",
@@ -476,14 +476,14 @@
     "conflict": {
       "title": "The file was changed outside Wortlaut.",
       "text": "You also have changes here that are not saved yet. Choose which version counts.",
-      "takeFile": "Use version from file",
-      "keepMine": "Keep my version",
+      "takeFile": "Use Version from File",
+      "keepMine": "Keep My Version",
       "tookFile": "Version from file used."
     },
     "removed": {
       "title": "The file is no longer in this place.",
       "text": "It was deleted or moved. Your text stays here.",
-      "saveAgain": "Save again",
+      "saveAgain": "Save Again",
       "saveAs": "Save as…"
     },
     "error": {
@@ -502,7 +502,7 @@
       "formatted": "Formatted",
       "source": "Source"
     },
-    "more": "More actions"
+    "more": "More Actions"
   },
   "about": {
     "title": "About Wortlaut",
@@ -522,7 +522,7 @@
     "pause": "Pause",
     "back": "Back {seconds} seconds",
     "forward": "Forward {seconds} seconds",
-    "here": "Play from timestamp",
+    "here": "Play from Timestamp",
     "close": "Stop playback",
     "from": "Playing from {time}",
     "paused": "Paused at {time}",
@@ -557,14 +557,14 @@
       "legend": "Save",
       "beside": "Next to the recording",
       "folder": "In a folder…",
-      "change": "Choose another folder…",
+      "change": "Choose Another Folder…",
       "hint": "Existing files are kept. If the name is taken, the new transcript gets a number, e.g. “P07 2.md”."
     },
     "files": "Files",
-    "start": "Transcribe all",
-    "retry": "Try again",
+    "start": "Transcribe All",
+    "retry": "Try Again",
     "cancel": "Cancel",
-    "close": "Close batch",
+    "close": "Close Batch",
     "open": "Open",
     "busy": "A batch is running. You can start new transcripts once it is done or cancelled.",
     "importBusy": "A single transcription is running. Start the batch when it is done.",
@@ -580,7 +580,7 @@
     "state": {
       "waiting": "Waiting",
       "preparing": "Preparing…",
-      "running": "Transcribing … {percent}",
+      "running": "Transcribing… {percent}",
       "done": "Saved as {path}",
       "cancelled": "Cancelled"
     }
@@ -594,7 +594,7 @@
     "downloading": "Downloading the audio…",
     "downloadingPercent": "Downloading the audio… {percent}",
     "progressLabel": "Download progress",
-    "cancel": "Cancel download",
+    "cancel": "Cancel Download",
     "cancelled": "Download cancelled.",
     "video": "Video",
     "channel": "Channel",
@@ -722,24 +722,24 @@
     "listen": "Listen",
     "autoPlay": "Play each word",
     "noPlayback": "Without the recording you cannot listen to this word.",
-    "keep": "Keep word",
+    "keep": "Keep Word",
     "correct": "Correct…",
     "correctLabel": "Correct word",
     "replace": "Replace",
-    "cancel": "Don’t replace",
-    "replaceAll": "Replace all {count}",
-    "rememberNew": "Remember in a new profile",
-    "remember": "Remember for profile “{profile}”",
+    "cancel": "Don’t Replace",
+    "replaceAll": "Replace All {count}",
+    "rememberNew": "Remember in a New Profile",
+    "remember": "Remember for Profile “{profile}”",
     "remembered": "“{from}” → “{to}” is remembered in profile “{profile}”. Future transcriptions spell it right.",
     "rememberFailed": "The correction could not be saved in the profile. The text is corrected anyway.",
     "skip": "Skip",
-    "previous": "Previous word",
-    "next": "Next word",
+    "previous": "Previous Word",
+    "next": "Next Word",
     "close": "End review",
     "done": "All uncertain words are reviewed.",
     "end": "You reached the end. {count} skipped words are still marked.",
     "end_one": "You reached the end. 1 skipped word is still marked.",
-    "restart": "Go to first word",
+    "restart": "Go to First Word",
     "shown": "Word {index} of {count}: {word}",
     "list": {
       "title": "Uncertain words",
@@ -752,15 +752,15 @@
   },
   "retranscribe": {
     "title": "Transcribe Passage Again",
-    "open": "Transcribe passage again…",
+    "open": "Transcribe Passage Again…",
     "intro": "{count} turns in the selection:",
     "intro_one": "1 turn at the cursor:",
     "language": "Language of the passage",
     "hint": "The text of these turns is replaced, the heads stay. Press ⌘Z to undo.",
     "running": "Transcribing… {percent}",
-    "run": "Transcribe again",
+    "run": "Transcribe Again",
     "cancel": "Cancel",
-    "stop": "Stop transcribing",
+    "stop": "Stop Transcribing",
     "noTurn": "Put the cursor in a turn or select several, then try again.",
     "noRecording": "Without the recording the passage cannot be transcribed again. Choose it when Wortlaut asks.",
     "done": "Passage transcribed again in {language}.",
@@ -792,7 +792,7 @@
     "deleted": "Note deleted."
   },
   "send": {
-    "title": "Send to",
+    "title": "Send To",
     "open": "Send to…",
     "target": "Target",
     "intro": "Wortlaut adds a new page. Work notes never go along.",
@@ -808,17 +808,17 @@
     "notPseudonymized": "This transcript is not pseudonymised. Names go to {target} as they are.",
     "send": "Send",
     "cancel": "Cancel",
-    "stop": "Stop sending",
+    "stop": "Stop Sending",
     "sending": "Sending… {done} of {total}",
     "done": "Page added in “{target}”.",
-    "openPage": "Open page",
+    "openPage": "Open Page",
     "close": "Done",
     "missingColumns": "The database no longer has these columns: {names}. They stay empty. Change the mapping in Settings.",
     "names": {
       "title": "Send transcript with real names?",
       "message": "The transcript is not pseudonymised. Names and other details go to {target} as they are and stay there.",
-      "send": "Send anyway",
-      "cancel": "Don’t send"
+      "send": "Send Anyway",
+      "cancel": "Don’t Send"
     },
     "errors": {
       "noToken": "No token is saved for this connection. Connect {target} again in Settings.",
@@ -857,7 +857,7 @@
     "title": "Connections",
     "intro": "Send transcripts as pages to Notion or Confluence. Each connection is one Notion workspace or one Confluence site, for example one per client. Tokens are kept in the keychain, not in the settings.",
     "none": "No connection yet. Add one to send transcripts to Notion or Confluence.",
-    "add": "Add connection…",
+    "add": "Add Connection…",
     "removed": "Connection “{name}” removed.",
     "removeTitle": "Remove connection “{name}”?",
     "removeMessage": "The token leaves the keychain and the targets of this connection leave Wortlaut. Nothing changes in Notion or Confluence.",
@@ -871,7 +871,7 @@
     "notion": {
       "step1": "1. Create an integration",
       "step1Text": "Open the integrations in Notion and create an internal integration for the workspace with “New integration”, for example “Wortlaut”. Copy its token under “Configuration”.",
-      "openIntegrations": "Open integrations in Notion",
+      "openIntegrations": "Open Integrations in Notion",
       "step2": "2. Paste the token",
       "token": "Integration token"
     },
@@ -881,8 +881,8 @@
         "notion": "No target yet. Create a database, then you can send.",
         "confluence": "No target yet. Choose a space, then you can send."
       },
-      "add": "Add target…",
-      "remove": "Remove target",
+      "add": "Add Target…",
+      "remove": "Remove Target",
       "removed": {
         "notion": "Target “{name}” removed. The database stays in Notion.",
         "confluence": "Target “{name}” removed. The pages stay in Confluence."
@@ -895,7 +895,7 @@
       "dbTitleDefault": "Interviews",
       "place": "Under the page",
       "placeHint": "These are the pages shared with the integration. If one is missing, share it in Notion; the list reloads when you come back.",
-      "createButton": "Create database",
+      "createButton": "Create Database",
       "creating": "Creating database…",
       "database": "Database",
       "choose": "Choose a database",
@@ -941,8 +941,8 @@
       "offline": "Not reachable",
       "failed": "Error"
     },
-    "replaceToken": "Replace token",
-    "removeButton": "Remove connection…",
+    "replaceToken": "Replace Token",
+    "removeButton": "Remove Connection…",
     "service": "Service",
     "connect": "Connect",
     "confluence": {
@@ -953,10 +953,10 @@
       "dataCenter": "Confluence Data Center: you sign in with a personal access token.",
       "step2Cloud": "2. Create an API token",
       "step2CloudText": "In your Atlassian account, choose “Create API token”, name it, for example “Wortlaut”, and copy it.",
-      "openApiTokens": "Open API tokens",
+      "openApiTokens": "Open API Tokens",
       "step2DataCenter": "2. Create an access token",
       "step2DataCenterText": "In Confluence, click your avatar at the top right, then “Settings” › “Personal Access Tokens”, and create a token, for example “Wortlaut”. Copy it. The button below opens the page directly.",
-      "openTokens": "Open access tokens in Confluence",
+      "openTokens": "Open Access Tokens in Confluence",
       "step3": "3. Sign in",
       "email": "Email address",
       "apiToken": "API token",

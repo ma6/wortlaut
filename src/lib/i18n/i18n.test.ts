@@ -32,6 +32,13 @@ describe("i18n", () => {
     }
   });
 
+  it("writes the English ellipsis right after the word (#87)", () => {
+    for (const key of keysOf(dictionaries.en)) {
+      // Allowed after a colon, as a placeholder: “Name: …”.
+      expect(t(key, undefined, "en"), `en:${key}`).not.toMatch(/[^:\s][\s\u202f]+\u2026/);
+    }
+  });
+
   it("maps language tags to supported locales", () => {
     expect(toLocale("de-AT")).toBe("de");
     expect(toLocale("en-GB")).toBe("en");

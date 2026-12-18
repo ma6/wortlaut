@@ -44,7 +44,8 @@ Nutzende ist. Sie nutzt die englischen Begriffe aus dem Glossar und
 |---|---|---|
 | Button | Verb, das die Handlung nennt. Kein „OK“, „Ja“, „Bestätigen“. | „Transkript speichern“ |
 | Button mit Folgeschritt | endet mit „…“ | „Einstellungen …“, „Datei auswählen …“ |
-| Auslassungspunkte | vor „…“ steht ein schmales geschütztes Leerzeichen (U+202F), nie ein normales: Abstand wie im Duden, aber kein Umbruch davor. Ein Test in `i18n.test.ts` und im Menü prüft das. | „Öffnen …“ |
+| Auslassungspunkte | Deutsch: vor „…“ steht ein schmales geschütztes Leerzeichen (U+202F), nie ein normales: Abstand wie im Duden, aber kein Umbruch davor. Englisch: „…“ direkt am Wort, nur nach einem Doppelpunkt als Platzhalter mit Leerzeichen („Name: …“). Tests in `i18n.test.ts` und im Menü prüfen das. | „Öffnen …“ / „Open…“ |
+| Großschreibung, Englisch (#87) | Title Case (Chicago, wie Apple) für Menüpunkte, Buttons, Einträge in Kontextmenüs, Fenstertitel und Titel eigener Dialoge: kleine Wörter (a, an, the, and, or, to, of, in, on, for, as, at, by, from, with) klein, außer am Anfang; Namen wie yt-dlp bleiben, wie sie sind. Satzschreibung für Fragen und Sätze in Rückfragen, Überschriften im Inhalt, Beschriftungen, Optionen, Hinweise, Status und Fließtext. Zugängliche Namen folgen dem sichtbaren Text. | „Add Connection…“, „Cancel Download“, „Export Transcript“ / „Delete profile “Onboarding”?“, „Input languages“, „Downloading yt-dlp…“ |
 | Umbruch in Buttons | Beschriftungen brechen nie um (`white-space: nowrap` in `base.css`); wird es eng, bricht die Reihe der Buttons als Ganzes um | |
 | Beschriftung | Nomen, keine Frage, nie nur Platzhalter | „Eingabesprache“ |
 | Pflichtfeld | in Worten markieren: „(erforderlich)“ | |

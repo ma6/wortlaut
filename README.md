@@ -90,10 +90,10 @@ and it stays allowed for later updates.
      language, so fewer languages mean fewer mistakes. Your system language
      and English are suggested.
 
-   Then click **Finish setup**. You can change both later in **Settings**
+   Then click **Finish Setup**. You can change both later in **Settings**
    (⌘,).
 2. **Open a recording.** Click **New Transcript** (⌘N), then **Choose
-   file…**, drag the file into the window, or paste a link. If a video has several audio tracks, choose the one with the
+   File…**, drag the file into the window, or paste a link. If a video has several audio tracks, choose the one with the
    interview. For several recordings, see
    [Several recordings at once](#several-recordings-at-once).
 3. **Check the settings for this recording.** They come from a
@@ -127,7 +127,7 @@ and it stays allowed for later updates.
    address each other (“Thanks, Łucja”), Wortlaut suggests their names;
    click **Use** to take one. It only suggests a name when it is fairly
    sure, so often you will still type them yourself.
-6. **Save.** Click **Save transcript…**. Wortlaut suggests a `.md` file
+6. **Save.** Click **Save Transcript…**. Wortlaut suggests a `.md` file
    next to the recording. From then on, that file is your transcript, and
    it opens in the editor.
 
@@ -188,7 +188,7 @@ it into its own format, without transcribing again:
 
 Choose or drop several recordings to open the **Batch**. Pick a
 **Profile**, choose where to save (**Next to the recording** or **In a
-folder…**) and click **Transcribe all**. Wortlaut transcribes the files
+folder…**) and click **Transcribe All**. Wortlaut transcribes the files
 one after another and saves each transcript right away, plus the
 subtitle and text formats the profile asks for. The list shows how far
 each file is; **Open** takes a finished one into the editor. While you
@@ -258,7 +258,7 @@ study and moderator for the interview details. Profiles fit a study or a kind of
 - **In Settings → Profiles:** the profiles are listed with their language
   and model. Click one to edit it, duplicate or delete it, or make it the
   one preselected for new recordings with **Use as Default**; **‹ Profiles**
-  or Escape takes you back. **New profile…** starts from a copy of
+  or Escape takes you back. **New Profile…** starts from a copy of
   **Standard**. Changes are saved right away. **Standard** comes with Wortlaut and can't
   be changed or deleted, so you always have a working profile: duplicate
   it for your own settings. For a recording made with **Standard**, only
@@ -332,17 +332,17 @@ have to look for them: click **Review** at the top of the editor (or
 **Edit → Review Uncertain Words**, ⇧⌘U). Wortlaut collects every uncertain
 word, jumps to the first one and moves on by itself after each decision:
 
-- **Keep word** (⌘↩) removes the mark.
+- **Keep Word** (⌘↩) removes the mark.
 - **Correct…** opens a field with the word; type the right one and press
-  Return. If the same words stand elsewhere in the text, **Replace all**
-  corrects every place at once. **Remember for profile …** adds the right
+  Return. If the same words stand elsewhere in the text, **Replace All**
+  corrects every place at once. **Remember for Profile …** adds the right
   word to the glossary and the rule `wrong → right` to the replacements of
   the profile the transcript was made with, so future transcriptions spell
   it right. A transcript without a profile uses your default profile. If
   its profile was deleted, the option is not there. **Standard** never
   changes: for a transcript made with it, the correction goes into your
-  default profile, or, if that is **Standard** too, **Remember in a new
-  profile** creates “Standard (custom)” and makes it your default.
+  default profile, or, if that is **Standard** too, **Remember in a New
+  Profile** creates “Standard (custom)” and makes it your default.
 - **Skip** leaves the word marked and goes on.
 - **Listen** (⌥⌘L) plays the recording from just before the word. The time
   is estimated from the word's place in its paragraph. Tick **Play each
@@ -381,7 +381,7 @@ never syncs them back.
 
 **Set up once** under **Settings → Connections**:
 
-1. Click **Add connection…**, choose **Notion**, then **Open integrations in Notion**. Create
+1. Click **Add connection…**, choose **Notion**, then **Open Integrations in Notion**. Create
    an internal integration for the workspace (**New integration**) and copy
    its token from **Configuration**.
 2. Paste the token and give the connection a name, for example “Client 1”
@@ -402,10 +402,10 @@ Under **Settings → Connections**, click **Add connection…**, choose
 **Confluence** and enter the address of the site. Wortlaut tells from the
 address which kind it is:
 
-- **Cloud:** click **Open API tokens**, create a token (for example
+- **Cloud:** click **Open API Tokens**, create a token (for example
   “Wortlaut”) and copy it. Enter the email address of your Atlassian account
   and the token.
-- **Data Center:** click **Open access tokens in Confluence** (in Confluence:
+- **Data Center:** click **Open Access Tokens in Confluence** (in Confluence:
   your avatar → **Settings** → **Personal Access Tokens**), create a token
   and paste it.
   If your company's Confluence uses its own certificate, Wortlaut trusts it
@@ -444,7 +444,7 @@ something fails halfway, the half-written page goes to Notion's trash.
 Click a timestamp like `[00:12:34]` in the text to hear the recording from
 there, for example to check a word marked as uncertain. The bar under the
 text has the same buttons as the **Playback** menu: play/pause, 5 seconds
-back and forward, **Play from timestamp** (at the cursor), and the time.
+back and forward, **Play from Timestamp** (at the cursor), and the time.
 × stops playback. The shortcuts:
 
 | Shortcut | Action |
