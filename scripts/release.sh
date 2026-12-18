@@ -87,11 +87,16 @@ APPLE_SIGNING_IDENTITY="$identity" \
 rm -rf "$keys"
 unset signing_key signing_password
 codesign --verify --deep --strict "$app"
-codesign -d --entitlements - "$app" 2>/dev/null | grep -q disable-library-validation ||
+# Read into variables first: with pipefail, `grep -q` ending the pipe early
+# lets codesign die of SIGPIPE, and the check fails although it matches.
+entitlements="$(codesign -d --entitlements - "$app" 2>/dev/null)"
+grep -q disable-library-validation <<<"$entitlements" ||
   fail "Entitlement disable-library-validation fehlt, ONNX Runtime ließe sich nicht laden (#84)."
-codesign -dv "$app" 2>&1 | grep -q '^TeamIdentifier=[A-Z0-9]\{10\}$' ||
+details="$(codesign -dv "$app" 2>&1)"
+grep -q '^TeamIdentifier=[A-Z0-9]\{10\}$' <<<"$details" ||
   fail "Die App hat keine Team-ID, der Schlüsselbund würde nach dem Update wieder fragen (#91)."
-codesign -d -r- "$app" 2>&1 | grep -q cdhash &&
+requirement="$(codesign -d -r- "$app" 2>&1)"
+grep -q cdhash <<<"$requirement" &&
   fail "Die App ist an ihre Prüfsumme gebunden statt an das Zertifikat (#91)."
 [[ -f "$dmg" ]] || fail "Keine .dmg: $dmg"
 [[ -f "$archive" && -f "$archive.sig" ]] || fail "Kein signiertes Update-Archiv: $archive"
