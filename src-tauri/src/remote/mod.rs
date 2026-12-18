@@ -3,6 +3,7 @@
 //! explain. Each target only builds its requests; the content is made in the
 //! frontend (src/lib/export/remote/).
 
+pub mod confluence;
 pub mod notion;
 
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -48,6 +49,9 @@ pub enum RemoteError {
     TooLarge(String),
     #[error("cancelled")]
     Cancelled,
+    /// The address is not a usable https URL.
+    #[error("invalid address")]
+    InvalidAddress,
     #[error("{status}: {message}")]
     Other { status: u16, message: String },
 }
@@ -221,6 +225,21 @@ pub fn progress<R: Runtime>(app: &AppHandle<R>, done: usize, total: usize) {
     let _ = app.emit("remote://progress", Progress { done, total });
 }
 
+/// A base URL the user typed: https only, without trailing slash. Plain http
+/// only for localhost (the Data Center test server).
+pub fn base_url(input: &str) -> Result<String, RemoteError> {
+    let trimmed = input.trim().trim_end_matches('/');
+    let url = reqwest::Url::parse(trimmed).map_err(|_| RemoteError::InvalidAddress)?;
+    let local = matches!(url.host_str(), Some("localhost" | "127.0.0.1"));
+    if url.scheme() != "https" && !(url.scheme() == "http" && local) {
+        return Err(RemoteError::InvalidAddress);
+    }
+    if url.host_str().is_none_or(str::is_empty) || url.query().is_some() {
+        return Err(RemoteError::InvalidAddress);
+    }
+    Ok(trimmed.to_string())
+}
+
 #[cfg(test)]
 pub mod testserver {
     //! A tiny HTTP server for tests: answers each request with the next
@@ -301,6 +320,16 @@ pub mod testserver {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn checks_addresses() {
+        assert_eq!(base_url(" https://firma.atlassian.net/ ").unwrap(), "https://firma.atlassian.net");
+        assert_eq!(base_url("https://wiki.firma.de/confluence").unwrap(), "https://wiki.firma.de/confluence");
+        assert_eq!(base_url("http://localhost:8090").unwrap(), "http://localhost:8090");
+        assert_eq!(base_url("http://wiki.firma.de"), Err(RemoteError::InvalidAddress));
+        assert_eq!(base_url("wiki.firma.de"), Err(RemoteError::InvalidAddress));
+        assert_eq!(base_url("https://x.de/?a=1"), Err(RemoteError::InvalidAddress));
+    }
 
     #[test]
     fn reads_messages() {

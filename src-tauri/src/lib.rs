@@ -564,6 +564,71 @@ async fn notion_send(
     remote::notion::send(Some(&app), remote::notion::API, &token, &data_source, &properties, &parts, &state).await
 }
 
+fn confluence_token(connection: &str) -> Result<String, remote::RemoteError> {
+    Ok(secrets::get(&format!("confluence:{connection}"))?)
+}
+
+/// The account behind a Confluence connection (#76, #77).
+#[tauri::command]
+async fn confluence_check(
+    state: tauri::State<'_, remote::RemoteState>,
+    connection: String,
+    site: remote::confluence::Site,
+) -> Result<remote::confluence::Me, remote::RemoteError> {
+    state.reset();
+    remote::confluence::check(&site, &confluence_token(&connection)?, &state).await
+}
+
+#[tauri::command]
+async fn confluence_spaces(
+    state: tauri::State<'_, remote::RemoteState>,
+    connection: String,
+    site: remote::confluence::Site,
+) -> Result<Vec<remote::confluence::Space>, remote::RemoteError> {
+    state.reset();
+    remote::confluence::spaces(&site, &confluence_token(&connection)?, &state).await
+}
+
+#[tauri::command]
+async fn confluence_pages(
+    state: tauri::State<'_, remote::RemoteState>,
+    connection: String,
+    site: remote::confluence::Site,
+    space: String,
+    query: String,
+) -> Result<Vec<remote::confluence::Page>, remote::RemoteError> {
+    state.reset();
+    remote::confluence::pages(&site, &confluence_token(&connection)?, &space, &query, &state).await
+}
+
+/// Creates a Confluence page in storage format. Emits `remote://progress`.
+#[tauri::command]
+#[allow(clippy::too_many_arguments)]
+async fn confluence_send(
+    app: AppHandle,
+    state: tauri::State<'_, remote::RemoteState>,
+    connection: String,
+    site: remote::confluence::Site,
+    space_key: String,
+    space_id: String,
+    parent: Option<String>,
+    title: String,
+    storage: String,
+    labels: Vec<String>,
+) -> Result<remote::confluence::Sent, remote::RemoteError> {
+    state.reset();
+    let token = confluence_token(&connection)?;
+    let page = remote::confluence::NewPage {
+        space_key: &space_key,
+        space_id: &space_id,
+        parent: parent.as_deref().filter(|p| !p.is_empty()),
+        title: &title,
+        storage: &storage,
+        labels: &labels,
+    };
+    remote::confluence::send(Some(&app), &site, &token, page, &state).await
+}
+
 #[tauri::command]
 fn cancel_remote(state: tauri::State<'_, remote::RemoteState>) {
     state.cancel();
@@ -717,6 +782,10 @@ pub fn run() {
             notion_pages,
             notion_create_database,
             notion_send,
+            confluence_check,
+            confluence_spaces,
+            confluence_pages,
+            confluence_send,
             cancel_remote
         ])
         .run(tauri::generate_context!())

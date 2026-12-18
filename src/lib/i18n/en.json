@@ -787,8 +787,8 @@
     "title": "Send to",
     "open": "Send to…",
     "target": "Target",
-    "intro": "Wortlaut adds a new page to the database. Work notes never go along.",
-    "noTarget": "No target set up yet. Connect Notion in Settings, and Wortlaut creates a database for your transcripts.",
+    "intro": "Wortlaut adds a new page. Work notes never go along.",
+    "noTarget": "No target set up yet. Connect Notion or Confluence in Settings and set up a target.",
     "openSettings": "Open Settings…",
     "titleLabel": "Page title",
     "uncertain": {
@@ -842,20 +842,21 @@
       "language": "Language",
       "speakers": "Speakers",
       "pseudonymized": "Pseudonymised"
-    }
+    },
+    "labelsFailed": "The labels could not be added. The page was created anyway."
   },
   "connections": {
     "title": "Connections",
-    "intro": "Send transcripts as pages to a Notion database. Each connection is one Notion workspace, for example one per client. Tokens are kept in the keychain, not in the settings.",
-    "none": "No connection yet. Add one to send transcripts to Notion.",
+    "intro": "Send transcripts as pages to Notion or Confluence. Each connection is one Notion workspace or one Confluence site, for example one per client. Tokens are kept in the keychain, not in the settings.",
+    "none": "No connection yet. Add one to send transcripts to Notion or Confluence.",
     "add": "Add connection…",
     "removed": "Connection “{name}” removed.",
     "removeTitle": "Remove connection “{name}”?",
-    "removeMessage": "The token leaves the keychain and the targets of this connection leave Wortlaut. Nothing changes in Notion.",
+    "removeMessage": "The token leaves the keychain and the targets of this connection leave Wortlaut. Nothing changes in Notion or Confluence.",
     "removeConfirm": "Remove",
     "keep": "Keep",
     "label": "Connection name",
-    "labelHint": "For example “Client 1”. Leave empty to use the workspace name.",
+    "labelHint": "For example “Client 1”. Leave empty to use the name of the workspace or site.",
     "checking": "Checking connection…",
     "connected": "Connected to {workspace}.",
     "cancel": "Cancel",
@@ -864,15 +865,20 @@
       "step1Text": "Open the integrations in Notion and create an internal integration for the workspace with “New integration”, for example “Wortlaut”. Copy its token under “Configuration”.",
       "openIntegrations": "Open integrations in Notion",
       "step2": "2. Paste the token",
-      "token": "Integration token",
-      "connect": "Connect"
+      "token": "Integration token"
     },
     "targets": {
       "title": "Targets",
-      "none": "No target yet. Create a database, then you can send.",
+      "none": {
+        "notion": "No target yet. Create a database, then you can send.",
+        "confluence": "No target yet. Choose a space, then you can send."
+      },
       "add": "Add target…",
       "remove": "Remove target",
-      "removed": "Target “{name}” removed. The database stays in Notion.",
+      "removed": {
+        "notion": "Target “{name}” removed. The database stays in Notion.",
+        "confluence": "Target “{name}” removed. The pages stay in Confluence."
+      },
       "label": "Target name",
       "added": "Target “{name}” added.",
       "create": "Create a new database",
@@ -898,13 +904,27 @@
       "loadingColumns": "Loading columns…",
       "mappedCount": "{count} details mapped",
       "mappedCount_one": "{count} detail mapped",
-      "kind": "Notion database"
+      "kind": {
+        "notion": "Notion database",
+        "confluence": "Confluence space"
+      },
+      "space": "Space",
+      "loadingSpaces": "Loading spaces…",
+      "noSpaces": "Your account cannot see a space it can add pages to.",
+      "searchPage": "Search pages",
+      "topOfSpace": "Top of the space",
+      "parentHint": "Optional. Without a page, transcripts go to the top of the space.",
+      "searching": "Searching…",
+      "inSpace": "Space {key}"
     },
-    "addTitle": "Connect Notion",
-    "connectedNext": "Connected to “{name}”. Now create a database for your transcripts.",
+    "addTitle": "Add connection",
+    "connectedNext": {
+      "notion": "Connected to “{name}”. Now create a database for your transcripts.",
+      "confluence": "Connected to “{name}”. Now choose a space for your transcripts."
+    },
     "later": "Later",
     "tokenTitle": "Token",
-    "tokenHint": "The old token stays until Notion accepts the new one.",
+    "tokenHint": "The old token stays until {service} accepts the new one.",
     "tokenSaved": "Token replaced.",
     "status": {
       "checking": "Checking…",
@@ -914,6 +934,25 @@
       "failed": "Error"
     },
     "replaceToken": "Replace token",
-    "removeButton": "Remove connection…"
+    "removeButton": "Remove connection…",
+    "service": "Service",
+    "connect": "Connect",
+    "confluence": {
+      "step1": "1. Enter the address",
+      "url": "Address",
+      "urlHint": "For example https://yourcompany.atlassian.net or https://wiki.yourcompany.com.",
+      "cloud": "Confluence Cloud: you sign in with your email address and an API token.",
+      "dataCenter": "Confluence Data Center: you sign in with a personal access token.",
+      "step2Cloud": "2. Create an API token",
+      "step2CloudText": "In your Atlassian account, choose “Create API token”, name it, for example “Wortlaut”, and copy it.",
+      "openApiTokens": "Open API tokens",
+      "step2DataCenter": "2. Create an access token",
+      "step2DataCenterText": "In Confluence, open your profile › “Personal Access Tokens” and create a token, for example “Wortlaut”. Copy it.",
+      "openTokens": "Open access tokens in Confluence",
+      "step3": "3. Sign in",
+      "email": "Email address",
+      "apiToken": "API token",
+      "pat": "Personal access token"
+    }
   }
 }

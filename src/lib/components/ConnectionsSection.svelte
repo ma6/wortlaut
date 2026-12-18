@@ -6,6 +6,7 @@
   import { t } from "$lib/i18n/index.svelte";
   import { settings } from "$lib/settings.svelte";
   import { connections } from "$lib/export/remote/connections.svelte";
+  import { serviceName } from "$lib/export/remote/send.svelte";
   import AddConnectionPage from "./connections/AddConnectionPage.svelte";
   import AddTargetPage from "./connections/AddTargetPage.svelte";
   import ConnectionPage from "./connections/ConnectionPage.svelte";
@@ -84,7 +85,7 @@
             <button class="row row--link" type="button" onclick={() => go({ name: "connection", id: c.id })}>
               <span class="row__label">{c.label}</span>
               <span class="row__meta" class:row__meta--failed={status?.name === "failed"}>
-                Notion · {statusText(status)}
+                {serviceName(c.kind)} · {statusText(status)}
               </span>
               <span class="chevron" aria-hidden="true">›</span>
             </button>

@@ -642,7 +642,8 @@ Plan: [plaene/exporte.md](plaene/exporte.md).
   429/529 laut `Retry-After` (höchstens 3-mal, je höchstens 30 s) und bricht
   ab, sobald `cancel_remote` kommt. Fehler als `RemoteError`: `noToken`,
   `unauthorized`, `forbidden`, `notFound`, `exists`, `offline`,
-  `certificate`, `rateLimited`, `tooLarge`, `cancelled`, `other`.
+  `certificate`, `rateLimited`, `tooLarge`, `cancelled`, `invalidAddress`,
+  `other`.
   Fortschritt über `remote://progress` (`{done, total}`). Tests laufen gegen
   einen kleinen Server im Test (`remote::testserver`).
 - **Notion** (`remote/notion.rs`, Header `Notion-Version: 2026-12-01`). Jeder
@@ -663,6 +664,26 @@ Plan: [plaene/exporte.md](plaene/exporte.md).
   (Schlüsselbund; macOS fragt einmal nach Zugriff), legt die Seite
   „Wortlaut-Test“ an: `TT_NOTION_ACCOUNT=notion:<id> cargo test -- --ignored notion_live --nocapture`
   (`TT_NOTION_DS=<id>` wählt die Datenbank).
+- **Confluence** (`remote/confluence.rs`, #76 Cloud, #77 Data Center). Die
+  Befehle bekommen die Verbindung und `site` (`{url, flavor, email}`);
+  `base_url` lässt nur https zu (http nur für `localhost`), bei Cloud fällt
+  ein `/wiki` am Ende weg. Cloud meldet sich mit Basic Auth (E-Mail und
+  API-Token) an und legt Seiten über REST v2 an (`POST /wiki/api/v2/pages`,
+  `spaceId`, `parentId`, `representation: storage`), Labels danach über v1
+  (`POST /wiki/rest/api/content/{id}/label`; scheitert das, steht die Seite
+  trotzdem, der Dialog sagt es). Data Center nimmt ein persönliches
+  Zugriffstoken (Bearer) und hat nur v1 (`POST /rest/api/content` mit
+  `space.key`, `ancestors`, `metadata.labels`). Für beide über v1:
+  `confluence_check` (`user/current`, anonym gilt als abgelehnt),
+  `confluence_spaces` (Cloud v2 `spaces` mit Cursor, DC `space`, höchstens
+  1000, nach Name), `confluence_pages` (CQL `content/search`, Wörter als
+  Präfix, sonst die zuletzt geänderten 25). `confluence_send` sucht erst per
+  CQL nach einer Seite gleichen Titels im Space (`exists`, auch bei 400
+  „already exists“) und gibt `_links.base` + `_links.webui` als Adresse
+  zurück. Space-Key und Seiten-Ids werden vor dem Einsetzen in CQL und Pfade
+  geprüft. Test gegen ein echtes Confluence mit dem Token aus der App:
+  `TT_CONFLUENCE_ACCOUNT=confluence:<id> TT_CONFLUENCE_URL=… TT_CONFLUENCE_EMAIL=… cargo test -- --ignored confluence_live --nocapture`
+  (ohne E-Mail Data Center, `TT_CONFLUENCE_SPACE` wählt den Space).
 - **Notion-Seite** (`src/lib/export/remote/notion.ts`, rein):
   `toNotionMarkdown` schreibt den Kopf als `**Name** \[00:12:34\]`,
   Unsicheres als `<span color="yellow_bg">` oder ohne Markierung (Einstellung
@@ -684,11 +705,15 @@ Plan: [plaene/exporte.md](plaene/exporte.md).
   `pageLabels`: „interview“ und die Studie als Label (`label`: klein, `-`
   statt Leerzeichen, nur Buchstaben, Ziffern, `_`, `-`).
 - **Verbindungen und Ziele** (`src/lib/export/remote/targets.ts`, rein): eine
-  Verbindung ist eine Notion-Instanz (`settings.connections`, `{id, kind,
-  label}`, Token unter `notion:<id>`), beliebig viele nebeneinander („Kunde
-  1“, „Kunde 2“). Ein Ziel ist eine Datenbank darin (`settings.targets`,
-  `{id, connection, label, dataSource, mapping}`), `settings.lastTarget` ist
-  im Dialog vorausgewählt. `removeConnection` nimmt die Ziele mit.
+  Verbindung ist ein Notion-Workspace (`{id, kind: "notion", label}`) oder
+  eine Confluence-Site (`{id, kind: "confluence", label, url, flavor,
+  email}`; `flavorOf`: `*.atlassian.net` ist Cloud, alles andere Data
+  Center) in `settings.connections`, Token unter `<kind>:<id>`, beliebig
+  viele nebeneinander („Kunde 1“, „Kunde 2“). Ein Ziel (`settings.targets`)
+  ist eine Notion-Datenbank (`{id, connection, label, dataSource,
+  mapping}`) oder ein Confluence-Space (`{…, spaceKey, spaceId, parent,
+  parentTitle}`, `isConfluenceTarget`), `settings.lastTarget` ist im Dialog
+  vorausgewählt. `removeConnection` nimmt die Ziele mit.
 - **Einstellungen › Verbindungen** (#79), aufgebaut wie die
   macOS-Systemeinstellungen: `ConnectionsSection.svelte` zeigt gruppierte
   Zeilen (Name, „Notion · Status“, „›“); ein Klick öffnet die Unterseite an
@@ -701,7 +726,10 @@ Plan: [plaene/exporte.md](plaene/exporte.md).
   einem Probekonto geprüft, Verbindung entfernen), `TargetPage` (Name,
   Spalten zuordnen, Ziel entfernen), `AddConnectionPage` (Integration
   anlegen mit Knopf zu `NOTION_INTEGRATIONS_URL`, Token, Name; danach direkt
-  `AddTargetPage`). Status immer in Worten (`connections/status.ts`). Die
+  `AddTargetPage`; für Confluence Adresse, je nach Art E-Mail und API-Token
+  mit Knopf zu `ATLASSIAN_API_TOKENS_URL` oder ein Zugriffstoken mit Knopf
+  zu `confluenceTokensUrl`). `ConfluenceTargetForm`: Space wählen, darin
+  optional eine Elternseite suchen. Status immer in Worten (`connections/status.ts`). Die
   Logik liegt im Store `src/lib/export/remote/connections.svelte.ts` (Status
   je Verbindung, Anlegen, Datenbank anlegen, Ziele ändern); ein abgelehntes
   Token kommt wieder aus dem Schlüsselbund. `TargetForm`: **neue Datenbank**
@@ -716,7 +744,9 @@ Plan: [plaene/exporte.md](plaene/exporte.md).
   Einstellungen. Ist das Transkript nicht pseudonymisiert, steht ein Hinweis
   mit „Pseudonymisierte Fassung …“ im Dialog, und vor dem Senden fragt
   `confirmNames`. Spalten werden vor jedem Senden frisch geladen; fehlende
-  nennt der Dialog. `errorText` macht aus jedem `RemoteError` einen Satz mit
+  nennt der Dialog. Für Confluence baut der Dialog das Storage Format
+  (`toStorage`, Namen der Eigenschaften aus `send.fields.*`) und die Labels
+  und ruft `confluence_send`. `errorText` macht aus jedem `RemoteError` einen Satz mit
   dem nächsten Schritt; Escape bricht ein laufendes Senden ab.
 
 ## Stapel (#16)

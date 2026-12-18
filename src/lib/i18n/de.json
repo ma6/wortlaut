@@ -787,8 +787,8 @@
     "title": "Senden an",
     "open": "Senden an …",
     "target": "Ziel",
-    "intro": "Wortlaut legt in der Datenbank eine neue Seite an. Arbeitsnotizen gehen nie mit.",
-    "noTarget": "Noch kein Ziel eingerichtet. Verbinde in den Einstellungen Notion, dann legt Wortlaut eine Datenbank für die Transkripte an.",
+    "intro": "Wortlaut legt eine neue Seite an. Arbeitsnotizen gehen nie mit.",
+    "noTarget": "Noch kein Ziel eingerichtet. Verbinde in den Einstellungen Notion oder Confluence und richte ein Ziel ein.",
     "openSettings": "Einstellungen öffnen …",
     "titleLabel": "Titel der Seite",
     "uncertain": {
@@ -842,20 +842,21 @@
       "language": "Sprache",
       "speakers": "Sprechende",
       "pseudonymized": "Pseudonymisiert"
-    }
+    },
+    "labelsFailed": "Die Labels ließen sich nicht setzen. Die Seite ist trotzdem angelegt."
   },
   "connections": {
     "title": "Verbindungen",
-    "intro": "Transkripte als Seite in eine Notion-Datenbank senden. Jede Verbindung ist ein Notion-Workspace, etwa einer pro Kunde. Tokens liegen im Schlüsselbund, nicht in den Einstellungen.",
-    "none": "Noch keine Verbindung. Füg eine hinzu, um Transkripte nach Notion zu senden.",
+    "intro": "Transkripte als Seite nach Notion oder Confluence senden. Jede Verbindung ist ein Notion-Workspace oder eine Confluence-Site, etwa eine pro Kunde. Tokens liegen im Schlüsselbund, nicht in den Einstellungen.",
+    "none": "Noch keine Verbindung. Füg eine hinzu, um Transkripte nach Notion oder Confluence zu senden.",
     "add": "Verbindung hinzufügen …",
     "removed": "Verbindung „{name}“ entfernt.",
     "removeTitle": "Verbindung „{name}“ entfernen?",
-    "removeMessage": "Das Token kommt aus dem Schlüsselbund, die Ziele dieser Verbindung aus Wortlaut. In Notion bleibt alles, wie es ist.",
+    "removeMessage": "Das Token kommt aus dem Schlüsselbund, die Ziele dieser Verbindung aus Wortlaut. In Notion oder Confluence bleibt alles, wie es ist.",
     "removeConfirm": "Entfernen",
     "keep": "Behalten",
     "label": "Name der Verbindung",
-    "labelHint": "Zum Beispiel „Kunde 1“. Leer lassen übernimmt den Namen des Workspace.",
+    "labelHint": "Zum Beispiel „Kunde 1“. Leer lassen übernimmt den Namen des Workspace oder der Site.",
     "checking": "Verbindung wird geprüft …",
     "connected": "Verbunden mit {workspace}.",
     "cancel": "Abbrechen",
@@ -864,15 +865,20 @@
       "step1Text": "Öffne die Integrationen in Notion und leg mit „Neue Integration“ eine interne Integration für den Workspace an, z. B. „Wortlaut“. Kopiere ihr Token unter „Konfiguration“.",
       "openIntegrations": "Integrationen in Notion öffnen",
       "step2": "2. Token einfügen",
-      "token": "Token der Integration",
-      "connect": "Verbinden"
+      "token": "Token der Integration"
     },
     "targets": {
       "title": "Ziele",
-      "none": "Noch kein Ziel. Leg eine Datenbank an, dann kannst du senden.",
+      "none": {
+        "notion": "Noch kein Ziel. Leg eine Datenbank an, dann kannst du senden.",
+        "confluence": "Noch kein Ziel. Wähl einen Space, dann kannst du senden."
+      },
       "add": "Ziel hinzufügen …",
       "remove": "Ziel entfernen",
-      "removed": "Ziel „{name}“ entfernt. Die Datenbank in Notion bleibt.",
+      "removed": {
+        "notion": "Ziel „{name}“ entfernt. Die Datenbank in Notion bleibt.",
+        "confluence": "Ziel „{name}“ entfernt. Die Seiten in Confluence bleiben."
+      },
       "label": "Name des Ziels",
       "added": "Ziel „{name}“ hinzugefügt.",
       "create": "Neue Datenbank anlegen",
@@ -898,13 +904,27 @@
       "loadingColumns": "Spalten werden geladen …",
       "mappedCount": "{count} Angaben zugeordnet",
       "mappedCount_one": "{count} Angabe zugeordnet",
-      "kind": "Notion-Datenbank"
+      "kind": {
+        "notion": "Notion-Datenbank",
+        "confluence": "Confluence-Space"
+      },
+      "space": "Space",
+      "loadingSpaces": "Spaces werden geladen …",
+      "noSpaces": "Dein Konto sieht keinen Space, in dem es Seiten anlegen kann.",
+      "searchPage": "Seite suchen",
+      "topOfSpace": "Oben im Space",
+      "parentHint": "Optional. Ohne Seite landen die Transkripte oben im Space.",
+      "searching": "Wird gesucht …",
+      "inSpace": "Space {key}"
     },
-    "addTitle": "Notion verbinden",
-    "connectedNext": "Verbunden mit „{name}“. Leg jetzt eine Datenbank für die Transkripte an.",
+    "addTitle": "Verbindung hinzufügen",
+    "connectedNext": {
+      "notion": "Verbunden mit „{name}“. Leg jetzt eine Datenbank für die Transkripte an.",
+      "confluence": "Verbunden mit „{name}“. Wähl jetzt einen Space für die Transkripte."
+    },
     "later": "Später",
     "tokenTitle": "Token",
-    "tokenHint": "Das alte Token bleibt, bis Notion das neue annimmt.",
+    "tokenHint": "Das alte Token bleibt, bis {service} das neue annimmt.",
     "tokenSaved": "Token ersetzt.",
     "status": {
       "checking": "Wird geprüft …",
@@ -914,6 +934,25 @@
       "failed": "Fehler"
     },
     "replaceToken": "Token ersetzen",
-    "removeButton": "Verbindung entfernen …"
+    "removeButton": "Verbindung entfernen …",
+    "service": "Dienst",
+    "connect": "Verbinden",
+    "confluence": {
+      "step1": "1. Adresse eingeben",
+      "url": "Adresse",
+      "urlHint": "Zum Beispiel https://firma.atlassian.net oder https://wiki.firma.de.",
+      "cloud": "Confluence Cloud: Du meldest dich mit E-Mail-Adresse und API-Token an.",
+      "dataCenter": "Confluence Data Center: Du meldest dich mit einem persönlichen Zugriffstoken an.",
+      "step2Cloud": "2. API-Token anlegen",
+      "step2CloudText": "Leg in deinem Atlassian-Konto mit „API-Token erstellen“ ein Token an, z. B. „Wortlaut“, und kopiere es.",
+      "openApiTokens": "API-Tokens öffnen",
+      "step2DataCenter": "2. Zugriffstoken anlegen",
+      "step2DataCenterText": "Öffne in Confluence dein Profil › „Persönliche Zugriffstoken“ und erstelle ein Token, z. B. „Wortlaut“. Kopiere es.",
+      "openTokens": "Zugriffstoken in Confluence öffnen",
+      "step3": "3. Anmelden",
+      "email": "E-Mail-Adresse",
+      "apiToken": "API-Token",
+      "pat": "Persönliches Zugriffstoken"
+    }
   }
 }

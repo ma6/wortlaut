@@ -70,7 +70,8 @@ export type Phase =
 export class Sender {
   phase = $state<Phase>({ name: "idle" });
 
-  constructor(readonly target: Service) {}
+  /** The service of the target being sent to; errors name it. */
+  constructor(public target: Service) {}
 
   get busy(): boolean {
     return this.phase.name === "sending";

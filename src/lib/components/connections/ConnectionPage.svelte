@@ -3,7 +3,8 @@
   import { announce } from "$lib/announcer.svelte";
   import { t } from "$lib/i18n/index.svelte";
   import { connections } from "$lib/export/remote/connections.svelte";
-  import type { Connection, Target } from "$lib/export/remote/targets";
+  import { serviceName } from "$lib/export/remote/send.svelte";
+  import { isConfluenceTarget, type Connection, type Target } from "$lib/export/remote/targets";
   import PageHeader from "./PageHeader.svelte";
   import { statusText } from "./status";
 
@@ -50,12 +51,23 @@
     }
   }
 
-  const mapped = (x: Target) => Object.keys(x.mapping).length;
+  const meta = (x: Target) =>
+    isConfluenceTarget(x)
+      ? t("connections.targets.inSpace", { key: x.spaceKey })
+      : t("connections.targets.mappedCount", { count: Object.keys(x.mapping).length });
+  const service = $derived(serviceName(connection.kind));
+  const tokenLabel = $derived(
+    connection.kind === "notion"
+      ? t("connections.notion.token")
+      : connection.flavor === "cloud"
+        ? t("connections.confluence.apiToken")
+        : t("connections.confluence.pat"),
+  );
 </script>
 
 <PageHeader back={t("connections.title")} title={connection.label} {onback} />
 <p class="text-secondary" role="status">
-  Notion · {status?.name === "ok" ? t("connections.connected", { workspace: status.workspace }) : statusText(status)}
+  {service} · {status?.name === "ok" ? t("connections.connected", { workspace: status.workspace }) : statusText(status)}
 </p>
 {#if status?.name === "failed"}<p class="error">{status.message}</p>{/if}
 
@@ -70,6 +82,18 @@
       onchange={(e) => void connections.rename(connection, e.currentTarget.value)}
     />
   </div>
+  {#if connection.kind === "confluence"}
+    <div class="row">
+      <span class="row__label">{t("connections.confluence.url")}</span>
+      <span class="row__meta">{connection.url}</span>
+    </div>
+    {#if connection.email}
+      <div class="row">
+        <span class="row__label">{t("connections.confluence.email")}</span>
+        <span class="row__meta">{connection.email}</span>
+      </div>
+    {/if}
+  {/if}
 </div>
 
 <h3>{t("connections.targets.title")}</h3>
@@ -79,14 +103,14 @@
       <li>
         <button class="row row--link" type="button" onclick={() => onopentarget(target)}>
           <span class="row__label">{target.label}</span>
-          <span class="row__meta">{t("connections.targets.mappedCount", { count: mapped(target) })}</span>
+          <span class="row__meta">{meta(target)}</span>
           <span class="chevron" aria-hidden="true">›</span>
         </button>
       </li>
     {/each}
   </ul>
 {:else}
-  <p class="text-secondary">{t("connections.targets.none")}</p>
+  <p class="text-secondary">{t(`connections.targets.none.${connection.kind}`)}</p>
 {/if}
 <button class="button start" type="button" onclick={onaddtarget}>{t("connections.targets.add")}</button>
 
@@ -94,11 +118,18 @@
 <form class="token" onsubmit={replaceToken}>
   <div class="rows">
     <div class="row">
-      <label for="conn-token-{id}">{t("connections.notion.token")}</label>
-      <input id="conn-token-{id}" type="password" autocomplete="off" spellcheck="false" placeholder="ntn_…" bind:value={token} />
+      <label for="conn-token-{id}">{tokenLabel}</label>
+      <input
+        id="conn-token-{id}"
+        type="password"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder={connection.kind === "notion" ? "ntn_…" : ""}
+        bind:value={token}
+      />
     </div>
   </div>
-  <p class="field__hint">{t("connections.tokenHint")}</p>
+  <p class="field__hint">{t("connections.tokenHint", { service })}</p>
   {#if busy}<p role="status">{t("connections.checking")}</p>{/if}
   {#if tokenError}<p role="alert" class="error">{tokenError}</p>{/if}
   <button class="button start" type="submit" disabled={busy || token.trim() === ""}>{t("connections.replaceToken")}</button>

@@ -10,14 +10,14 @@
     type Database,
     type Page,
   } from "$lib/export/remote/connections.svelte";
-  import type { Connection, Target } from "$lib/export/remote/targets";
+  import type { NotionConnection, Target } from "$lib/export/remote/targets";
 
   let {
     connection,
     cancelLabel,
     ondone,
     oncancel,
-  }: { connection: Connection; cancelLabel: string; ondone: (target: Target) => void; oncancel: () => void } = $props();
+  }: { connection: NotionConnection; cancelLabel: string; ondone: (target: Target) => void; oncancel: () => void } = $props();
 
   let mode = $state<"create" | "existing">("create");
   let title = $state(t("connections.targets.dbTitleDefault"));

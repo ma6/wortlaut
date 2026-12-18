@@ -1,21 +1,37 @@
 // Connections and targets for sending transcripts (#75–#77), pure and
-// unit-tested. A connection is one Notion instance: a workspace and the
-// token of its integration (in the keychain as `notion:<id>`). There can be
-// several side by side ("Kunde 1", "Kunde 2"). A target is a database within
-// a connection; a connection can have several.
+// unit-tested. A connection is one Notion workspace or one Confluence site
+// with its token (in the keychain as `<kind>:<id>`). There can be several
+// side by side ("Kunde 1", "Kunde 2"). A target is a Notion database or a
+// Confluence space (with an optional parent page) within a connection; a
+// connection can have several.
 
 import { MAPPED_KEYS, type Mapping } from "./notion";
 
-export type ConnectionKind = "notion";
+export type ConnectionKind = "notion" | "confluence";
+/** Confluence Cloud (atlassian.net) or Data Center on the company's server. */
+export type Flavor = "cloud" | "dataCenter";
 
-export interface Connection {
+export interface NotionConnection {
   id: string;
-  kind: ConnectionKind;
+  kind: "notion";
   /** Shown name, e.g. the workspace or "Kunde 1". */
   label: string;
 }
 
-export interface Target {
+export interface ConfluenceConnection {
+  id: string;
+  kind: "confluence";
+  label: string;
+  /** The site, e.g. https://firma.atlassian.net/wiki or https://wiki.firma.de. */
+  url: string;
+  flavor: Flavor;
+  /** Cloud: the account the API token belongs to. Data Center: empty. */
+  email: string;
+}
+
+export type Connection = NotionConnection | ConfluenceConnection;
+
+export interface NotionTarget {
   id: string;
   connection: string;
   /** Shown name, by default the database title. */
@@ -25,6 +41,41 @@ export interface Target {
   /** Front matter field → column name. */
   mapping: Mapping;
 }
+
+export interface ConfluenceTarget {
+  id: string;
+  connection: string;
+  label: string;
+  spaceKey: string;
+  /** Numeric id; Cloud needs it to create pages. */
+  spaceId: string;
+  /** Id of the parent page, empty for the top of the space. */
+  parent: string;
+  parentTitle: string;
+}
+
+export type Target = NotionTarget | ConfluenceTarget;
+
+export const isConfluenceTarget = (target: Target): target is ConfluenceTarget => "spaceKey" in target;
+
+/** Cloud sites live under atlassian.net; everything else is Data Center. */
+export function flavorOf(url: string): Flavor {
+  try {
+    const host = new URL(url.includes("://") ? url : `https://${url}`).hostname.toLowerCase();
+    return host === "atlassian.net" || host.endsWith(".atlassian.net") ? "cloud" : "dataCenter";
+  } catch {
+    return "dataCenter";
+  }
+}
+
+/** An address as typed, with https:// if it has no scheme and without a trailing slash. */
+export function normalizeUrl(url: string): string {
+  const trimmed = url.trim().replace(/\/+$/, "");
+  return /^[a-z]+:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+}
+
+/** What Rust needs to reach a Confluence site. */
+export const siteOf = (c: ConfluenceConnection) => ({ url: c.url, flavor: c.flavor, email: c.email });
 
 /** An id for the keychain account and settings: lowercase, digits, dashes. */
 export function newId(): string {
@@ -40,17 +91,33 @@ const record = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 export function isConnection(value: unknown): value is Connection {
-  return record(value) && text(value.id, 40) && ID.test(value.id) && value.kind === "notion" && text(value.label);
+  if (!record(value) || !text(value.id, 40) || !ID.test(value.id) || !text(value.label)) return false;
+  if (value.kind === "notion") return true;
+  return (
+    value.kind === "confluence" &&
+    text(value.url, 500) &&
+    /^https?:\/\//.test(value.url) &&
+    (value.flavor === "cloud" || value.flavor === "dataCenter") &&
+    text(value.email, 320)
+  );
 }
 
 export function isTarget(value: unknown): value is Target {
   if (!record(value)) return false;
+  if (!(text(value.id, 40) && ID.test(value.id) && text(value.connection, 40) && text(value.label))) return false;
+  if ("spaceKey" in value) {
+    return (
+      text(value.spaceKey, 255) &&
+      /^[\p{L}\p{N}~_-]+$/u.test(value.spaceKey) &&
+      text(value.spaceId, 32) &&
+      /^\d*$/.test(value.spaceId) &&
+      text(value.parent, 32) &&
+      /^\d*$/.test(value.parent) &&
+      text(value.parentTitle, 500)
+    );
+  }
   const mapping = value.mapping;
   return (
-    text(value.id, 40) &&
-    ID.test(value.id) &&
-    text(value.connection, 40) &&
-    text(value.label) &&
     text(value.dataSource, 64) &&
     /^[0-9a-f-]+$/i.test(value.dataSource) &&
     record(mapping) &&

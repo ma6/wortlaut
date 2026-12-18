@@ -1,11 +1,12 @@
 <script lang="ts">
-  // One target (#79): its name and which detail goes into which column.
+  // One target (#79): its name and, for Notion, which detail goes into
+  // which column; for Confluence (#76) the space and parent page.
   import { onMount } from "svelte";
   import { announce } from "$lib/announcer.svelte";
   import { t } from "$lib/i18n/index.svelte";
   import { connections } from "$lib/export/remote/connections.svelte";
   import { columnsFor, MAPPED_KEYS, type Column, type MappedKey } from "$lib/export/remote/notion";
-  import type { Connection, Target } from "$lib/export/remote/targets";
+  import { isConfluenceTarget, type Connection, type NotionTarget, type Target } from "$lib/export/remote/targets";
   import PageHeader from "./PageHeader.svelte";
 
   let { target, connection, onback }: { target: Target; connection: Connection; onback: () => void } = $props();
@@ -15,29 +16,30 @@
   const id = $derived(target.id);
 
   onMount(() => {
+    if (isConfluenceTarget(target)) return;
     connections.columns(target).then(
       (c) => (columns = c),
       (e: Error) => (error = e.message),
     );
   });
 
-  async function map(key: MappedKey, column: string): Promise<void> {
-    const mapping = { ...$state.snapshot(target.mapping) };
+  async function map(notion: NotionTarget, key: MappedKey, column: string): Promise<void> {
+    const mapping = { ...$state.snapshot(notion.mapping) };
     if (column) mapping[key] = column;
     else delete mapping[key];
-    await connections.updateTarget(target, { mapping });
+    await connections.updateTarget(notion, { mapping });
   }
 
   async function remove(): Promise<void> {
     const name = target.label;
     await connections.removeTarget(target);
-    announce(t("connections.targets.removed", { name }));
+    announce(t(`connections.targets.removed.${connection.kind}`, { name }));
     onback();
   }
 </script>
 
 <PageHeader back={connection.label} title={target.label} {onback} />
-<p class="text-secondary">{t("connections.targets.kind")}</p>
+<p class="text-secondary">{t(`connections.targets.kind.${connection.kind}`)}</p>
 
 <div class="rows">
   <div class="row">
@@ -55,6 +57,19 @@
   </div>
 </div>
 
+{#if isConfluenceTarget(target)}
+  <div class="rows">
+    <div class="row">
+      <span class="row__label">{t("connections.targets.space")}</span>
+      <span class="row__meta">{target.spaceKey}</span>
+    </div>
+    <div class="row">
+      <span class="row__label">{t("connections.targets.place")}</span>
+      <span class="row__meta">{target.parentTitle || t("connections.targets.topOfSpace")}</span>
+    </div>
+  </div>
+{:else}
+{@const notion = target as NotionTarget}
 <h3>{t("connections.targets.mapping")}</h3>
 {#if columns}
   <p class="field__hint">
@@ -64,7 +79,7 @@
     {#each MAPPED_KEYS as key (key)}
       <div class="row">
         <label for="map-{id}-{key}">{t(`send.fields.${key}`)}</label>
-        <select id="map-{id}-{key}" value={target.mapping[key] ?? ""} onchange={(e) => void map(key, e.currentTarget.value)}>
+        <select id="map-{id}-{key}" value={notion.mapping[key] ?? ""} onchange={(e) => void map(notion, key, e.currentTarget.value)}>
           <option value="">{t("connections.targets.notMapped")}</option>
           {#each columnsFor(key, columns) as column (column.name)}
             <option value={column.name}>{column.name}</option>
@@ -77,6 +92,7 @@
   <p class="text-secondary" role="status">{t("connections.targets.loadingColumns")}</p>
 {/if}
 {#if error}<p role="alert" class="error">{error}</p>{/if}
+{/if}
 
 <button class="button start danger" type="button" onclick={() => void remove()}>{t("connections.targets.remove")}</button>
 

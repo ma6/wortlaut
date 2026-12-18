@@ -363,16 +363,18 @@ name starts each turn (`Name: …` in SRT, a voice tag in WebVTT). Wortlaut
 asks before it replaces a file. Marks like `[laughs]` stay in, notes are
 left out.
 
-## Sending to Notion
+## Sending to Notion and Confluence
 
 **File → Send To…** (also under the **…** button in the editor) adds the
-open transcript as a new page to a Notion database. It is an explicit
-export, like Save As: Wortlaut only ever adds pages and never syncs them
-back.
+open transcript as a new page to a Notion database or a Confluence space.
+It is an explicit export, like Save As: Wortlaut only ever adds pages and
+never syncs them back.
+
+### Notion
 
 **Set up once** under **Settings → Connections**:
 
-1. Click **Add connection…**, then **Open integrations in Notion**. Create
+1. Click **Add connection…**, choose **Notion**, then **Open integrations in Notion**. Create
    an internal integration for the workspace (**New integration**) and copy
    its token from **Configuration**.
 2. Paste the token and give the connection a name, for example “Client 1”
@@ -386,8 +388,33 @@ back.
    does not let integrations create at the top of a workspace. Or **Choose an existing database** that is shared with
    the integration and pick which detail goes into which column.
 
-You can connect several workspaces side by side, for example one per client,
-and add several databases to each. The page lists the connections; click one to
+### Confluence
+
+Works with Confluence Cloud (`…atlassian.net`) and Confluence Data Center.
+Under **Settings → Connections**, click **Add connection…**, choose
+**Confluence** and enter the address of the site. Wortlaut tells from the
+address which kind it is:
+
+- **Cloud:** click **Open API tokens**, create a token (for example
+  “Wortlaut”) and copy it. Enter the email address of your Atlassian account
+  and the token.
+- **Data Center:** click **Open access tokens in Confluence** (your profile →
+  **Personal Access Tokens**), create a token and paste it.
+
+Then choose a **space** as the target, and if you like a page in it that the
+transcripts go below (search by title); without one they go to the top of
+the space. Each transcript becomes a page named after its title. At the top
+of the page, a **Page Properties** macro lists the details (study,
+participant ID, moderator, recording date, duration, language, speakers,
+pseudonymised), so a **Page Properties Report** can list every interview of
+a study. The page gets the labels `interview` and the study. If a page with
+the same title already exists in the space, Wortlaut says so and you change
+the title.
+
+### Both
+
+You can connect several workspaces and sites side by side, for example one
+per client, and add several targets to each. The page lists the connections; click one to
 rename it, see and add its targets, replace its token or remove it. Click a
 target to rename it or change which detail goes into which column. When sending, you choose the target
 (“Interviews · Client 1”); the last one is preselected.
@@ -398,8 +425,8 @@ without their marking (you choose when sending). **Work notes never go
 along.** If the transcript is not pseudonymised, Wortlaut asks before it
 sends real names.
 
-Long interviews are sent in parts, with progress. If you stop or something
-fails halfway, the half-written page goes to Notion's trash.
+Long interviews are sent to Notion in parts, with progress. If you stop or
+something fails halfway, the half-written page goes to Notion's trash.
 
 ## Listening to the recording
 
@@ -549,8 +576,8 @@ before overwriting it.
 - For links, it also goes online to download yt-dlp from GitHub (checked
   against the release's checksums) and, through yt-dlp, the audio of the
   video you asked for.
-- Only when you send a transcript to Notion does it go to Notion's API,
-  with the token from your keychain. Nothing is sent in the background.
+- Only when you send a transcript to Notion or Confluence does it go to
+  that service's API, with the token from your keychain. Nothing is sent in the background.
 - While you work, the converted audio and an interim copy of the transcript
   are kept in the app's cache. The audio is deleted when you open another
   recording, at the latest on the next start; the interim copy is deleted

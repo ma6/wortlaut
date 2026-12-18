@@ -133,8 +133,11 @@ auftauchen.
 | Stapel | batch | mehrere Aufnahmen nacheinander mit einem Profil transkribieren |
 | Link | link | Webadresse eines Videos; die App lädt nur die Tonspur (#19) |
 | senden | send | ein Transkript als neue Seite nach Notion oder Confluence geben (#75–#77); „Exportieren“ bleibt bei Dateien |
-| Verbindung | connection | eine Notion-Instanz (Workspace mit Token), auch mehrere nebeneinander, z. B. „Kunde 1“; Bereich „Verbindungen“ der Einstellungen |
-| Ziel | target | Datenbank in einer Verbindung, in die Transkripte gehen; im Dialog „Senden an …“ gewählt |
+| Verbindung | connection | ein Notion-Workspace oder eine Confluence-Site mit Token, auch mehrere nebeneinander, z. B. „Kunde 1“; Bereich „Verbindungen“ der Einstellungen |
+| Ziel | target | Notion-Datenbank oder Confluence-Space in einer Verbindung, in die Transkripte gehen; im Dialog „Senden an …“ gewählt |
+| Space | space | Bereich in Confluence; bleibt in beiden Sprachen „Space“ |
+| Site | site | eine Confluence-Installation unter einer Adresse (Cloud oder Data Center) |
+| API-Token, Zugriffstoken | API token, access token | Token von Confluence Cloud bzw. persönliches Zugriffstoken von Data Center |
 | Token | token | geheimer Schlüssel für eine Verbindung; liegt im Schlüsselbund, nie in den Einstellungen |
 | Integration | integration | Notions Name für den Zugang einer App; ihr Token kommt in die Verbindung |
 | Zuordnung | mapping | welche Angabe aus dem Front-Matter in welche Spalte der Notion-Datenbank geht |

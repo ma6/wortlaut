@@ -1,18 +1,29 @@
 <script lang="ts">
-  // Send the open transcript to one of the targets (#75): a database in one
-  // of the Notion connections. Always a new page, never a sync. Work notes
-  // stay behind; before real names leave the computer, the dialog asks.
+  // Send the open transcript to one of the targets: a database in a Notion
+  // connection (#75) or a space in a Confluence connection (#76, #77).
+  // Always a new page, never a sync. Work notes stay behind; before real
+  // names leave the computer, the dialog asks.
   import { invoke } from "@tauri-apps/api/core";
   import { openUrl } from "@tauri-apps/plugin-opener";
   import { announce } from "$lib/announcer.svelte";
   import type { DocumentSession } from "$lib/document/session.svelte";
   import { t } from "$lib/i18n/index.svelte";
   import { setSetting, settings } from "$lib/settings.svelte";
-  import { transcriptFields } from "$lib/export/remote/fields";
+  import { pageLabels, toStorage, type FieldLabels } from "$lib/export/remote/confluence";
+  import { FIELD_KEYS, transcriptFields } from "$lib/export/remote/fields";
   import { notionProperties, toNotionMarkdown, type Column, type Uncertain } from "$lib/export/remote/notion";
   import { transcriptParts } from "$lib/export/remote/parts";
-  import { Sender } from "$lib/export/remote/send.svelte";
-  import { preselect, targetName, usableTargets, type Target } from "$lib/export/remote/targets";
+  import { Sender, serviceName } from "$lib/export/remote/send.svelte";
+  import {
+    isConfluenceTarget,
+    preselect,
+    siteOf,
+    targetName,
+    usableTargets,
+    type ConfluenceTarget,
+    type NotionTarget,
+    type Target,
+  } from "$lib/export/remote/targets";
 
   let { session, onpseudonymise }: { session: DocumentSession; onpseudonymise: () => void } = $props();
 
@@ -29,6 +40,7 @@
   const target = $derived(targets.find((x) => x.id === chosen) ?? null);
   const phase = $derived(sender.phase);
   const name = (x: Target) => targetName(x, settings.connections);
+  const connectionOf = (x: Target) => settings.connections.find((c) => c.id === x.connection);
 
   export function open(): void {
     sender.reset();
@@ -44,6 +56,30 @@
   }
 
   async function sendTo(x: Target): Promise<{ url: string }> {
+    return isConfluenceTarget(x) ? sendToConfluence(x) : sendToNotion(x);
+  }
+
+  async function sendToConfluence(x: ConfluenceTarget): Promise<{ url: string }> {
+    const connection = connectionOf(x);
+    if (connection?.kind !== "confluence") throw { code: "notFound" };
+    const fields = transcriptFields(session.meta, title);
+    const labels = Object.fromEntries(FIELD_KEYS.map((key) => [key, t(`send.fields.${key}`)])) as FieldLabels;
+    const storage = toStorage(transcriptParts(session.currentBody()), fields, labels, settings.remoteUncertain);
+    const sent = await invoke<{ url: string; labelsFailed: boolean }>("confluence_send", {
+      connection: connection.id,
+      site: siteOf(connection),
+      spaceKey: x.spaceKey,
+      spaceId: x.spaceId,
+      parent: x.parent || null,
+      title: title.trim(),
+      storage,
+      labels: pageLabels(fields),
+    });
+    warning = sent.labelsFailed ? t("send.labelsFailed") : null;
+    return sent;
+  }
+
+  async function sendToNotion(x: NotionTarget): Promise<{ url: string }> {
     const columns = await invoke<Column[]>("notion_columns", { connection: x.connection, id: x.dataSource });
     const fields = transcriptFields(session.meta, title);
     const { properties, missing } = notionProperties(fields, x.mapping, columns);
@@ -63,6 +99,7 @@
     if (sender.busy || !x || title.trim() === "") return;
     if (!(await sender.confirmNames(session.meta.pseudonymized))) return;
     sentTo = name(x);
+    sender.target = connectionOf(x)?.kind ?? "notion";
     void setSetting("lastTarget", x.id);
     const ok = await sender.run(() => sendTo(x), title);
     announce(ok ? t("send.done", { target: sentTo }) : sender.phase.name === "failed" ? sender.phase.message : "");
@@ -144,7 +181,7 @@
 
       {#if !session.meta.pseudonymized}
         <div class="notice">
-          <p>{t("send.notPseudonymized", { target: target ? name(target) : "Notion" })}</p>
+          <p>{t("send.notPseudonymized", { target: target ? name(target) : serviceName("notion") })}</p>
           <button class="button" type="button" disabled={sender.busy} onclick={pseudonymise}>{t("pseudonym.open")}</button>
         </div>
       {/if}

@@ -1,6 +1,6 @@
 // Connections and targets in the settings (#79): one place for what the
-// dialogs do. Checking a connection, adding one, creating a database,
-// mapping columns. The dialogs stay thin, and Confluence (#76) joins here.
+// pages do. Checking a connection, adding one, creating a Notion database,
+// mapping columns, choosing a Confluence space (#76, #77).
 
 import { invoke } from "@tauri-apps/api/core";
 import { ask } from "@tauri-apps/plugin-dialog";
@@ -9,7 +9,20 @@ import { setSetting, settings } from "../../settings.svelte";
 import { FIELD_KEYS, type FieldKey } from "./fields";
 import { databaseSchema, suggestMapping, type Column } from "./notion";
 import { errorText, type RemoteError } from "./send.svelte";
-import { account, newId, removeConnection, type Connection, type Target } from "./targets";
+import {
+  account,
+  flavorOf,
+  newId,
+  normalizeUrl,
+  removeConnection,
+  siteOf,
+  type ConfluenceConnection,
+  type ConfluenceTarget,
+  type Connection,
+  type NotionConnection,
+  type NotionTarget,
+  type Target,
+} from "./targets";
 
 export interface Database {
   id: string;
@@ -21,6 +34,17 @@ export interface Page {
   id: string;
   title: string;
 }
+
+export interface Space {
+  id: string;
+  key: string;
+  name: string;
+}
+
+/** What the person enters to connect. */
+export type Draft =
+  | { kind: "notion"; label: string; token: string }
+  | { kind: "confluence"; label: string; token: string; url: string; email: string };
 
 export type Status =
   | { name: "checking" }
@@ -40,7 +64,18 @@ export class ConnectionError extends Error {
   }
 }
 
-const fail = (e: unknown) => new ConnectionError(codeOf(e), errorText(e, "notion"));
+const fail = (e: unknown, kind: Connection["kind"]) =>
+  e instanceof ConnectionError ? e : new ConnectionError(codeOf(e), errorText(e, kind));
+
+/** Asks the service who the token belongs to; the name to show for it. */
+async function whoami(connection: Connection): Promise<string> {
+  if (connection.kind === "notion") {
+    const me = await invoke<{ workspace: string }>("notion_check", { connection: connection.id });
+    return me.workspace || "Notion";
+  }
+  await invoke<{ name: string }>("confluence_check", { connection: connection.id, site: siteOf(connection) });
+  return new URL(connection.url).host;
+}
 
 /** "Interviews ‹ Research" for a database inside another page's database. */
 export const databaseLabel = (db: Database) =>
@@ -56,24 +91,32 @@ class Connections {
   async check(connection: Connection): Promise<void> {
     this.status[connection.id] = { name: "checking" };
     try {
-      const me = await invoke<{ workspace: string }>("notion_check", { connection: connection.id });
-      this.status[connection.id] = { name: "ok", workspace: me.workspace || "Notion" };
+      this.status[connection.id] = { name: "ok", workspace: await whoami(connection) };
     } catch (e) {
-      this.status[connection.id] = { name: "failed", code: codeOf(e), message: errorText(e, "notion") };
+      this.status[connection.id] = { name: "failed", code: codeOf(e), message: errorText(e, connection.kind) };
     }
   }
 
   /** Stores the token, checks it and adds the connection; a refused token is not kept. */
-  async add(token: string, label: string): Promise<Connection> {
-    const connection: Connection = { id: newId(), kind: "notion", label: label.trim() };
+  async add(draft: Draft): Promise<Connection> {
+    const id = newId();
+    const label = draft.label.trim();
+    let connection: Connection;
+    if (draft.kind === "notion") {
+      connection = { id, kind: "notion", label };
+    } else {
+      const url = normalizeUrl(draft.url);
+      const flavor = flavorOf(url);
+      connection = { id, kind: "confluence", label, url, flavor, email: flavor === "cloud" ? draft.email.trim() : "" };
+    }
     try {
-      await invoke("secret_set", { account: account(connection), token });
-      const me = await invoke<{ workspace: string }>("notion_check", { connection: connection.id });
-      if (!connection.label) connection.label = me.workspace || "Notion";
-      this.status[connection.id] = { name: "ok", workspace: me.workspace || "Notion" };
+      await invoke("secret_set", { account: account(connection), token: draft.token.trim() });
+      const name = await whoami(connection);
+      if (!connection.label) connection.label = name;
+      this.status[connection.id] = { name: "ok", workspace: name };
     } catch (e) {
       await invoke("secret_delete", { account: account(connection) }).catch(() => {});
-      throw fail(e);
+      throw fail(e, connection.kind);
     }
     await setSetting("connections", [...$state.snapshot(settings.connections), connection]);
     return connection;
@@ -83,14 +126,14 @@ class Connections {
   async replaceToken(connection: Connection, token: string): Promise<void> {
     const probe: Connection = { ...connection, id: newId() };
     try {
-      await invoke("secret_set", { account: account(probe), token });
-      await invoke("notion_check", { connection: probe.id });
+      await invoke("secret_set", { account: account(probe), token: token.trim() });
+      await whoami(probe);
     } catch (e) {
-      throw fail(e);
+      throw fail(e, connection.kind);
     } finally {
       await invoke("secret_delete", { account: account(probe) }).catch(() => {});
     }
-    await invoke("secret_set", { account: account(connection), token });
+    await invoke("secret_set", { account: account(connection), token: token.trim() });
     await this.check(connection);
   }
 
@@ -120,28 +163,59 @@ class Connections {
     return true;
   }
 
-  async pages(connection: Connection): Promise<Page[]> {
+  async pages(connection: NotionConnection): Promise<Page[]> {
     try {
       return await invoke<Page[]>("notion_pages", { connection: connection.id });
     } catch (e) {
-      throw fail(e);
+      throw fail(e, "notion");
     }
   }
 
-  async databases(connection: Connection): Promise<Database[]> {
+  async databases(connection: NotionConnection): Promise<Database[]> {
     try {
       return await invoke<Database[]>("notion_databases", { connection: connection.id });
     } catch (e) {
-      throw fail(e);
+      throw fail(e, "notion");
     }
   }
 
-  async columns(target: Target): Promise<Column[]> {
+  async columns(target: NotionTarget): Promise<Column[]> {
     try {
       return await invoke<Column[]>("notion_columns", { connection: target.connection, id: target.dataSource });
     } catch (e) {
-      throw fail(e);
+      throw fail(e, "notion");
     }
+  }
+
+  async spaces(connection: ConfluenceConnection): Promise<Space[]> {
+    try {
+      return await invoke<Space[]>("confluence_spaces", { connection: connection.id, site: siteOf(connection) });
+    } catch (e) {
+      throw fail(e, "confluence");
+    }
+  }
+
+  /** Pages in a space whose title starts with the words of `query`. */
+  async confluencePages(connection: ConfluenceConnection, space: string, query: string): Promise<Page[]> {
+    try {
+      return await invoke<Page[]>("confluence_pages", { connection: connection.id, site: siteOf(connection), space, query });
+    } catch (e) {
+      throw fail(e, "confluence");
+    }
+  }
+
+  /** A space, optionally below a page, as a target. */
+  async addSpace(connection: ConfluenceConnection, space: Space, parent: Page | null): Promise<Target> {
+    const target: ConfluenceTarget = {
+      id: newId(),
+      connection: connection.id,
+      label: parent?.title || space.name || space.key,
+      spaceKey: space.key,
+      spaceId: space.id,
+      parent: parent?.id ?? "",
+      parentTitle: parent?.title ?? "",
+    };
+    return this.addTarget(target);
   }
 
   private async addTarget(target: Target): Promise<Target> {
@@ -151,7 +225,7 @@ class Connections {
   }
 
   /** A database with a column for every detail, as a table on `page`. */
-  async createDatabase(connection: Connection, page: string, title: string): Promise<Target> {
+  async createDatabase(connection: NotionConnection, page: string, title: string): Promise<Target> {
     const names = Object.fromEntries(FIELD_KEYS.map((key) => [key, t(`send.fields.${key}`)])) as Record<FieldKey, string>;
     const { properties, mapping } = databaseSchema(names);
     try {
@@ -163,11 +237,11 @@ class Connections {
       });
       return await this.addTarget({ id: newId(), connection: connection.id, label: title, dataSource: created.id, mapping });
     } catch (e) {
-      throw e instanceof ConnectionError ? e : fail(e);
+      throw fail(e, "notion");
     }
   }
 
-  async addExisting(connection: Connection, db: Database): Promise<Target> {
+  async addExisting(connection: NotionConnection, db: Database): Promise<Target> {
     try {
       const columns = await invoke<Column[]>("notion_columns", { connection: connection.id, id: db.id });
       return await this.addTarget({
@@ -178,11 +252,11 @@ class Connections {
         mapping: suggestMapping(columns),
       });
     } catch (e) {
-      throw fail(e);
+      throw fail(e, "notion");
     }
   }
 
-  async updateTarget(target: Target, change: Partial<Omit<Target, "id" | "connection">>): Promise<void> {
+  async updateTarget(target: Target, change: { label?: string; mapping?: NotionTarget["mapping"] }): Promise<void> {
     await setSetting(
       "targets",
       $state.snapshot(settings.targets).map((x) => (x.id === target.id ? { ...x, ...change } : x)),
