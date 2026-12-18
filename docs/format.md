@@ -65,6 +65,8 @@ Also meistens [Pause 4 s] schaue ich zuerst in die ==Wunschliste==. [lacht]
   Wortlaut does not add the field to older files, because opening a file
   never changes it. A breaking change would be `format: 2`, and there is
   none planned.
+- **Keys are identifiers.** Their spelling does not follow the app's
+  British English (`pseudonymized`, `diarization`) and never changes.
 
 ## The file
 

@@ -212,7 +212,7 @@ pub fn labels(lang: Lang) -> Labels {
             play_forward: "Forward 5 Seconds",
             play_here: "Play from Timestamp",
             window: "Window",
-            minimize: "Minimize",
+            minimize: "Minimise",
             zoom: "Zoom",
             close: "Close Window",
         },

@@ -22,6 +22,10 @@ Nutzende ist. Sie nutzt die englischen Begriffe aus dem Glossar und
   kein „leider“, keine Schuldzuweisung.
 - **Sprachen:** Deutsch und Englisch. Jeder Text existiert in beiden
   Dateien, ein Test prüft das.
+- **Englisch ist britisch (#89):** -ise (pseudonymise, recognise, minimise),
+  colour, licence als Nomen, license als Verb. Das gilt für App, Menü,
+  README und Release-Notizen. Ausnahme sind Kennungen im Front-Matter
+  (`pseudonymized`, `diarization`), siehe `docs/format.md`.
 
 ## Regeln aus Dessau, kurz
 
