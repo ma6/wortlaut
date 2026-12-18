@@ -16,6 +16,9 @@ app="src-tauri/target/release/bundle/macos/Wortlaut.app"
 # Updates (#56): the signed archive of the app and its signature.
 archive="$app.tar.gz"
 endpoint="https://github.com/ma6/wortlaut/releases/latest/download/latest.json"
+# Signed with a free "Apple Development" certificate (#91): its team ID gives
+# the keychain a partition that stays the same across updates, so "Always
+# Allow" for the connection tokens lasts. See docs/build.md, "Signatur".
 
 fail() {
   echo "$1" >&2
@@ -33,6 +36,21 @@ git fetch --quiet origin
 git rev-parse -q --verify "refs/tags/$tag" >/dev/null && fail "Tag $tag gibt es schon."
 gh release view "$tag" >/dev/null 2>&1 && fail "Release $tag gibt es schon."
 [[ -f "$notes" ]] || fail "Release-Notes fehlen: $notes"
+identities="$(security find-identity -v -p codesigning | sed -n 's/.*"\(Apple Development: [^"]*\)".*/\1/p' | sort -u)"
+if [[ -n "${WORTLAUT_SIGNING_IDENTITY:-}" ]]; then
+  identity="$WORTLAUT_SIGNING_IDENTITY"
+  grep -qxF "$identity" <<<"$identities" || fail "Zertifikat „$identity“ fehlt oder ist ungültig."
+else
+  [[ -n "$identities" ]] ||
+    fail "Kein gültiges Zertifikat „Apple Development“. In Xcode anlegen, siehe docs/build.md (Signatur)."
+  [[ "$(wc -l <<<"$identities")" -eq 1 ]] ||
+    fail "Mehrere Zertifikate „Apple Development“, wähle eins mit WORTLAUT_SIGNING_IDENTITY: $identities"
+  identity="$identities"
+fi
+expires="$(security find-certificate -c "$identity" -p | openssl x509 -noout -enddate | cut -d= -f2)"
+if ! security find-certificate -c "$identity" -p | openssl x509 -noout -checkend $((30 * 24 * 3600)) >/dev/null; then
+  echo "Achtung: Das Zertifikat „$identity“ läuft am $expires ab. In Xcode erneuern, siehe docs/build.md." >&2
+fi
 # The README is all users get (#70): its version has to be the new one.
 grep -qF "Version $version is out" README.md || fail "README: „Status“ nennt nicht Version $version."
 grep -qF "app: Wortlaut $version" README.md || fail "README: Beispiel-Front-Matter nennt nicht Wortlaut $version."
@@ -64,12 +82,17 @@ signing_password="$(security find-generic-password -s wortlaut-updater-password 
 
 # --- Build ----------------------------------------------------------------
 
-TAURI_SIGNING_PRIVATE_KEY="$signing_key" TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$signing_password" npm run tauri build
+APPLE_SIGNING_IDENTITY="$identity" \
+  TAURI_SIGNING_PRIVATE_KEY="$signing_key" TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$signing_password" npm run tauri build
 rm -rf "$keys"
 unset signing_key signing_password
 codesign --verify --deep --strict "$app"
 codesign -d --entitlements - "$app" 2>/dev/null | grep -q disable-library-validation ||
   fail "Entitlement disable-library-validation fehlt, ONNX Runtime ließe sich nicht laden (#84)."
+codesign -dv "$app" 2>&1 | grep -q '^TeamIdentifier=[A-Z0-9]\{10\}$' ||
+  fail "Die App hat keine Team-ID, der Schlüsselbund würde nach dem Update wieder fragen (#91)."
+codesign -d -r- "$app" 2>&1 | grep -q cdhash &&
+  fail "Die App ist an ihre Prüfsumme gebunden statt an das Zertifikat (#91)."
 [[ -f "$dmg" ]] || fail "Keine .dmg: $dmg"
 [[ -f "$archive" && -f "$archive.sig" ]] || fail "Kein signiertes Update-Archiv: $archive"
 sha="$(shasum -a 256 "$dmg" | cut -d ' ' -f 1)"

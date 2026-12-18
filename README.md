@@ -74,6 +74,11 @@ Wortlaut must be in a folder you may write to, such as Applications; if it
 runs straight from the `.dmg`, drag it to Applications first. Versions
 before 0.4.0 do not update themselves: install 0.4.0 once by hand.
 
+If you use connections to Notion or Confluence: up to 0.7, macOS asked for
+your keychain password after every update, once per connection. After the
+update to the next version it asks one last time; click **Always Allow**,
+and it stays allowed for later updates.
+
 ## Getting started
 
 1. **Set up Wortlaut.** On first launch, Wortlaut asks you to:

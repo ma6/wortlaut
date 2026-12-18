@@ -66,10 +66,42 @@ Drittlizenzen aus `Resources/` (Befehl `licence_text`).
 
 ## Signatur
 
-Ohne Apple-Developer-Account signiert Tauri ad hoc
-(`bundle.macOS.signingIdentity: "-"` in `tauri.conf.json`). Auf Apple
-Silicon muss jede App signiert sein, ad hoc reicht zum Starten. Notarisiert
-ist die App damit nicht.
+Auf Apple Silicon muss jede App signiert sein. Notarisiert ist Wortlaut
+nicht (kein bezahltes Apple-Developer-Programm); für Gatekeeper gilt die App
+in jedem Fall als nicht notarisiert, siehe „Erster Start auf einem anderen
+Mac“.
+
+- **Entwicklung:** ad hoc (`bundle.macOS.signingIdentity: "-"` in
+  `tauri.conf.json`). Damit baut jede:r ohne Einrichtung.
+- **Releases:** mit einem kostenlosen Zertifikat „Apple Development“ (#91).
+  `scripts/release.sh` sucht es im Schlüsselbund, setzt
+  `APPLE_SIGNING_IDENTITY` und prüft danach, dass die App eine Team-ID hat.
+  Mehrere solche Zertifikate: `WORTLAUT_SIGNING_IDENTITY="Apple Development:
+  …"` setzen. Läuft es in weniger als 30 Tagen ab, warnt das Skript.
+
+**Warum nicht ad hoc oder selbst ausgestellt:** Die Tokens der Verbindungen
+liegen im Schlüsselbund. Jeder Eintrag hat eine App-Liste und eine
+Partitionsliste; „Immer erlauben“ trägt die App in beide ein. Ohne Team-ID
+ist die Partition `cdhash:<Prüfsumme des Builds>`, also fragte macOS nach
+jedem Update einmal pro Token. Ein selbst ausgestelltes Zertifikat hilft
+nicht: Die Team-ID übernimmt macOS nur aus Zertifikaten von Apple (geprüft
+mit einem Zertifikat mit gesetztem OU), die Partition bleibt `cdhash:…`. Mit
+„Apple Development“ heißt sie `teamid:<ID>` und bleibt über Updates und
+Erneuerungen gleich.
+
+**Zertifikat anlegen** (einmal, ohne Kosten):
+
+1. Xcode aus dem App Store installieren und einmal starten (lädt Apples
+   Zwischenzertifikate).
+2. Xcode → Settings → Accounts: mit der Apple-ID anmelden (Personal Team),
+   dann **Manage Certificates…** → **+** → **Apple Development**.
+3. Prüfen: `security find-identity -v -p codesigning` zeigt
+   `Apple Development: <Name> (<ID>)`.
+
+Xcode kann danach wieder weg. Das Zertifikat gilt ein Jahr; zum Erneuern
+Schritt 2 wiederholen. Die Team-ID bleibt dieselbe, Installationen fragen
+nicht erneut. Der Name aus dem Zertifikat steht in der Signatur jeder
+veröffentlichten App (`codesign -dv`).
 
 Tauri signiert zusätzlich mit Hardened Runtime. Deren Library Validation
 lädt nur Bibliotheken mit derselben Team-ID wie die App, und ad hoc gibt es
@@ -78,13 +110,16 @@ keine. Ohne Ausnahme scheitert deshalb `Frameworks/libonnxruntime.dylib`
 das nicht auf. `src-tauri/Entitlements.plist` setzt deshalb
 `com.apple.security.cs.disable-library-validation`
 (`bundle.macOS.entitlements`), `scripts/release.sh` bricht ohne das
-Entitlement ab.
+Entitlement ab. Mit „Apple Development“ tragen App und Bibliothek dieselbe
+Team-ID; die Ausnahme bleibt trotzdem, falls eine Bibliothek einmal anders
+signiert ist.
 
 Prüfen:
 
 ```sh
 codesign --verify --deep --strict --verbose=2 src-tauri/target/release/bundle/macos/Wortlaut.app
 codesign -d --entitlements - src-tauri/target/release/bundle/macos/Wortlaut.app
+codesign -dv src-tauri/target/release/bundle/macos/Wortlaut.app 2>&1 | grep TeamIdentifier   # Release: gesetzt
 ```
 
 ## Erster Start auf einem anderen Mac
