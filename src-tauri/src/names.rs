@@ -80,6 +80,7 @@ pub fn init_runtime() -> Result<(), NamesError> {
     static INIT: OnceLock<Result<(), String>> = OnceLock::new();
     INIT.get_or_init(|| {
         let path = runtime_path().ok_or_else(|| "libonnxruntime.dylib not found".to_string())?;
+        check_loadable(&path)?;
         ort::init_from(path.to_string_lossy())
             .commit()
             .map(|_| ())
@@ -87,6 +88,16 @@ pub fn init_runtime() -> Result<(), NamesError> {
     })
     .clone()
     .map_err(NamesError::Runtime)
+}
+
+/// Loads the dylib once before ort does: ort panics when it cannot load it,
+/// and with `panic = "abort"` that ends the app (#84).
+fn check_loadable(path: &Path) -> Result<(), String> {
+    // SAFETY: the same library ort loads right after; its initialisers have
+    // no side effects beyond setting up ONNX Runtime.
+    unsafe { libloading::Library::new(path) }
+        .map(drop)
+        .map_err(|e| e.to_string())
 }
 
 pub fn load(tokenizer: &Path, model: &Path) -> Result<GLiNER<SpanMode>, NamesError> {
@@ -168,6 +179,13 @@ mod tests {
     #[test]
     fn finds_the_runtime_during_development() {
         assert!(runtime_path().is_some(), "run scripts/fetch-onnxruntime.sh");
+    }
+
+    #[test]
+    fn reports_a_runtime_that_does_not_load() {
+        let not_a_library = Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml");
+        assert!(check_loadable(&not_a_library).is_err());
+        assert!(check_loadable(&runtime_path().unwrap()).is_ok());
     }
 
     #[test]

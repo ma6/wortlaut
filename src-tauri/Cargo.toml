@@ -42,6 +42,7 @@ sherpa-onnx = "2.0.4"
 notify = "9.0.0"
 notify-debouncer-mini = "0.8.0"
 gline-rs = { version = "1.1.0", features = ["load-dynamic"] }
+libloading = "0.8"
 ort = { version = "=2.0.0-rc.9", default-features = false, features = ["load-dynamic"] }
 orp = "1.0.0"
 zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
