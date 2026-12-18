@@ -673,6 +673,15 @@ Plan: [plaene/exporte.md](plaene/exporte.md).
   `multi_select`, `date`, `number`, `checkbox`; `columnsFor`), Kommas fallen
   in Auswahl-Optionen weg. `suggestMapping` schlägt Spalten nach deutschen
   und englischen Namen vor.
+- **Confluence-Seite** (`src/lib/export/remote/confluence.ts`, rein, #76/#77):
+  `toStorage` schreibt Storage Format (XHTML): zuerst das Makro
+  „Seiteneigenschaften“ (`details`) mit einer Tabelle aller Angaben außer dem
+  Titel (Datum als `<time>`), damit ein Seiteneigenschaften-Bericht alle
+  Interviews einer Studie auflistet; dann die Beiträge als `<p><strong>Name
+  </strong> [00:12:34]</p>`, Unsicheres gelb hinterlegt oder ohne Markierung,
+  Marken und Pausen grau. `escapeXml` entfernt Zeichen, die XML nicht erlaubt.
+  `pageLabels`: „interview“ und die Studie als Label (`label`: klein, `-`
+  statt Leerzeichen, nur Buchstaben, Ziffern, `_`, `-`).
 - **Verbindungen und Ziele** (`src/lib/export/remote/targets.ts`, rein): eine
   Verbindung ist eine Notion-Instanz (`settings.connections`, `{id, kind,
   label}`, Token unter `notion:<id>`), beliebig viele nebeneinander („Kunde
