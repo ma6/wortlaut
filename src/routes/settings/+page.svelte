@@ -5,7 +5,7 @@
   import { listen } from "@tauri-apps/api/event";
   import { getCurrentWindow } from "@tauri-apps/api/window";
   import { t } from "$lib/i18n/index.svelte";
-  import ModelsSection from "$lib/components/ModelsSection.svelte";
+  import ComponentsSection from "$lib/components/ComponentsSection.svelte";
   import InputLanguagesSection from "$lib/components/InputLanguagesSection.svelte";
   import ProfilesSection from "$lib/components/ProfilesSection.svelte";
   import AppearanceSection from "$lib/components/AppearanceSection.svelte";
@@ -103,7 +103,7 @@
       {:else if active === "languages"}
         <InputLanguagesSection />
       {:else if active === "models"}
-        <ModelsSection />
+        <ComponentsSection />
       {:else if active === "connections"}
         <ConnectionsSection />
       {:else if active === "appearance"}

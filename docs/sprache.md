@@ -163,6 +163,8 @@ auftauchen.
 | Namenserkennung | name recognition | optionales Modell, das Personen, Firmen und Orte findet |
 | Eigener Begriff | your term | ein Begriff, den du selbst zum Ersetzen angibst |
 | Modell | model | die Modelle, die Wortlaut lädt: Spracherkennung (z. B. large-v3-turbo), Sprechertrennung, Namenserkennung |
+| Werkzeug | tool | ein Programm, das Wortlaut nachlädt, etwa yt-dlp. Kein Modell |
+| Komponente | component | was Wortlaut nachlädt: Modelle und Werkzeuge; die Seite „Komponenten“ in den Einstellungen. Nicht „Modelle“ als Seitenname (#85) |
 | Eingabesprache | input language | die Sprache, die in der Aufnahme gesprochen wird |
 | Erkannte Sprache | detected language | die Eingabesprache, die die App selbst bestimmt hat |
 | Automatisch erkennen | detect automatically | die App bestimmt die Eingabesprache aus Stichproben der Aufnahme |

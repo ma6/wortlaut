@@ -97,8 +97,10 @@
     </div>
   {/if}
 
-  <!-- yt-dlp for links (#19): loaded from its own releases, not bundled. -->
+  <!-- yt-dlp for links (#19): loaded from its own releases, not bundled.
+       A program, not a model, so it has a group of its own (#85). -->
   <div class="group">
+    <h3 class="group__title">{t("models.tools")}</h3>
     <div class="model">
       <div class="model__text">
         <h3>{t("link.tool.name")}</h3>

@@ -821,7 +821,7 @@ Plan: [plaene/exporte.md](plaene/exporte.md).
   geladen aus `github.com/yt-dlp/yt-dlp/releases/latest/download/<asset>`
   (`asset_name` je Plattform) und geprüft gegen `SHA2-256SUMS` desselben
   Releases. Nicht gebündelt, also nicht in den Lizenzhinweisen; geladen wird
-  nur nach einem Klick (Import oder Einstellungen → Modelle).
+  nur nach einem Klick (Import oder Einstellungen → Komponenten).
 - Die Version steht nach der Installation in `tools/yt-dlp.version`
   (`known_version`). yt-dlp startet als gepacktes Python-Programm in 2 bis
   3 s, deshalb fragt `status` es nur, wenn die Datei fehlt, und merkt sich
@@ -965,11 +965,14 @@ src-tauri/               Rust-Kern
 ## Einstellungen
 
 Das Fenster (`routes/settings/+page.svelte`, #38) hat links die Bereiche
-Profile, Eingabesprachen, Modelle, Darstellung und Updates (ARIA-Tabs, ↑/↓, Pos1, Ende), rechts
-nur den gewählten. `open_settings` nimmt optional `section`
-(`profiles`, `languages`, `models`, `appearance`, `updates`): Ein neues Fenster öffnet
-`settings?section=…`, ein offenes bekommt das Event `settings://section`.
-Der Import springt so bei fehlendem Modell zu „Modelle“.
+Profile, Eingabesprachen, Komponenten, Verbindungen, Darstellung und Updates
+(ARIA-Tabs, ↑/↓, Pos1, Ende), rechts nur den gewählten. `open_settings` nimmt
+optional `section` (`profiles`, `languages`, `models`, `connections`,
+`appearance`, `updates`): Ein neues Fenster öffnet `settings?section=…`, ein
+offenes bekommt das Event `settings://section`. Der Import springt so bei
+fehlendem Modell zu „Komponenten“. Die Kennung heißt weiter `models`, auch
+seit der Bereich „Komponenten“ heißt (#85): Sie wird nirgends gespeichert,
+und Rust (`SETTINGS_SECTIONS`) muss nicht mitziehen.
 
 **Darstellung (#39):** `transcriptZoom` (0,8 bis 2, `src/lib/zoom.ts`) setzt
 CSS `zoom` um den Editortext; die Details behalten ihre Größe. Das Menü „Darstellung“

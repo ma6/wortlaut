@@ -145,7 +145,7 @@ file.
   [yt-dlp](https://github.com/yt-dlp/yt-dlp) (about 36 MB). Click
   **Download yt-dlp**; it comes from the official yt-dlp releases and is
   checked against their checksums. Sites change often, so update it now and
-  then under **Settings → Models**.
+  then under **Settings → Components**.
 - You are responsible for the rights to the video; Wortlaut checks nothing.
   Videos with copy protection (DRM), a login, private or age-restricted
   videos don't work: Wortlaut uses no cookies and no yt-dlp configuration of
@@ -494,7 +494,7 @@ opens right after the first save.
   before you pass it on.
 
 The name recognition model (596 MB) runs on your Mac like everything else.
-Download it under **Settings → Models** or straight from the review.
+Download it under **Settings → Components** or straight from the review.
 
 ## The transcript file
 
@@ -618,7 +618,7 @@ system language and light or dark mode, unless you choose otherwise under
 
 **Where are the models?** In
 `~/Library/Application Support/com.martin-gude.wortlaut/models`. You can delete them
-in **Settings → Models**.
+in **Settings → Components**.
 
 ## Models and licences
 

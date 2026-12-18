@@ -206,8 +206,9 @@
     }
   },
   "models": {
-    "title": "Models",
-    "intro": "Models are downloaded once and stay on your device. To transcribe, you need a speech recognition model and speaker separation.",
+    "title": "Components",
+    "tools": "Tools",
+    "intro": "Models and tools are downloaded once and stay on your device. To transcribe, you need a speech recognition model and speaker separation.",
     "whisper": {
       "title": "Speech recognition"
     },
@@ -589,7 +590,7 @@
     "label": "Or paste a link to a video",
     "load": "Load",
     "hint": "Wortlaut uses yt-dlp to download the audio only. You are responsible for the rights to the video. Videos with copy protection (DRM) or a login don’t work.",
-    "needsTool": "For links, Wortlaut needs the program yt-dlp (about {size}, Unlicense). It is downloaded once and can be updated in Settings under Models.",
+    "needsTool": "For links, Wortlaut needs the program yt-dlp (about {size}, Unlicense). It is downloaded once and can be updated in Settings under Components.",
     "downloadingTitle": "Downloading the audio",
     "downloading": "Downloading the audio…",
     "downloadingPercent": "Downloading the audio… {percent}",

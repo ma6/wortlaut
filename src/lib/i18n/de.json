@@ -206,8 +206,9 @@
     }
   },
   "models": {
-    "title": "Modelle",
-    "intro": "Die Modelle werden einmal geladen und bleiben auf deinem Gerät. Zum Transkribieren brauchst du ein Modell für die Spracherkennung und die Sprechertrennung.",
+    "title": "Komponenten",
+    "tools": "Werkzeuge",
+    "intro": "Modelle und Werkzeuge werden einmal geladen und bleiben auf deinem Gerät. Zum Transkribieren brauchst du ein Modell für die Spracherkennung und die Sprechertrennung.",
     "whisper": {
       "title": "Spracherkennung"
     },
@@ -589,7 +590,7 @@
     "label": "Oder Link zu einem Video einfügen",
     "load": "Laden",
     "hint": "Wortlaut lädt mit yt-dlp nur die Tonspur. Für die Rechte am Video bist du zuständig. Videos mit Kopierschutz (DRM) oder Anmeldung gehen nicht.",
-    "needsTool": "Für Links braucht Wortlaut das Programm yt-dlp (etwa {size}, Lizenz Unlicense). Es wird einmal geladen und lässt sich in den Einstellungen unter Modelle aktualisieren.",
+    "needsTool": "Für Links braucht Wortlaut das Programm yt-dlp (etwa {size}, Lizenz Unlicense). Es wird einmal geladen und lässt sich in den Einstellungen unter Komponenten aktualisieren.",
     "downloadingTitle": "Tonspur wird geladen",
     "downloading": "Tonspur wird geladen …",
     "downloadingPercent": "Tonspur wird geladen … {percent}",
