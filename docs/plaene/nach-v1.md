@@ -70,3 +70,7 @@ nicht; `==…==` ist für unsichere Wörter belegt.
   nicht kommerziell, Opus-MT schwächer), Apples Übersetzung gibt es nur
   auf dem Mac. Falls doch: nur als übersetzte Kopie neben dem Original,
   im Front-Matter gekennzeichnet, nie im Editor.
+
+## Exporte nach Notion und Confluence
+
+#75–#77, Plan in [exporte.md](exporte.md).
