@@ -57,6 +57,11 @@ describe("confluence storage format", () => {
     expect(xml).not.toContain("Notiz");
   });
 
+  it("gives the duration in minutes, as the label says", () => {
+    const xml = toStorage(transcriptParts(body), [{ key: "duration", text: "00:04:20", number: 4 }], labels, "plain");
+    expect(xml).toContain("<tr><th>Dauer</th><td>4</td></tr>");
+  });
+
   it("escapes XML", () => {
     expect(escapeXml('a<b>"c"&\u0007')).toBe("a&lt;b&gt;&quot;c&quot;&amp;");
   });

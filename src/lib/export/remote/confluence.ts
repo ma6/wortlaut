@@ -43,6 +43,8 @@ export type FieldLabels = Record<FieldKey, string>;
 /** The value of a field in the properties table. */
 function cell(field: Field): string {
   if (field.key === "pseudonymized") return field.bool ? "✓" : "–";
+  // The label says minutes ("Dauer (Min.)"), as the Notion column does.
+  if (field.key === "duration" && field.number !== undefined) return String(field.number);
   if (field.key === "recorded" && field.date) return `<time datetime="${escapeXml(field.date)}" />`;
   return escapeXml(field.text);
 }
