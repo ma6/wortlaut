@@ -954,7 +954,7 @@
       "step2CloudText": "In your Atlassian account, choose “Create API token”, name it, for example “Wortlaut”, and copy it.",
       "openApiTokens": "Open API tokens",
       "step2DataCenter": "2. Create an access token",
-      "step2DataCenterText": "In Confluence, open your profile › “Personal Access Tokens” and create a token, for example “Wortlaut”. Copy it.",
+      "step2DataCenterText": "In Confluence, click your avatar at the top right, then “Settings” › “Personal Access Tokens”, and create a token, for example “Wortlaut”. Copy it. The button below opens the page directly.",
       "openTokens": "Open access tokens in Confluence",
       "step3": "3. Sign in",
       "email": "Email address",

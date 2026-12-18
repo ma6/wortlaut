@@ -954,7 +954,7 @@
       "step2CloudText": "Leg in deinem Atlassian-Konto mit „API-Token erstellen“ ein Token an, z. B. „Wortlaut“, und kopiere es.",
       "openApiTokens": "API-Tokens öffnen",
       "step2DataCenter": "2. Zugriffstoken anlegen",
-      "step2DataCenterText": "Öffne in Confluence dein Profil › „Persönliche Zugriffstoken“ und erstelle ein Token, z. B. „Wortlaut“. Kopiere es.",
+      "step2DataCenterText": "Klick in Confluence oben rechts auf dein Profilbild, dann „Einstellungen“ › „Persönliche Zugriffstoken“, und erstelle ein Token, z. B. „Wortlaut“. Kopiere es. Der Knopf unten öffnet die Seite direkt.",
       "openTokens": "Zugriffstoken in Confluence öffnen",
       "step3": "3. Anmelden",
       "email": "E-Mail-Adresse",

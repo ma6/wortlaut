@@ -707,7 +707,7 @@ Plan: [plaene/exporte.md](plaene/exporte.md).
   (ein Knoten, leere Site, Benutzer in Confluence, Admin `admin` /
   `wortlaut`) und legt den Space „UX Research“ (`UXR`) mit der Seite
   „Interviews“ an. Zum Verbinden auf http://localhost:8090 anmelden, unter
-  Profil › „Persönliche Zugriffstoken“ ein Token erstellen. Der Live-Test
+  Profilbild › „Einstellungen“ › „Persönliche Zugriffstoken“ ein Token erstellen. Der Live-Test
   geht auch ohne App: `TT_CONFLUENCE_TOKEN=… TT_CONFLUENCE_URL=http://localhost:8090
   cargo test -- --ignored confluence_live --nocapture`.
   https://localhost:8443 ist dasselbe hinter Caddy mit eigener, nicht

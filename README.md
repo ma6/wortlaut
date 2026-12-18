@@ -400,8 +400,9 @@ address which kind it is:
 - **Cloud:** click **Open API tokens**, create a token (for example
   “Wortlaut”) and copy it. Enter the email address of your Atlassian account
   and the token.
-- **Data Center:** click **Open access tokens in Confluence** (your profile →
-  **Personal Access Tokens**), create a token and paste it.
+- **Data Center:** click **Open access tokens in Confluence** (in Confluence:
+  your avatar → **Settings** → **Personal Access Tokens**), create a token
+  and paste it.
   If your company's Confluence uses its own certificate, Wortlaut trusts it
   once it is installed on your Mac (your IT usually does this); otherwise it
   says the certificate is not trusted.

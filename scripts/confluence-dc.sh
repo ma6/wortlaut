@@ -83,8 +83,10 @@ case "${1:-}" in
     echo "http://localhost:8090   Confluence (http, allowed for localhost)"
     echo "https://localhost:8443  the same with a certificate this computer does not trust"
     echo
-    echo "Sign in as admin / wortlaut, then your profile › Personal Access Tokens ›"
-    echo "Create token, and add the connection in Wortlaut with http://localhost:8090."
+    echo "Sign in as admin / wortlaut, then create a token on"
+    echo "http://localhost:8090/plugins/personalaccesstokens/usertokens.action"
+    echo "(avatar › Settings › Personal Access Tokens) and add the connection in"
+    echo "Wortlaut with http://localhost:8090."
     ;;
   status)
     curl -s http://localhost:8090/status || echo "not reachable"
