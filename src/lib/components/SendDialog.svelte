@@ -68,6 +68,12 @@
     announce(ok ? t("send.done", { target: sentTo }) : sender.phase.name === "failed" ? sender.phase.message : "");
   }
 
+  /** The page opens in the browser; the dialog has done its job. */
+  function openPage(url: string): void {
+    void openUrl(url);
+    dialog.close();
+  }
+
   function pseudonymise(): void {
     dialog.close();
     onpseudonymise();
@@ -97,7 +103,7 @@
       {#if warning}<p class="text-secondary small">{warning}</p>{/if}
       <div class="actions">
         {#if phase.url}
-          <button class="button" type="button" onclick={() => void openUrl(phase.url)}>{t("send.openPage")}</button>
+          <button class="button" type="button" onclick={() => openPage(phase.url)}>{t("send.openPage")}</button>
         {/if}
         <button class="button button--primary" type="button" onclick={() => dialog.close()}>{t("send.close")}</button>
       </div>
