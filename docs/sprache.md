@@ -98,7 +98,7 @@ auftauchen.
 | Tonspur | audio track | die Audiospur in einer Aufnahme |
 | Person | speaker | eine erkannte sprechende Person („Person 1“) |
 | Sprechende | speakers | alle Personen eines Transkripts |
-| Redebeitrag | turn | was eine Person sagt, bis jemand anderes spricht |
+| Redebeitrag | turn | was eine Person sagt, bis jemand anderes spricht; im Transkript ein Absatz mit Zeitmarke. Nicht „Beitrag“ |
 | Sprechertrennung | speaker separation | erkennt, welche Person wann spricht (auch Name des Modells) |
 | Rolle | role | Moderation, Teilnehmende Person, Beobachtung; im Export als Kennung `moderator`, `participant`, `observer` |
 | Keine Angabe | not specified | Person ohne Rolle |
@@ -153,12 +153,12 @@ auftauchen.
 | Notiz | note | Arbeitsnotiz beim Überarbeiten, im Text `<!-- … -->`; Menü „Notiz hinzufügen …“. Nicht „Kommentar“ |
 | Marke | mark | feste Anmerkung zum Gesagten in eckigen Klammern: `[lacht]`, `[seufzt]`, `[hustet]`, `[Geräusch]`, `[unverständlich]`, `[überlappend]`, `[anonymisiert]`; englisch `[laughs]`, `[sighs]`, `[coughs]`, `[noise]`, `[inaudible]`, `[crosstalk]`, `[redacted]`. In der Sprache der Oberfläche, nie nachträglich übersetzt |
 | Vorschlag | suggestion | ein Name, den die App im Interview gefunden hat; „Übernehmen“ trägt ihn ein |
-| Pseudonymisierte Fassung | pseudonymised version | Kopie eines Transkripts ohne Namen; das Transkript selbst behält sie |
-| Platzhalter | placeholder | was statt eines Namens in der Kopie steht, z. B. „[Organisation]“ |
+| Pseudonymisierte Fassung | pseudonymised version | eigene Datei ohne Namen neben dem Transkript; das Transkript selbst behält sie. Nicht „Kopie“ |
+| Platzhalter | placeholder | was statt eines Namens in der pseudonymisierten Fassung steht, z. B. „[Organisation]“ |
 | Fundstelle | finding, place | eine Stelle im Text, an der ein Name oder Begriff steht |
 | Namenserkennung | name recognition | optionales Modell, das Personen, Firmen und Orte findet |
 | Eigener Begriff | your term | ein Begriff, den du selbst zum Ersetzen angibst |
-| Modell | model | das Spracherkennungsmodell (z. B. large-v3-turbo) |
+| Modell | model | die Modelle, die Wortlaut lädt: Spracherkennung (z. B. large-v3-turbo), Sprechertrennung, Namenserkennung |
 | Eingabesprache | input language | die Sprache, die in der Aufnahme gesprochen wird |
 | Erkannte Sprache | detected language | die Eingabesprache, die die App selbst bestimmt hat |
 | Automatisch erkennen | detect automatically | die App bestimmt die Eingabesprache aus Stichproben der Aufnahme |
@@ -166,7 +166,6 @@ auftauchen.
 | Stelle neu transkribieren | transcribe passage again | Editor: die Redebeiträge an der Schreibmarke oder in der Auswahl in einer gewählten Sprache erneut transkribieren |
 | Transkript importieren | import transcript | ein Transkript aus Google Meet, Zoom, Teams oder Text ins Wortlaut-Format bringen |
 | Text einfügen | paste text | ein Transkript als Text auf der Startseite einfügen |
-| Beitrag | turn | ein Absatz einer Person mit Zeitmarke |
 | Neu transkribieren | transcribe again | nach dem Ändern der Sprache einer Person nur ihre Teile erneut transkribieren |
 | Sprache der Oberfläche | interface language | die Sprache der App selbst; Standard „System“, unter Darstellung wählbar |
 | Update | update | eine neue Version von Wortlaut, die die App selbst lädt und installiert |

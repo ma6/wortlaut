@@ -118,7 +118,7 @@
     },
     "pseudonymize": {
       "label": "Offer a pseudonymised version",
-      "hint": "After saving, the review list opens for a copy without names. The transcript itself keeps the names."
+      "hint": "After saving, the review list opens for a pseudonymised version. The transcript itself keeps the names."
     },
     "mixed": {
       "label": "Mixed languages",
@@ -363,11 +363,11 @@
       "heading": "Pseudonymised version",
       "withId": "Interview {participant}"
     },
-    "intro": "Check the findings in “{name}”. Places you keep checked are replaced by placeholders in a copy. Your transcript keeps the names.",
+    "intro": "Check the findings in “{name}”. Places you keep checked are replaced by placeholders in the pseudonymised version. Your transcript keeps the names.",
     "back": "Back to the Transcript",
     "incomplete": {
       "title": "The search does not find every name.",
-      "text": "Nicknames, misrecognised names or details like “my boss in Hamburg” often remain. Read the copy before you pass it on."
+      "text": "Nicknames, misrecognised names or details like “my boss in Hamburg” often remain. Read the pseudonymised version before you pass it on."
     },
     "model": {
       "offer": "With name recognition, Wortlaut also finds other people, companies and places. It runs on your device.",

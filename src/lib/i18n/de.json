@@ -118,7 +118,7 @@
     },
     "pseudonymize": {
       "label": "Pseudonymisierte Fassung anbieten",
-      "hint": "Nach dem Speichern öffnet sich die Prüfliste für eine Kopie ohne Namen. Das Transkript selbst behält die Namen."
+      "hint": "Nach dem Speichern öffnet sich die Prüfliste für eine pseudonymisierte Fassung. Das Transkript selbst behält die Namen."
     },
     "mixed": {
       "label": "Gemischte Sprachen",
@@ -363,11 +363,11 @@
       "heading": "Pseudonymisierte Fassung",
       "withId": "Interview {participant}"
     },
-    "intro": "Prüf die Fundstellen in „{name}“. Übernommene Stellen werden in einer Kopie durch Platzhalter ersetzt. Dein Transkript behält die Namen.",
+    "intro": "Prüf die Fundstellen in „{name}“. Übernommene Stellen werden in der pseudonymisierten Fassung durch Platzhalter ersetzt. Dein Transkript behält die Namen.",
     "back": "Zurück zum Transkript",
     "incomplete": {
       "title": "Die Suche findet nicht jeden Namen.",
-      "text": "Spitznamen, falsch erkannte Namen oder Angaben wie „meine Chefin in Hamburg“ bleiben oft stehen. Lies die Kopie durch, bevor du sie weitergibst."
+      "text": "Spitznamen, falsch erkannte Namen oder Angaben wie „meine Chefin in Hamburg“ bleiben oft stehen. Lies die pseudonymisierte Fassung durch, bevor du sie weitergibst."
     },
     "model": {
       "offer": "Mit der Namenserkennung findet Wortlaut auch weitere Personen, Firmen und Orte. Sie läuft auf deinem Gerät.",
@@ -640,8 +640,8 @@
     "cancel": "Abbrechen",
     "back": "Zurück",
     "reading": "Transkript wird gelesen …",
-    "ready": "Transkript erkannt: {count} Beiträge.",
-    "ready_one": "Transkript erkannt: {count} Beitrag.",
+    "ready": "Transkript erkannt: {count} Redebeiträge.",
+    "ready_one": "Transkript erkannt: {count} Redebeitrag.",
     "title": "Transkript importieren",
     "hint": "Prüfe, was erkannt wurde, und speichere es als Wortlaut-Transkript. Namen änderst du danach im Editor.",
     "save": "Speichern …",
@@ -655,20 +655,20 @@
     },
     "timing": "Zeiten",
     "timings": {
-      "exact": "für jeden Beitrag",
+      "exact": "für jeden Redebeitrag",
       "approximate": "ungefähr, pro Abschnitt",
       "none": "keine"
     },
     "titleFound": "Titel",
-    "turns": "Beiträge",
+    "turns": "Redebeiträge",
     "profileHint": "Rollen, Modus, Studie und Moderation kommen aus dem Profil.",
     "language": "Sprache",
     "languageUnknown": "Unbekannt",
     "languageHint": "Für die Füllwörter im geglätteten Modus.",
     "noPeople": "Keine Namen erkannt. Die Absätze werden ohne Personen übernommen.",
     "preview": "Vorschau",
-    "more": "… und {count} weitere Beiträge.",
-    "more_one": "… und {count} weiterer Beitrag.",
+    "more": "… und {count} weitere Redebeiträge.",
+    "more_one": "… und {count} weiterer Redebeitrag.",
     "defaultName": "Transkript",
     "suffix": "Wortlaut",
     "error": {
