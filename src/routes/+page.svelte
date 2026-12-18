@@ -44,6 +44,9 @@
       listen("menu://export", () => {
         if (view === "editor") editor?.openExport();
       }),
+      listen("menu://send", () => {
+        if (view === "editor") editor?.openSend();
+      }),
       listen<PlaybackAction>("menu://playback", (event) => {
         if (view !== "editor") return;
         if (session?.meta.pseudonymized) announce(t("playback.pseudonymized"));

@@ -132,6 +132,12 @@ auftauchen.
 | Untertitel | subtitles | Export als SRT oder WebVTT |
 | Stapel | batch | mehrere Aufnahmen nacheinander mit einem Profil transkribieren |
 | Link | link | Webadresse eines Videos; die App lädt nur die Tonspur (#19) |
+| senden | send | ein Transkript als neue Seite nach Notion oder Confluence geben (#75–#77); „Exportieren“ bleibt bei Dateien |
+| Verbindung | connection | eine Notion-Instanz (Workspace mit Token), auch mehrere nebeneinander, z. B. „Kunde 1“; Bereich „Verbindungen“ der Einstellungen |
+| Ziel | target | Datenbank in einer Verbindung, in die Transkripte gehen; im Dialog „Senden an …“ gewählt |
+| Token | token | geheimer Schlüssel für eine Verbindung; liegt im Schlüsselbund, nie in den Einstellungen |
+| Integration | integration | Notions Name für den Zugang einer App; ihr Token kommt in die Verbindung |
+| Zuordnung | mapping | welche Angabe aus dem Front-Matter in welche Spalte der Notion-Datenbank geht |
 | yt-dlp | yt-dlp | Programm, das die Tonspur eines Links lädt; Name bleibt in beiden Sprachen |
 | Tonspur behalten | keep the audio | geladene Tonspur eines Links neben dem Transkript speichern |
 | Zoom | zoom | Größe des Transkripttexts im Editor, 80 bis 200 % |

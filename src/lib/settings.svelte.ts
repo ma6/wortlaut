@@ -4,6 +4,8 @@
 import { isTauri } from "@tauri-apps/api/core";
 import { LazyStore } from "@tauri-apps/plugin-store";
 import { isZoom } from "./zoom";
+import type { Uncertain } from "./export/remote/notion";
+import { isConnections, isTargets, type Connection, type Target } from "./export/remote/targets";
 
 export type WhisperModel = "large-v3-turbo" | "small";
 
@@ -48,6 +50,14 @@ export interface Settings {
   checkForUpdates: boolean;
   /** Reviewing uncertain words plays each one as it is shown (#58). */
   reviewAutoPlay: boolean;
+  /** Notion instances with a token in the keychain (#75): "Kunde 1", "Kunde 2" … */
+  connections: Connection[];
+  /** Databases within the connections that transcripts go to. */
+  targets: Target[];
+  /** Id of the target last sent to, preselected next time. */
+  lastTarget: string;
+  /** Uncertain words when sending to Notion or Confluence: highlighted or plain (#75). */
+  remoteUncertain: Uncertain;
 }
 
 const oneOf =
@@ -86,6 +96,10 @@ const validators: { [K in keyof Settings]: (value: unknown) => value is Settings
     Object.values(value).every((v) => typeof v === "string" && v.length > 0),
   checkForUpdates: (value: unknown): value is boolean => typeof value === "boolean",
   reviewAutoPlay: (value: unknown): value is boolean => typeof value === "boolean",
+  connections: isConnections,
+  targets: isTargets,
+  lastTarget: (value: unknown): value is string => typeof value === "string" && value.length <= 40,
+  remoteUncertain: oneOf<Uncertain>(["highlight", "plain"]),
 };
 
 /** Former settings: "appearance" became "colourScheme" (#30, #43). */
@@ -122,6 +136,10 @@ export const DEFAULT_SETTINGS: Settings = {
   recordings: {},
   checkForUpdates: true,
   reviewAutoPlay: false,
+  connections: [],
+  targets: [],
+  lastTarget: "",
+  remoteUncertain: "highlight",
 };
 
 export const settings = $state<Settings>(structuredClone(DEFAULT_SETTINGS));

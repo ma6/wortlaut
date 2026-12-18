@@ -16,6 +16,8 @@ pub const IMPORT_TRANSCRIPT_ID: &str = "import-transcript";
 pub const PSEUDONYMISE_ID: &str = "pseudonymise";
 /// Subtitles and text from the open transcript (#15).
 pub const EXPORT_ID: &str = "export";
+/// Sending the open transcript to a target in Notion (#75); the dialog asks which.
+pub const SEND_ID: &str = "send";
 /// Our own About window: the standard panel cannot show the licence texts.
 pub const ABOUT_ID: &str = "about";
 /// Zoom of the transcript view (#39); the id after the prefix is the action.
@@ -73,6 +75,7 @@ pub struct Labels {
     pub import_transcript: &'static str,
     pub pseudonymise: &'static str,
     pub export: &'static str,
+    pub send: &'static str,
     pub services: &'static str,
     pub hide: &'static str,
     pub hide_others: &'static str,
@@ -129,6 +132,7 @@ pub fn labels(lang: Lang) -> Labels {
             import_transcript: "Transkript importieren\u{202f}…",
             pseudonymise: "Pseudonymisierte Fassung speichern\u{202f}…",
             export: "Exportieren\u{202f}…",
+            send: "Senden an\u{202f}…",
             services: "Dienste",
             hide: concat!(app_name!(), " ausblenden"),
             hide_others: "Andere ausblenden",
@@ -174,6 +178,7 @@ pub fn labels(lang: Lang) -> Labels {
             import_transcript: "Import Transcript…",
             pseudonymise: "Save Pseudonymised Version…",
             export: "Export…",
+            send: "Send To…",
             services: "Services",
             hide: concat!("Hide ", app_name!()),
             hide_others: "Hide Others",
@@ -235,6 +240,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
 
     let pseudonymise = MenuItem::with_id(app, PSEUDONYMISE_ID, l.pseudonymise, true, None::<&str>)?;
     let export = MenuItem::with_id(app, EXPORT_ID, l.export, true, Some("Shift+CmdOrCtrl+E"))?;
+    let send = MenuItem::with_id(app, SEND_ID, l.send, true, None::<&str>)?;
     let about = MenuItem::with_id(app, ABOUT_ID, l.about, true, None::<&str>)?;
 
     let edit = Submenu::with_items(
@@ -318,6 +324,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
             &PredefinedMenuItem::separator(app)?,
             &pseudonymise,
             &export,
+            &send,
         ],
     )?;
 
@@ -353,6 +360,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
             &PredefinedMenuItem::separator(app)?,
             &pseudonymise,
             &export,
+            &send,
             &PredefinedMenuItem::separator(app)?,
             &settings,
             &about,
@@ -442,7 +450,7 @@ mod tests {
         // An ellipsis signals that a further step follows (Dessau writing rule).
         for lang in [Lang::De, Lang::En] {
             let l = labels(lang);
-            for label in [l.settings, l.open, l.import_transcript, l.pseudonymise, l.export, l.retranscribe, l.insert_mark, l.add_note] {
+            for label in [l.settings, l.open, l.import_transcript, l.pseudonymise, l.export, l.send, l.retranscribe, l.insert_mark, l.add_note] {
                 assert!(label.ends_with('…'), "{label}");
                 // Narrow no-break space, never a plain one (#54).
                 assert!(!label.ends_with(" …"), "{label}");

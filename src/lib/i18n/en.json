@@ -782,5 +782,121 @@
     "added": "Note added.",
     "saved": "Note saved.",
     "deleted": "Note deleted."
+  },
+  "send": {
+    "title": "Send to",
+    "open": "Send to…",
+    "target": "Target",
+    "intro": "Wortlaut adds a new page to the database. Work notes never go along.",
+    "noTarget": "No target set up yet. Connect Notion in Settings, and Wortlaut creates a database for your transcripts.",
+    "openSettings": "Open Settings…",
+    "titleLabel": "Page title",
+    "uncertain": {
+      "label": "Uncertain words",
+      "highlight": "Highlight",
+      "plain": "Remove marking",
+      "hint": "Removing keeps the words and only drops the marking."
+    },
+    "notPseudonymized": "This transcript is not pseudonymised. Names go to {target} as they are.",
+    "send": "Send",
+    "cancel": "Cancel",
+    "stop": "Stop sending",
+    "sending": "Sending… {done} of {total}",
+    "done": "Page added in “{target}”.",
+    "openPage": "Open page",
+    "close": "Done",
+    "missingColumns": "The database no longer has these columns: {names}. They stay empty. Change the mapping in Settings.",
+    "names": {
+      "title": "Send transcript with real names?",
+      "message": "The transcript is not pseudonymised. Names and other details go to {target} as they are and stay there.",
+      "send": "Send anyway",
+      "cancel": "Don’t send"
+    },
+    "errors": {
+      "noToken": "No token is saved for this connection. Connect {target} again in Settings.",
+      "unauthorized": "{target} does not accept the token. Connect again in Settings with the integration’s token.",
+      "forbidden": {
+        "notion": "The integration may not add anything here. In Notion, give it the “Insert content” capability and access with edit rights.",
+        "confluence": "Your account may not add a page here. Choose another space or ask for permission."
+      },
+      "notFound": {
+        "notion": "Notion cannot find the database or page, or the integration has no access to it. Check the target in Settings.",
+        "confluence": "Confluence cannot find the space or the parent page. Choose them again."
+      },
+      "exists": "This space already has a page “{title}”. Change the title.",
+      "offline": "{target} cannot be reached. Check your internet connection and try again.",
+      "certificate": "This computer does not trust the server’s certificate. Ask your IT to set up the company certificate as trusted.",
+      "rateLimited": "{target} is not taking more requests right now. Try again in a minute.",
+      "tooLarge": "The transcript is too large for {target}.",
+      "cancelled": "Sending stopped. No page was added in {target}.",
+      "invalidAddress": "This address cannot be used. Enter it in full, starting with https://.",
+      "other": "{target} reports an error: {detail}"
+    },
+    "fields": {
+      "title": "Name",
+      "study": "Study",
+      "participant": "Participant ID",
+      "moderator": "Moderator",
+      "recorded": "Recording date",
+      "duration": "Duration (min)",
+      "language": "Language",
+      "speakers": "Speakers",
+      "pseudonymized": "Pseudonymised"
+    }
+  },
+  "connections": {
+    "title": "Connections",
+    "intro": "Send transcripts as pages to a Notion database. Each connection is one Notion workspace, for example one per client. Tokens are kept in the keychain, not in the settings.",
+    "none": "No connection yet.",
+    "add": "Connect Notion…",
+    "remove": "Remove connection",
+    "removed": "Connection “{name}” removed.",
+    "removeTitle": "Remove connection “{name}”?",
+    "removeMessage": "The token leaves the keychain and the targets of this connection leave Wortlaut. Nothing changes in Notion.",
+    "removeConfirm": "Remove",
+    "keep": "Keep",
+    "label": "Connection name",
+    "labelHint": "For example “Client 1”. Leave empty to use the workspace name.",
+    "checking": "Checking connection…",
+    "connected": "Connected to {workspace}.",
+    "cancel": "Cancel",
+    "notion": {
+      "title": "Notion",
+      "step1": "1. Create an integration",
+      "step1Text": "Open the integrations in Notion and create an internal integration for the workspace with “New integration”, for example “Wortlaut”. Copy its token under “Configuration”.",
+      "openIntegrations": "Open integrations in Notion",
+      "step2": "2. Paste the token",
+      "token": "Integration token",
+      "connect": "Connect"
+    },
+    "targets": {
+      "title": "Targets",
+      "none": "No target yet. Create a database, then you can send.",
+      "add": "Add target…",
+      "remove": "Remove target",
+      "removed": "Target “{name}” removed. The database stays in Notion.",
+      "label": "Target name",
+      "added": "Target “{name}” added.",
+      "create": "Create a new database",
+      "existing": "Choose an existing database",
+      "dbTitle": "Database title",
+      "dbTitleDefault": "Interviews",
+      "place": "Under the page",
+      "placeHint": "These are the pages shared with the integration. If one is missing, share it in Notion; the list reloads when you come back.",
+      "createButton": "Create database",
+      "creating": "Creating database…",
+      "database": "Database",
+      "choose": "Choose a database",
+      "noDatabases": "The integration cannot see any database. Share one in Notion (in the database, “•••” › “Connections”) or create a new one.",
+      "reload": "Reload",
+      "addButton": "Add",
+      "mapping": "Map columns",
+      "mappingHint": "The title always goes into the title column “{column}”. For the other details, choose a column of a fitting type.",
+      "notMapped": "Don’t include",
+      "noPages": "Notion only lets Wortlaut create a database under a page that is shared with the integration. An empty page is enough:",
+      "share1": "In Notion, open a page or create one, for example “Research”.",
+      "share2": "Click “•••” at the top right, then “Connections”, and choose the integration.",
+      "share3": "Back in Wortlaut, the page shows up here by itself."
+    }
   }
 }

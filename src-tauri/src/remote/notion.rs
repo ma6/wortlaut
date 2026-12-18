@@ -162,20 +162,18 @@ pub struct Created {
     pub url: String,
 }
 
-/// A new database for transcripts: under `parent` (a page id) or, without
-/// one, at the top of the workspace. `properties` is the column schema.
+/// A new database for transcripts under `parent`, a page shared with the
+/// integration (internal integrations may not create at the top of a
+/// workspace). `properties` is the column schema.
 pub async fn create_database(
     base: &str,
     token: &str,
-    parent: Option<&str>,
+    parent: &str,
     title: &str,
     properties: &Value,
     state: &RemoteState,
 ) -> Result<Created, RemoteError> {
-    let parent = match parent {
-        Some(id) => json!({"type": "page_id", "page_id": safe_id(id)?}),
-        None => json!({"type": "workspace", "workspace": true}),
-    };
+    let parent = json!({"type": "page_id", "page_id": safe_id(parent)?});
     let api = Notion { client: super::client()?, base, token, state };
     let body = json!({
         "parent": parent,
@@ -380,16 +378,15 @@ mod tests {
         .await;
         let state = RemoteState::default();
         let schema = json!({"Name": {"title": {}}, "Datum": {"date": {}}});
-        let created = create_database(&server.base, "t", None, "Interviews", &schema, &state).await.unwrap();
+        let created = create_database(&server.base, "t", "9f9f", "Interviews", &schema, &state).await.unwrap();
         assert_eq!(created, Created { id: "0a1b-2c".into(), url: "https://notion.so/db1".into() });
-        let under = create_database(&server.base, "t", Some("9f9f"), "Interviews", &schema, &state).await.unwrap();
-        assert_eq!(under.id, "3d4e");
+        let missing = create_database(&server.base, "t", "9f9f", "Interviews", &schema, &state).await.unwrap();
+        assert_eq!(missing.id, "3d4e");
         let seen = server.seen.lock().unwrap();
         let first: Value = serde_json::from_str(&seen[0].body).unwrap();
-        assert_eq!(first["parent"], json!({"type": "workspace", "workspace": true}));
+        assert_eq!(first["parent"], json!({"type": "page_id", "page_id": "9f9f"}));
         assert_eq!(first["initial_data_source"]["properties"], schema);
-        let second: Value = serde_json::from_str(&seen[1].body).unwrap();
-        assert_eq!(second["parent"]["page_id"], "9f9f");
+        assert_eq!(first["title"][0]["text"]["content"], "Interviews");
     }
 
     #[tokio::test]

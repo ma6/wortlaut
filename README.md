@@ -363,6 +363,42 @@ name starts each turn (`Name: …` in SRT, a voice tag in WebVTT). Wortlaut
 asks before it replaces a file. Marks like `[laughs]` stay in, notes are
 left out.
 
+## Sending to Notion
+
+**File → Send To…** (also under the **…** button in the editor) adds the
+open transcript as a new page to a Notion database. It is an explicit
+export, like Save As: Wortlaut only ever adds pages and never syncs them
+back.
+
+**Set up once** under **Settings → Connections**:
+
+1. Click **Connect Notion…**, then **Open integrations in Notion**. Create
+   an internal integration for the workspace (**New integration**) and copy
+   its token from **Configuration**.
+2. Paste the token and give the connection a name, for example “Client 1”
+   (or leave it empty to use the workspace name), then click **Connect**.
+   The token goes to your keychain, not into the settings.
+3. Add a target. The easiest way: **Create a new database**. Wortlaut
+   creates it with a column for every detail (study, participant ID,
+   moderator, recording date, duration in minutes, language, speakers,
+   pseudonymised) under a page you shared with the integration (on the page
+   in Notion: **•••** → **Connections**; an empty page is enough). Notion
+   does not let integrations create at the top of a workspace. Or **Choose an existing database** that is shared with
+   the integration and pick which detail goes into which column.
+
+You can connect several workspaces side by side, for example one per client,
+and add several databases to each. When sending, you choose the target
+(“Interviews · Client 1”); the last one is preselected.
+
+**What goes along:** the turns with names and timestamps, marks like
+`[laughs]` and pauses (in grey), and uncertain words, either highlighted or
+without their marking (you choose when sending). **Work notes never go
+along.** If the transcript is not pseudonymised, Wortlaut asks before it
+sends real names.
+
+Long interviews are sent in parts, with progress. If you stop or something
+fails halfway, the half-written page goes to Notion's trash.
+
 ## Listening to the recording
 
 Click a timestamp like `[00:12:34]` in the text to hear the recording from
@@ -511,6 +547,8 @@ before overwriting it.
 - For links, it also goes online to download yt-dlp from GitHub (checked
   against the release's checksums) and, through yt-dlp, the audio of the
   video you asked for.
+- Only when you send a transcript to Notion does it go to Notion's API,
+  with the token from your keychain. Nothing is sent in the background.
 - While you work, the converted audio and an interim copy of the transcript
   are kept in the app's cache. The audio is deleted when you open another
   recording, at the latest on the next start; the interim copy is deleted

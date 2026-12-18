@@ -176,8 +176,8 @@ Deshalb:
   Verbindung. Schlüsselbund-Konto pro Verbindung `notion:<id>`. Confluence
   (#76/#77) kommt in dasselbe Modell: Verbindung = Seite mit Zugang, Ziel = Space
   und Elternseite.
-- **Wortlaut legt die Datenbank an** (`POST /databases`): oben im Workspace,
-  falls Notion das internen Integrationen erlaubt, sonst unter einer
-  freigegebenen Seite; Titel wählbar, Spalten passend benannt, Zuordnung steht
+- **Wortlaut legt die Datenbank an** (`POST /databases`) unter einer
+  freigegebenen Seite (oben im Workspace lehnt Notion interne Integrationen
+  ab, im Live-Test bestätigt); Titel wählbar, Spalten passend benannt, Zuordnung steht
   sofort. Eine bestehende Datenbank wählen bleibt möglich.
 - **Ein Menüpunkt** „Datei → Senden an …“, das Ziel wählt man im Dialog.

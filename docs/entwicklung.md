@@ -622,8 +622,10 @@ Plan: [plaene/exporte.md](plaene/exporte.md).
 
 - **Schlüsselbund:** `src-tauri/src/secrets.rs` (Crate `keyring`) legt die
   Tokens im Schlüsselbund ab (Windows: Anmeldeinformationsverwaltung, Linux:
-  Secret Service), Dienst `com.martin-gude.wortlaut`, Konten `notion` und
-  `confluence`. Befehle `secret_set` (leer = entfernen), `secret_exists`,
+  Secret Service), Dienst `com.martin-gude.wortlaut`, ein Konto pro
+  Verbindung: `notion:<id>` bzw. `confluence:<id>` (Id aus `[a-z0-9-]`,
+  höchstens 40 Zeichen), damit mehrere Notion-Workspaces nebeneinander gehen.
+  Befehle `secret_set` (leer = entfernen), `secret_exists`,
   `secret_delete`; das Frontend liest einen Token nie zurück. Test gegen den
   echten Schlüsselbund: `cargo test -- --ignored keeps_a_token`.
 - **Teile:** `src/lib/export/remote/parts.ts` (rein) macht aus dem Body
@@ -643,15 +645,61 @@ Plan: [plaene/exporte.md](plaene/exporte.md).
   `certificate`, `rateLimited`, `tooLarge`, `cancelled`, `other`.
   Fortschritt über `remote://progress` (`{done, total}`). Tests laufen gegen
   einen kleinen Server im Test (`remote::testserver`).
-- **Notion** (`remote/notion.rs`, Header `Notion-Version: 2026-12-01`):
+- **Notion** (`remote/notion.rs`, Header `Notion-Version: 2026-12-01`). Jeder
+  Befehl bekommt die Verbindung (`connection`) und liest deren Token selbst:
   `notion_check` (`/users/me`), `notion_databases` (`/search` nach
-  `data_source`), `notion_columns` (`/data_sources/{id}`), `notion_send`:
+  `data_source`), `notion_pages` (`/search` nach `page`, ohne Zeilen von
+  Datenbanken), `notion_columns` (`/data_sources/{id}`),
+  `notion_create_database` (`POST /databases` unter einer freigegebenen Seite,
+  Eltern `page_id`; oben im Workspace lehnt Notion interne Integrationen ab;
+  Spalten aus dem Frontend, gibt `data_sources[0].id` zurück), `notion_send`:
   `POST /pages` mit Eltern `data_source_id`, Spalten und dem ersten Teil als
   `markdown` (`markdown_version: "v2"`), dann jeder weitere Teil per
   `PATCH /pages/{id}/markdown` (`insert_content` am Ende). Schlägt ein Teil
   fehl oder wird abgebrochen, kommt die halbe Seite in den Papierkorb
   (`in_trash`). Test mit echtem Token:
-  `TT_NOTION_TOKEN=… cargo test -- --ignored notion_live --nocapture`.
+  Test gegen das echte Notion mit dem Token, das in der App gespeichert ist
+  (Schlüsselbund; macOS fragt einmal nach Zugriff), legt die Seite
+  „Wortlaut-Test“ an: `TT_NOTION_ACCOUNT=notion:<id> cargo test -- --ignored notion_live --nocapture`
+  (`TT_NOTION_DS=<id>` wählt die Datenbank).
+- **Notion-Seite** (`src/lib/export/remote/notion.ts`, rein):
+  `toNotionMarkdown` schreibt den Kopf als `**Name** \[00:12:34\]`,
+  Unsicheres als `<span color="yellow_bg">` oder ohne Markierung (Einstellung
+  `remoteUncertain`), Marken und Pausen grau, alles andere maskiert
+  (`escapeText`, Zeilenanfang `-`, `1.`, `>`). Absätze über 1800 Zeichen
+  werden geteilt (Notion: 2000 pro Text), höchstens 80 Beiträge bzw.
+  60 000 Zeichen pro Aufruf. `notionProperties` füllt die Titelspalte und
+  die zugeordneten Spalten nach ihrer Art (`title`, `rich_text`, `select`,
+  `multi_select`, `date`, `number`, `checkbox`; `columnsFor`), Kommas fallen
+  in Auswahl-Optionen weg. `suggestMapping` schlägt Spalten nach deutschen
+  und englischen Namen vor.
+- **Verbindungen und Ziele** (`src/lib/export/remote/targets.ts`, rein): eine
+  Verbindung ist eine Notion-Instanz (`settings.connections`, `{id, kind,
+  label}`, Token unter `notion:<id>`), beliebig viele nebeneinander („Kunde
+  1“, „Kunde 2“). Ein Ziel ist eine Datenbank darin (`settings.targets`,
+  `{id, connection, label, dataSource, mapping}`), `settings.lastTarget` ist
+  im Dialog vorausgewählt. `removeConnection` nimmt die Ziele mit.
+- **Einstellungen › Verbindungen** (`ConnectionsSection.svelte`): „Notion
+  verbinden …“ in zwei Schritten (Integration anlegen mit Knopf zu
+  `NOTION_INTEGRATIONS_URL`, Token einfügen); `notion_check` prüft sofort,
+  ein abgelehntes Token kommt wieder aus dem Schlüsselbund. Ohne Namen
+  heißt die Verbindung wie der Workspace. `NotionConnection.svelte` je
+  Verbindung: Name, Entfernen (fragt, löscht Token und Ziele), Ziele mit
+  Name und Zuordnung (`<details>`, Spalten erst beim Aufklappen), „Ziel
+  hinzufügen …“: **neue Datenbank** (`databaseSchema`: eine Spalte passender
+  Art pro Angabe, Namen aus `send.fields.*` in der Oberflächensprache,
+  Zuordnung steht damit sofort; unter einer freigegebenen Seite, ohne Seite
+  eine Anleitung zum Freigeben, die Liste lädt beim Zurückkehren ins
+  Fenster neu)
+  oder **bestehende Datenbank** (`suggestMapping`).
+- **Senden** (`SendDialog.svelte`, `send.svelte.ts`): „Datei → Senden an …“
+  (`send` → `menu://send`) und „…“ im Editor. Der Dialog wählt das Ziel
+  (`targetName`: „Interviews · Kunde 1“); ohne Ziel führt er in die
+  Einstellungen. Ist das Transkript nicht pseudonymisiert, steht ein Hinweis
+  mit „Pseudonymisierte Fassung …“ im Dialog, und vor dem Senden fragt
+  `confirmNames`. Spalten werden vor jedem Senden frisch geladen; fehlende
+  nennt der Dialog. `errorText` macht aus jedem `RemoteError` einen Satz mit
+  dem nächsten Schritt; Escape bricht ein laufendes Senden ab.
 
 ## Stapel (#16)
 

@@ -535,18 +535,18 @@ async fn notion_columns(
     remote::notion::columns(remote::notion::API, &notion_token(&connection)?, &id, &state).await
 }
 
-/// A database for transcripts, under a page or at the top of the workspace.
+/// A database for transcripts under a page shared with the integration.
 #[tauri::command]
 async fn notion_create_database(
     state: tauri::State<'_, remote::RemoteState>,
     connection: String,
-    parent: Option<String>,
+    parent: String,
     title: String,
     properties: serde_json::Value,
 ) -> Result<remote::notion::Created, remote::RemoteError> {
     state.reset();
     let token = notion_token(&connection)?;
-    remote::notion::create_database(remote::notion::API, &token, parent.as_deref(), &title, &properties, &state).await
+    remote::notion::create_database(remote::notion::API, &token, &parent, &title, &properties, &state).await
 }
 
 /// Creates a page in a Notion database. Emits `remote://progress`.
@@ -656,8 +656,8 @@ pub fn run() {
                 let _ = app.emit_to("main", "menu://pseudonymise", ());
             } else if event.id() == menu::EXPORT_ID {
                 let _ = app.emit_to("main", "menu://export", ());
-            } else if let Some(target) = event.id().as_ref().strip_prefix("send:") {
-                let _ = app.emit_to("main", "menu://send", target);
+            } else if event.id() == menu::SEND_ID {
+                let _ = app.emit_to("main", "menu://send", ());
             }
         })
         .invoke_handler(tauri::generate_handler![

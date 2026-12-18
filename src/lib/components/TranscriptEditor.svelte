@@ -19,6 +19,7 @@
   import SourceEditor from "./SourceEditor.svelte";
   import PlayerBar from "./PlayerBar.svelte";
   import ExportDialog from "./ExportDialog.svelte";
+  import SendDialog from "./SendDialog.svelte";
   import { player } from "$lib/playback/player.svelte";
   import { importer } from "$lib/import/importer.svelte";
   import InterviewForm from "./InterviewForm.svelte";
@@ -148,6 +149,7 @@
     const items = [
       ...(retranscribable ? [{ id: "retranscribe", text: t("retranscribe.open"), action: openRetranscribe }] : []),
       { id: "pseudonymise", text: t("pseudonym.open"), action: onpseudonymise },
+      { id: "send", text: t("send.open"), action: openSend },
       { id: "reveal", text: revealLabel, action: () => void revealItemInDir(session.path) },
     ];
     const menu = await Menu.new({ items });
@@ -244,6 +246,13 @@
   /** File › Export… (#15). */
   export function openExport() {
     exportDialog?.open();
+  }
+
+  let sendDialog: SendDialog | undefined = $state();
+
+  /** File › Send To… (#75). */
+  export function openSend(): void {
+    sendDialog?.open();
   }
 
   // Playback of the recording (#25): the player follows the open transcript.
@@ -540,6 +549,7 @@
   {/if}
   <PlayerBar />
   <ExportDialog bind:this={exportDialog} {session} />
+  <SendDialog bind:this={sendDialog} {session} {onpseudonymise} />
   <NoteDialog bind:this={noteDialog} onsave={saveNote} />
   <RetranscribeDialog
     bind:this={retranscribe}

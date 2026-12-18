@@ -782,5 +782,121 @@
     "added": "Notiz hinzugefügt.",
     "saved": "Notiz gesichert.",
     "deleted": "Notiz gelöscht."
+  },
+  "send": {
+    "title": "Senden an",
+    "open": "Senden an …",
+    "target": "Ziel",
+    "intro": "Wortlaut legt in der Datenbank eine neue Seite an. Arbeitsnotizen gehen nie mit.",
+    "noTarget": "Noch kein Ziel eingerichtet. Verbinde in den Einstellungen Notion, dann legt Wortlaut eine Datenbank für die Transkripte an.",
+    "openSettings": "Einstellungen öffnen …",
+    "titleLabel": "Titel der Seite",
+    "uncertain": {
+      "label": "Unsichere Stellen",
+      "highlight": "Hervorheben",
+      "plain": "Markierung entfernen",
+      "hint": "Beim Entfernen bleiben die Wörter stehen, nur die Markierung fällt weg."
+    },
+    "notPseudonymized": "Dieses Transkript ist nicht pseudonymisiert. Namen gehen so an {target}.",
+    "send": "Senden",
+    "cancel": "Abbrechen",
+    "stop": "Senden abbrechen",
+    "sending": "Wird gesendet … {done} von {total}",
+    "done": "Seite angelegt in „{target}“.",
+    "openPage": "Seite öffnen",
+    "close": "Fertig",
+    "missingColumns": "Diese Spalten gibt es in der Datenbank nicht mehr: {names}. Sie bleiben leer. Ändere die Zuordnung in den Einstellungen.",
+    "names": {
+      "title": "Transkript mit Klarnamen senden?",
+      "message": "Das Transkript ist nicht pseudonymisiert. Namen und andere Angaben gehen so an {target} und liegen dann dort.",
+      "send": "Trotzdem senden",
+      "cancel": "Nicht senden"
+    },
+    "errors": {
+      "noToken": "Für diese Verbindung ist kein Token gespeichert. Verbinde {target} in den Einstellungen neu.",
+      "unauthorized": "{target} nimmt das Token nicht an. Verbinde in den Einstellungen neu, mit dem Token der Integration.",
+      "forbidden": {
+        "notion": "Die Integration darf hier nichts anlegen. Gib ihr in Notion die Fähigkeit „Inhalte einfügen“ und Zugriff mit Bearbeitungsrechten.",
+        "confluence": "Dein Konto darf hier keine Seite anlegen. Wähle einen anderen Space oder frag nach Rechten."
+      },
+      "notFound": {
+        "notion": "Notion findet die Datenbank oder Seite nicht, oder die Integration hat keinen Zugriff darauf. Prüfe das Ziel in den Einstellungen.",
+        "confluence": "Confluence findet den Space oder die Elternseite nicht. Wähle sie neu."
+      },
+      "exists": "Eine Seite „{title}“ gibt es in diesem Space schon. Ändere den Titel.",
+      "offline": "{target} ist nicht erreichbar. Prüfe die Internetverbindung und versuche es noch einmal.",
+      "certificate": "Das Zertifikat des Servers ist auf diesem Computer nicht vertrauenswürdig. Bitte deine IT, das Firmenzertifikat als vertrauenswürdig einzurichten.",
+      "rateLimited": "{target} nimmt gerade keine weiteren Anfragen an. Versuche es in einer Minute noch einmal.",
+      "tooLarge": "Das Transkript ist für {target} zu groß.",
+      "cancelled": "Senden abgebrochen. In {target} ist keine Seite angelegt.",
+      "invalidAddress": "Die Adresse lässt sich nicht verwenden. Gib sie vollständig mit https:// an.",
+      "other": "{target} meldet einen Fehler: {detail}"
+    },
+    "fields": {
+      "title": "Name",
+      "study": "Studie",
+      "participant": "ID der teilnehmenden Person",
+      "moderator": "Moderation",
+      "recorded": "Aufnahmedatum",
+      "duration": "Dauer (Min.)",
+      "language": "Sprache",
+      "speakers": "Sprechende",
+      "pseudonymized": "Pseudonymisiert"
+    }
+  },
+  "connections": {
+    "title": "Verbindungen",
+    "intro": "Transkripte als Seite in eine Notion-Datenbank senden. Jede Verbindung ist ein Notion-Workspace, etwa einer pro Kunde. Tokens liegen im Schlüsselbund, nicht in den Einstellungen.",
+    "none": "Noch keine Verbindung.",
+    "add": "Notion verbinden …",
+    "remove": "Verbindung entfernen",
+    "removed": "Verbindung „{name}“ entfernt.",
+    "removeTitle": "Verbindung „{name}“ entfernen?",
+    "removeMessage": "Das Token kommt aus dem Schlüsselbund, die Ziele dieser Verbindung aus Wortlaut. In Notion bleibt alles, wie es ist.",
+    "removeConfirm": "Entfernen",
+    "keep": "Behalten",
+    "label": "Name der Verbindung",
+    "labelHint": "Zum Beispiel „Kunde 1“. Leer lassen übernimmt den Namen des Workspace.",
+    "checking": "Verbindung wird geprüft …",
+    "connected": "Verbunden mit {workspace}.",
+    "cancel": "Abbrechen",
+    "notion": {
+      "title": "Notion",
+      "step1": "1. Integration anlegen",
+      "step1Text": "Öffne die Integrationen in Notion und leg mit „Neue Integration“ eine interne Integration für den Workspace an, z. B. „Wortlaut“. Kopiere ihr Token unter „Konfiguration“.",
+      "openIntegrations": "Integrationen in Notion öffnen",
+      "step2": "2. Token einfügen",
+      "token": "Token der Integration",
+      "connect": "Verbinden"
+    },
+    "targets": {
+      "title": "Ziele",
+      "none": "Noch kein Ziel. Leg eine Datenbank an, dann kannst du senden.",
+      "add": "Ziel hinzufügen …",
+      "remove": "Ziel entfernen",
+      "removed": "Ziel „{name}“ entfernt. Die Datenbank in Notion bleibt.",
+      "label": "Name des Ziels",
+      "added": "Ziel „{name}“ hinzugefügt.",
+      "create": "Neue Datenbank anlegen",
+      "existing": "Bestehende Datenbank wählen",
+      "dbTitle": "Titel der Datenbank",
+      "dbTitleDefault": "Interviews",
+      "place": "Unter der Seite",
+      "placeHint": "Hier stehen die Seiten, die für die Integration freigegeben sind. Fehlt eine, gib sie in Notion frei; die Liste lädt neu, sobald du zurück bist.",
+      "createButton": "Datenbank anlegen",
+      "creating": "Datenbank wird angelegt …",
+      "database": "Datenbank",
+      "choose": "Datenbank wählen",
+      "noDatabases": "Die Integration sieht keine Datenbank. Gib eine in Notion frei (in der Datenbank „•••“ › „Verbindungen“) oder leg eine neue an.",
+      "reload": "Neu laden",
+      "addButton": "Hinzufügen",
+      "mapping": "Spalten zuordnen",
+      "mappingHint": "Der Titel geht immer in die Titelspalte „{column}“. Für die anderen Angaben wählst du eine Spalte passender Art.",
+      "notMapped": "Nicht übernehmen",
+      "noPages": "Notion lässt Wortlaut eine Datenbank nur unter einer Seite anlegen, die für die Integration freigegeben ist. Eine leere Seite reicht:",
+      "share1": "In Notion eine Seite öffnen oder neu anlegen, z. B. „Research“.",
+      "share2": "Oben rechts auf „•••“ klicken, dann „Verbindungen“ und die Integration wählen.",
+      "share3": "Zurück zu Wortlaut: Die Seite erscheint hier von selbst."
+    }
   }
 }
