@@ -5,7 +5,7 @@
   import { connections } from "$lib/export/remote/connections.svelte";
   import { serviceName } from "$lib/export/remote/send.svelte";
   import { isConfluenceTarget, type Connection, type Target } from "$lib/export/remote/targets";
-  import PageHeader from "./PageHeader.svelte";
+  import PageHeader from "../settings/PageHeader.svelte";
   import { statusText } from "./status";
 
   let {

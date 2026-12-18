@@ -3,7 +3,7 @@
   import { announce } from "$lib/announcer.svelte";
   import { t } from "$lib/i18n/index.svelte";
   import type { Connection, Target } from "$lib/export/remote/targets";
-  import PageHeader from "./PageHeader.svelte";
+  import PageHeader from "../settings/PageHeader.svelte";
   import ConfluenceTargetForm from "./ConfluenceTargetForm.svelte";
   import TargetForm from "./TargetForm.svelte";
 

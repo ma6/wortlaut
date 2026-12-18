@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Head of a subpage in Settings › Connections (#79), as in the macOS
+  // Head of a subpage in the settings (#79, #80), as in the macOS
   // System Settings: "‹ Back" and the title. The title takes the focus, so
   // keyboard and VoiceOver users land on the new page.
   import { onMount, type Snippet } from "svelte";

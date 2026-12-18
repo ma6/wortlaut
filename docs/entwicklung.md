@@ -718,8 +718,10 @@ Plan: [plaene/exporte.md](plaene/exporte.md).
   macOS-Systemeinstellungen: `ConnectionsSection.svelte` zeigt gruppierte
   Zeilen (Name, „Notion · Status“, „›“); ein Klick öffnet die Unterseite an
   derselben Stelle (Zustand `view`, kein Dialog, kein neues Fenster), oben
-  „‹ Zurück“ (`connections/PageHeader.svelte`, setzt den Fokus auf den
-  Titel), Escape geht eine Seite zurück. Vorwärts gleitet die Seite von
+  „‹ Zurück“ (`settings/PageHeader.svelte`, setzt den Fokus auf den
+  Titel), Escape geht eine Seite zurück. Bewegung, Escape und die Zeilen-Stile
+  (`.rows`, `.row`, `.row--link`, `.row__meta`, `.chevron`) liegen in
+  `settings/DrillDown.svelte`, das auch die Profile (#80) nutzen. Vorwärts gleitet die Seite von
   rechts herein, zurück von links, beim Öffnen des Bereichs gar nicht (`--duration-page`, 320 ms, bei „Bewegung
   reduzieren“ 0). Unterseiten: `ConnectionPage`
   (Name, Ziele als Zeilen, Token ersetzen: das neue Token wird erst unter

@@ -8,7 +8,7 @@
   import { ATLASSIAN_API_TOKENS_URL, confluenceTokensUrl, NOTION_INTEGRATIONS_URL } from "$lib/links";
   import { connections } from "$lib/export/remote/connections.svelte";
   import { flavorOf, normalizeUrl, type Connection, type ConnectionKind } from "$lib/export/remote/targets";
-  import PageHeader from "./PageHeader.svelte";
+  import PageHeader from "../settings/PageHeader.svelte";
 
   let { onback, onconnected }: { onback: () => void; onconnected: (c: Connection) => void } = $props();
 

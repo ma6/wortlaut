@@ -7,7 +7,7 @@
   import { connections } from "$lib/export/remote/connections.svelte";
   import { columnsFor, MAPPED_KEYS, type Column, type MappedKey } from "$lib/export/remote/notion";
   import { isConfluenceTarget, type Connection, type NotionTarget, type Target } from "$lib/export/remote/targets";
-  import PageHeader from "./PageHeader.svelte";
+  import PageHeader from "../settings/PageHeader.svelte";
 
   let { target, connection, onback }: { target: Target; connection: Connection; onback: () => void } = $props();
 
