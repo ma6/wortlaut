@@ -381,7 +381,7 @@ back.
 3. Add a target. The easiest way: **Create a new database**. Wortlaut
    creates it with a column for every detail (study, participant ID,
    moderator, recording date, duration in minutes, language, speakers,
-   pseudonymised) under a page you shared with the integration (on the page
+   pseudonymised) as a table on a page you shared with the integration (on the page
    in Notion: **•••** → **Connections**; an empty page is enough). Notion
    does not let integrations create at the top of a workspace. Or **Choose an existing database** that is shared with
    the integration and pick which detail goes into which column.

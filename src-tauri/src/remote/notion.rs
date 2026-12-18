@@ -178,6 +178,8 @@ pub async fn create_database(
     let body = json!({
         "parent": parent,
         "title": [{"type": "text", "text": {"content": title}}],
+        // Shown on the page itself as a table, not as a link to a subpage.
+        "is_inline": true,
         "initial_data_source": {"properties": properties},
     });
     let db = api.call(reqwest::Method::POST, "/databases", Some(&body)).await?;
@@ -387,6 +389,7 @@ mod tests {
         assert_eq!(first["parent"], json!({"type": "page_id", "page_id": "9f9f"}));
         assert_eq!(first["initial_data_source"]["properties"], schema);
         assert_eq!(first["title"][0]["text"]["content"], "Interviews");
+        assert_eq!(first["is_inline"], true);
     }
 
     #[tokio::test]

@@ -651,7 +651,8 @@ Plan: [plaene/exporte.md](plaene/exporte.md).
   `data_source`), `notion_pages` (`/search` nach `page`, ohne Zeilen von
   Datenbanken), `notion_columns` (`/data_sources/{id}`),
   `notion_create_database` (`POST /databases` unter einer freigegebenen Seite,
-  Eltern `page_id`; oben im Workspace lehnt Notion interne Integrationen ab;
+  Eltern `page_id`, `is_inline`, damit sie auf der Seite als Tabelle steht;
+  oben im Workspace lehnt Notion interne Integrationen ab;
   Spalten aus dem Frontend, gibt `data_sources[0].id` zurück), `notion_send`:
   `POST /pages` mit Eltern `data_source_id`, Spalten und dem ersten Teil als
   `markdown` (`markdown_version: "v2"`), dann jeder weitere Teil per
