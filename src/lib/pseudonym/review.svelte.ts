@@ -184,20 +184,23 @@ export class Review {
     return this.occurrences.filter((o) => this.isTaken(o)).length;
   }
 
-  /** Asks where and writes the copy. The transcript itself stays as it is. */
-  async save(): Promise<void> {
-    if (this.saving) return;
+  /**
+   * Asks where and writes the copy. The transcript itself stays as it is.
+   * The path of the copy, or null if cancelled or failed.
+   */
+  async save(): Promise<string | null> {
+    if (this.saving) return null;
     this.error = null;
     const chosen = await saveDialog({
       defaultPath: pseudonymPath(this.session.path),
       filters: [{ name: t("export.filterName"), extensions: ["md"] }],
     });
-    if (!chosen) return;
+    if (!chosen) return null;
     const path = chosen.toLowerCase().endsWith(".md") ? chosen : `${chosen}.md`;
     if (path === this.session.path) {
       this.error = t("pseudonym.sameFile");
       announce(this.error);
-      return;
+      return null;
     }
     this.saving = true;
     try {
@@ -209,10 +212,11 @@ export class Review {
       });
       await invoke("write_transcript", { path, content, expectedHash: null });
       this.savedPath = path;
-      announce(t("pseudonym.saved", { name: path.split(/[\\/]/).pop() ?? path }));
+      return path;
     } catch (e) {
       this.error = t("pseudonym.failed", { detail: String((e as { detail?: unknown })?.detail ?? e) });
       announce(this.error);
+      return null;
     } finally {
       this.saving = false;
     }

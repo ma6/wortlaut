@@ -413,7 +413,8 @@
     },
     "titleWithoutId": "Interview",
     "open": "Pseudonymised version…",
-    "noTranscript": "Open a transcript first. The pseudonymised version is made from a saved transcript."
+    "noTranscript": "Open a transcript first. The pseudonymised version is made from a saved transcript.",
+    "opened": "Opened the pseudonymised version: {name}"
   },
   "export": {
     "save": "Save transcript…",

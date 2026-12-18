@@ -476,8 +476,9 @@ opens right after the first save.
   You can change those placeholders and add terms of your own, for example
   `Acme` → `[Company]`. Your terms are kept in the transcript's front matter
   (`pseudonyms:`) for next time.
-- Wortlaut saves a **copy** (`…-pseudonym.md`). Your transcript keeps the
-  names. The copy has no `source` file name, a neutral title if the old
+- Wortlaut saves a **copy** (`…-pseudonym.md`) and opens it in the editor,
+  so you can read it before you pass it on. Your transcript keeps the
+  names and stays in the sidebar. The copy has no `source` file name, a neutral title if the old
   one had names in it, and `pseudonymized: true`. For a video from a link,
   `source_title` and `source_channel` go as well, and the title becomes
   neutral. It has no playback (see

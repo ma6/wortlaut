@@ -466,7 +466,10 @@ gelesen; nur eigene Begriffe werden dort unter `pseudonyms:` gespeichert.
   läuft danach im Hintergrund und ergänzt sie. Ausgelassene Stellen und
   geänderte Platzhalter bleiben dabei erhalten. Gespeichert wird mit
   `write_transcript` ohne Prüfsumme in eine eigene Datei, nie über das
-  Transkript.
+  Transkript. Danach öffnet `+page.svelte` die Kopie (`openCopy` →
+  `openTranscript`, #81): das Original wird geschrieben und geschlossen,
+  die Kopie steht in der Seitenleiste. Geht das Öffnen schief, bleibt die
+  Liste mit „Im Finder zeigen“.
 - Der Editor bewahrt `[Firma]` und andere Anmerkungen in Klammern als
   eigenen Knoten (`note` in `syntax.ts`), damit remark sie nicht maskiert.
 

@@ -14,9 +14,16 @@
   interface Props {
     review: Review;
     onclose: () => void;
+    /** The copy is written (#81): the page opens it in the editor. */
+    onsaved: (path: string) => void;
   }
 
-  let { review, onclose }: Props = $props();
+  let { review, onclose, onsaved }: Props = $props();
+
+  async function save(): Promise<void> {
+    const path = await review.save();
+    if (path) onsaved(path);
+  }
 
   let newTerm = $state("");
   let newPlaceholder = $state("");
@@ -173,7 +180,7 @@
   {/if}
 
   <footer class="actions">
-    <button class="button button--primary" type="button" disabled={review.saving} onclick={() => review.save()}>
+    <button class="button button--primary" type="button" disabled={review.saving} onclick={() => void save()}>
       {t("pseudonym.save", { count: formatNumber(review.takenCount, i18n.locale) })}
     </button>
     {#if review.savedPath}

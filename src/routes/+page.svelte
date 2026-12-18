@@ -199,6 +199,13 @@
     if (old && old.path !== next.path) void old.close();
   }
 
+  /** The pseudonymised copy right after saving it (#81), to read it before passing it on. */
+  async function openCopy(path: string) {
+    const name = path.split(/[\\/]/).pop() ?? path;
+    await openTranscript(path);
+    announce(session?.path === path ? t("pseudonym.opened", { name }) : t("pseudonym.saved", { name }));
+  }
+
   /** Takes a transcript off the sidebar (#49); an open one is saved and closed. */
   async function removeFromList(path: string) {
     if (session?.path === path) {
@@ -371,7 +378,7 @@
       {/if}
       {#if review && view === "review"}
         <div class="scroll">
-          <PseudonymReview {review} onclose={closeReview} />
+          <PseudonymReview {review} onclose={closeReview} onsaved={(path) => void openCopy(path)} />
         </div>
       {/if}
     {/if}

@@ -413,7 +413,8 @@
     },
     "titleWithoutId": "Interview",
     "open": "Pseudonymisierte Fassung …",
-    "noTranscript": "Öffne zuerst ein Transkript. Die pseudonymisierte Fassung entsteht aus einem gespeicherten Transkript."
+    "noTranscript": "Öffne zuerst ein Transkript. Die pseudonymisierte Fassung entsteht aus einem gespeicherten Transkript.",
+    "opened": "Pseudonymisierte Fassung geöffnet: {name}"
   },
   "export": {
     "save": "Transkript speichern …",
