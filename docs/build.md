@@ -71,10 +71,20 @@ Ohne Apple-Developer-Account signiert Tauri ad hoc
 Silicon muss jede App signiert sein, ad hoc reicht zum Starten. Notarisiert
 ist die App damit nicht.
 
+Tauri signiert zusätzlich mit Hardened Runtime. Deren Library Validation
+lädt nur Bibliotheken mit derselben Team-ID wie die App, und ad hoc gibt es
+keine. Ohne Ausnahme scheitert deshalb `Frameworks/libonnxruntime.dylib`
+(Namenserkennung) mit „different Team IDs“ (#84). In der Entwicklung fällt
+das nicht auf. `src-tauri/Entitlements.plist` setzt deshalb
+`com.apple.security.cs.disable-library-validation`
+(`bundle.macOS.entitlements`), `scripts/release.sh` bricht ohne das
+Entitlement ab.
+
 Prüfen:
 
 ```sh
 codesign --verify --deep --strict --verbose=2 src-tauri/target/release/bundle/macos/Wortlaut.app
+codesign -d --entitlements - src-tauri/target/release/bundle/macos/Wortlaut.app
 ```
 
 ## Erster Start auf einem anderen Mac

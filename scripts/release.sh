@@ -68,6 +68,8 @@ TAURI_SIGNING_PRIVATE_KEY="$signing_key" TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$si
 rm -rf "$keys"
 unset signing_key signing_password
 codesign --verify --deep --strict "$app"
+codesign -d --entitlements - "$app" 2>/dev/null | grep -q disable-library-validation ||
+  fail "Entitlement disable-library-validation fehlt, ONNX Runtime ließe sich nicht laden (#84)."
 [[ -f "$dmg" ]] || fail "Keine .dmg: $dmg"
 [[ -f "$archive" && -f "$archive.sig" ]] || fail "Kein signiertes Update-Archiv: $archive"
 sha="$(shasum -a 256 "$dmg" | cut -d ' ' -f 1)"
