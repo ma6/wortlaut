@@ -6,6 +6,7 @@ mod migrate;
 mod textimport;
 mod models;
 mod names;
+mod opened;
 mod profiles;
 mod remote;
 mod secrets;
@@ -649,6 +650,27 @@ fn supported_extensions() -> Vec<&'static str> {
     audio::SUPPORTED_EXTENSIONS.to_vec()
 }
 
+/// The main window, from the config (#50) with the macOS sidebar material.
+/// Also used again when a file arrives after it was closed (#83).
+pub(crate) fn create_main_window(app: &AppHandle) -> tauri::Result<tauri::WebviewWindow> {
+    let config = app
+        .config()
+        .app
+        .windows
+        .iter()
+        .find(|w| w.label == "main")
+        .expect("tauri.conf.json declares the main window")
+        .clone();
+    let window = WebviewWindowBuilder::from_config(app, &config)?.build()?;
+    #[cfg(target_os = "macos")]
+    {
+        use window_vibrancy::{NSVisualEffectMaterial, apply_vibrancy};
+        apply_vibrancy(&window, NSVisualEffectMaterial::Sidebar, None, None)
+            .expect("vibrancy is supported on every macOS version Tauri runs on");
+    }
+    Ok(window)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -667,14 +689,18 @@ pub fn run() {
         .manage(names::NamesState::default())
         .manage(ytdlp::LinkState::default())
         .manage(remote::RemoteState::default())
+        .manage(opened::OpenedFiles::default())
         .setup(|app| {
             // Folders of the old identifier move first (#50), so the main
             // window, created here and not from the config, reads the moved
             // settings.
             migrate::run(app.handle());
-            if let Some(config) = app.config().app.windows.iter().find(|w| w.label == "main") {
-                WebviewWindowBuilder::from_config(app.handle(), config)?.build()?;
-            }
+            create_main_window(app.handle())?;
+            // Files sent during launch wait for this window (#83); Windows
+            // and Linux pass them from the file manager as arguments.
+            let opened = app.state::<opened::OpenedFiles>();
+            opened.started();
+            opened::open(app.handle(), opened::paths_from_args(std::env::args().skip(1)));
 
             // whisper.cpp logs a lot to stderr; keep it quiet.
             whisper_rs::install_logging_hooks();
@@ -685,13 +711,6 @@ pub fn run() {
             // The menu, like the UI, follows the system language (#30).
             let lang = sys_locale_lang();
             app.set_menu(menu::build(app.handle(), menu::Lang::parse(&lang))?)?;
-
-            #[cfg(target_os = "macos")]
-            if let Some(window) = app.get_webview_window("main") {
-                use window_vibrancy::{NSVisualEffectMaterial, apply_vibrancy};
-                apply_vibrancy(&window, NSVisualEffectMaterial::Sidebar, None, None)
-                    .expect("vibrancy is supported on every macOS version Tauri runs on");
-            }
             Ok(())
         })
         .on_menu_event(|app, event| {
@@ -795,10 +814,20 @@ pub fn run() {
             confluence_spaces,
             confluence_pages,
             confluence_send,
-            cancel_remote
+            cancel_remote,
+            opened::take_opened_files
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application")
+        .run(|app, event| {
+            // Finder "Open With", a double click and the Dock icon (#83).
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Opened { urls } = event {
+                opened::open(app, opened::paths_of(&urls));
+            }
+            #[cfg(not(target_os = "macos"))]
+            let _ = (app, event);
+        });
 }
 
 fn sys_locale_lang() -> String {

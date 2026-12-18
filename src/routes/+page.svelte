@@ -72,9 +72,34 @@
       listen(UPDATE_INSTALL, () => void installFromSettings()),
       modelStore.init(),
       batch.init(),
+      listenForOpenedFiles(),
     ];
     return () => cleanups.forEach((c) => void c.then((stop) => stop()));
   });
+
+  /**
+   * Files from Finder "Open With", a double click or the Dock icon (#83).
+   * Listens first, then takes what arrived before the window was ready.
+   */
+  async function listenForOpenedFiles(): Promise<() => void> {
+    const stop = await listen<string[]>("app://open-files", (event) => void openFromSystem(event.payload));
+    const waiting = await invoke<string[]>("take_opened_files");
+    if (waiting.length > 0) void openFromSystem(waiting);
+    return stop;
+  }
+
+  /** As dropping on the window: while an import runs, only a transcript gets through. */
+  async function openFromSystem(paths: string[]) {
+    const p = importer.phase.name;
+    const busy = p === "downloading" || p === "probing" || p === "converting" || p === "transcribing";
+    const transcript = paths.length === 1 && extensionOf(paths[0]) === "md";
+    if (busy && !transcript) {
+      view = "import";
+      announce(t("retranscribe.busy"));
+      return;
+    }
+    await openPaths(paths);
+  }
 
   /** "Install" in the settings (#69): question and progress show here. */
   async function installFromSettings(): Promise<void> {

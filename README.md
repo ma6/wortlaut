@@ -276,6 +276,15 @@ Saved transcripts open in Wortlaut's editor: click one under
 **Transcripts** in the sidebar, or open any `.md` file with **File → Open…**
 (⌘O) or by dragging it into the window.
 
+From the Finder, right-click a transcript and choose **Open With → Wortlaut**,
+or drop files on Wortlaut's Dock icon; this works whether Wortlaut is
+running or not. Wortlaut does not make itself the default app for Markdown,
+so Obsidian or your editor keeps opening `.md` files on a double click. To
+open transcripts with a double click, choose Wortlaut under **Get Info →
+Open with** for a file (or **Change All…**). A `.md` file that is not a
+Wortlaut transcript goes to the transcript import, recordings go to the
+import as if you had dragged them into the window.
+
 The list in the sidebar keeps its order: new transcripts come in on top.
 Drag an entry to sort the list, or press ⌥↑ / ⌥↓ on it. The × next to an
 entry takes it off the list; the file stays where it is.

@@ -815,6 +815,34 @@ Plan: [plaene/exporte.md](plaene/exporte.md).
   `importer.phase` nicht `idle`/`error` und nicht gespeichert ist) und den
   Stapel (solange er Dateien hat); ein Klick führt zur Ansicht zurück.
 
+## Dateien vom System (#83)
+
+- `bundle.fileAssociations` in `tauri.conf.json` meldet `.md`/`.markdown`
+  mit Rolle „Editor“ und Rang „Alternate“ an: Wortlaut steht unter „Öffnen
+  mit“, wird aber nie von selbst Standard. Nur auf dem Mac
+  (`tauri.macos.conf.json`, ersetzt die Liste ganz) kommen Aufnahmen
+  (`public.audiovisual-content`) und `txt`/`vtt`/`docx`/`rtf` mit Rang
+  „None“ dazu: Das Dock-Symbol nimmt sie an, „Öffnen mit“ zeigt sie nicht.
+  Die Transkript-Formate brauchen eigene `contentTypes` (`public.text`,
+  docx): Tauri setzt sonst nur Text und RTF, und macOS übergeht die Endungen,
+  sobald Inhaltstypen da sind.
+  Windows kennt keinen Rang, deshalb dort nur Markdown.
+- macOS meldet Finder, „Öffnen mit“ und Dock als `RunEvent::Opened`
+  (`run` in `lib.rs`). `src-tauri/src/opened.rs` hält die Pfade fest, bis
+  das Hauptfenster zuhört: Es hört erst auf `app://open-files` und holt dann
+  mit `take_opened_files`, was bis dahin kam (Kaltstart per Doppelklick).
+  Danach gehen Pfade direkt als Event. Ist das Hauptfenster zu, entsteht es
+  neu (`create_main_window`) und sammelt wieder.
+- Windows und Linux geben Dateien beim Start als Argumente; vorhandene
+  Dateien aus `std::env::args()` gehen denselben Weg. Eine schon laufende
+  Instanz bekommt sie dort noch nicht (bräuchte das Single-Instance-Plugin).
+- Im Fenster nimmt `openFromSystem` (`routes/+page.svelte`) denselben Weg
+  wie Ablegen: `openPaths`, während eines Imports nur eine einzelne `.md`.
+  Ein ungespeicherter Text-Import wird nur nach Rückfrage ersetzt
+  (`TextImport.openFile`), auch beim Ablegen und über ⌘O.
+- Testen geht nur mit der gebauten App (`tauri build --bundles app`), nicht
+  mit `tauri dev`: Erst das Bundle hat die Einträge in `Info.plist`.
+
 ## Links mit yt-dlp (#19)
 
 - `src-tauri/src/ytdlp.rs`: yt-dlp liegt unter `<App-Daten>/tools/yt-dlp`,

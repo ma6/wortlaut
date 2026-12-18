@@ -16,5 +16,12 @@
         "transparent": true
       }
     ]
+  },
+  "bundle": {
+    "fileAssociations": [
+      { "ext": ["md", "markdown"], "name": "Markdown", "role": "Editor", "rank": "Alternate" },
+      { "ext": [], "contentTypes": ["public.audiovisual-content"], "name": "Recording", "role": "Viewer", "rank": "None" },
+      { "ext": ["txt", "vtt", "docx", "rtf"], "contentTypes": ["public.text", "org.openxmlformats.wordprocessingml.document"], "name": "Transcript", "role": "Viewer", "rank": "None" }
+    ]
   }
 }

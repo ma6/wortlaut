@@ -36,6 +36,9 @@
     "createUpdaterArtifacts": true,
     "category": "Productivity",
     "shortDescription": "Transkribiert Interviews lokal als Markdown",
+    "fileAssociations": [
+      { "ext": ["md", "markdown"], "name": "Markdown", "role": "Editor", "rank": "Alternate" }
+    ],
     "copyright": "© 2026 Martin Gude, MIT License",
     "icon": [
       "icons/32x32.png",
