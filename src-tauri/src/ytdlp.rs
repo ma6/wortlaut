@@ -130,16 +130,40 @@ pub fn status<R: Runtime>(app: &AppHandle<R>) -> Result<ToolStatus, LinkError> {
             version: None,
         });
     }
-    let version = Command::new(&path)
+    Ok(ToolStatus {
+        installed: true,
+        version: known_version(&path, &version_path(&path)),
+    })
+}
+
+/// Next to yt-dlp, written at install: starting yt-dlp takes seconds (#86).
+fn version_path(tool: &Path) -> PathBuf {
+    tool.with_extension("version")
+}
+
+/// The remembered version; asks yt-dlp once if there is none (installed
+/// before 0.7.1) and remembers the answer.
+fn known_version(tool: &Path, file: &Path) -> Option<String> {
+    if let Some(v) = std::fs::read_to_string(file)
+        .ok()
+        .map(|v| v.trim().to_string())
+        .filter(|v| !v.is_empty())
+    {
+        return Some(v);
+    }
+    let version = query_version(tool)?;
+    let _ = std::fs::write(file, &version);
+    Some(version)
+}
+
+fn query_version(tool: &Path) -> Option<String> {
+    Command::new(tool)
         .arg("--version")
         .output()
         .ok()
         .filter(|o| o.status.success())
-        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string());
-    Ok(ToolStatus {
-        installed: true,
-        version,
-    })
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+        .filter(|v| !v.is_empty())
 }
 
 /// The checksum of `asset` in a SHA2-256SUMS file ("<hex>  <name>").
@@ -165,7 +189,18 @@ pub async fn install<R: Runtime>(app: &AppHandle<R>) -> Result<ToolStatus, LinkE
     let result = download_tool(app).await;
     *app.state::<LinkState>().installing.lock().expect("lock") = false;
     result?;
-    status(app)
+    let path = tool_path(app)?;
+    let version = tauri::async_runtime::spawn_blocking(move || {
+        let file = version_path(&path);
+        let _ = std::fs::remove_file(&file);
+        known_version(&path, &file)
+    })
+    .await
+    .map_err(|e| LinkError::Failed(e.to_string()))?;
+    Ok(ToolStatus {
+        installed: true,
+        version,
+    })
 }
 
 async fn download_tool<R: Runtime>(app: &AppHandle<R>) -> Result<(), LinkError> {
@@ -247,10 +282,12 @@ async fn download_tool<R: Runtime>(app: &AppHandle<R>) -> Result<(), LinkError> 
 }
 
 pub fn remove<R: Runtime>(app: &AppHandle<R>) -> Result<(), LinkError> {
-    match std::fs::remove_file(tool_path(app)?) {
+    let path = tool_path(app)?;
+    match std::fs::remove_file(&path) {
         Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e.into()),
         _ => {}
     }
+    let _ = std::fs::remove_file(version_path(&path));
     // Every window refreshes its status.
     let _ = app.emit(
         INSTALL_EVENT,
@@ -585,6 +622,30 @@ pub fn clear_cache<R: Runtime>(app: &AppHandle<R>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(unix)]
+    #[test]
+    fn remembers_the_version_and_asks_only_once() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("wortlaut-ytdlp-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let tool = dir.join("yt-dlp");
+        let count = dir.join("count");
+        std::fs::write(
+            &tool,
+            format!("#!/bin/sh\necho x >> '{}'\necho 2026.12.12\n", count.display()),
+        )
+        .unwrap();
+        std::fs::set_permissions(&tool, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let file = version_path(&tool);
+        assert_eq!(file, dir.join("yt-dlp.version"));
+
+        assert_eq!(known_version(&tool, &file).as_deref(), Some("2026.12.12"));
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), "2026.12.12");
+        assert_eq!(known_version(&tool, &file).as_deref(), Some("2026.12.12"));
+        assert_eq!(std::fs::read_to_string(&count).unwrap().lines().count(), 1);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     #[test]
     fn asset_matches_the_platform() {

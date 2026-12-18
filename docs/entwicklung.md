@@ -822,6 +822,10 @@ Plan: [plaene/exporte.md](plaene/exporte.md).
   (`asset_name` je Plattform) und geprüft gegen `SHA2-256SUMS` desselben
   Releases. Nicht gebündelt, also nicht in den Lizenzhinweisen; geladen wird
   nur nach einem Klick (Import oder Einstellungen → Modelle).
+- Die Version steht nach der Installation in `tools/yt-dlp.version`
+  (`known_version`). yt-dlp startet als gepacktes Python-Programm in 2 bis
+  3 s, deshalb fragt `status` es nur, wenn die Datei fehlt, und merkt sich
+  die Antwort (#86).
 - `fetch_link` startet yt-dlp ohne Shell, die URL nach `--`, mit
   `--ignore-config --no-cookies --no-cookies-from-browser --no-playlist`,
   `--fixup never` (die Fixups brauchen ffmpeg-Optionen, die der schlanke
