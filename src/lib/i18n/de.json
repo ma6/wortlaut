@@ -639,6 +639,12 @@
     "pasteHint": "Zum Beispiel aus Google Meet, Zoom oder Teams. Jede Zeile beginnt mit „Name: …“, Zeitmarken dürfen dazwischen stehen.",
     "take": "Übernehmen",
     "cancel": "Abbrechen",
+    "discard": {
+      "title": "Import nicht gespeichert",
+      "message": "Öffnest du eine andere Datei, geht der begonnene Import mit allen Namen und Rollen verloren.",
+      "confirm": "Import verwerfen",
+      "cancel": "Import behalten"
+    },
     "back": "Zurück",
     "reading": "Transkript wird gelesen …",
     "ready": "Transkript erkannt: {count} Redebeiträge.",

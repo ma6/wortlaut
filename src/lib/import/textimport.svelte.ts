@@ -3,7 +3,7 @@
 
 import { getVersion } from "@tauri-apps/api/app";
 import { invoke } from "@tauri-apps/api/core";
-import { save as saveDialog } from "@tauri-apps/plugin-dialog";
+import { ask, save as saveDialog } from "@tauri-apps/plugin-dialog";
 import { announce } from "../announcer.svelte";
 import { i18n, t } from "../i18n/index.svelte";
 import { isoWithOffset } from "../format";
@@ -58,24 +58,39 @@ class TextImport {
 
   /** Reads a file; returns false for a .md that is a Wortlaut transcript. */
   async openFile(path: string): Promise<boolean> {
-    this.phase = { name: "reading", source: path };
+    // An import that is not saved yet stays until the new file replaces it,
+    // and only after asking (#83). A Wortlaut transcript leaves it alone.
+    const pending = this.phase.name === "ready";
+    if (!pending) this.phase = { name: "reading", source: path };
     let text: string;
     try {
       text = await invoke<string>("read_transcript_source", { path });
     } catch (error) {
+      if (pending && !(await this.confirmDiscard())) return true;
       const code = (error as { code?: string })?.code ?? "unreadable";
       this.fail(path, t(`textImport.error.${code === "tooLarge" || code === "notFound" ? code : "unreadable"}`));
       return true;
     }
     const ext = extensionOf(path);
     if (ext === "md" && TextImport.isOwnTranscript(text)) {
-      this.phase = { name: "idle" };
+      if (!pending) this.phase = { name: "idle" };
       return false;
     }
+    if (pending && !(await this.confirmDiscard())) return true;
     if (ext === "md") text = markdownToText(text);
     if (ext === "rtf") text = rtfToText(text);
     await this.take(path, text);
     return true;
+  }
+
+  /** Asks before an import that is not saved yet is replaced (#83). */
+  private confirmDiscard(): Promise<boolean> {
+    return ask(t("textImport.discard.message"), {
+      title: t("textImport.discard.title"),
+      kind: "warning",
+      okLabel: t("textImport.discard.confirm"),
+      cancelLabel: t("textImport.discard.cancel"),
+    });
   }
 
   /** Text pasted on the start page. */

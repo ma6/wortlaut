@@ -639,6 +639,12 @@
     "pasteHint": "For example from Google Meet, Zoom or Teams. Each line starts with “Name: …”; timestamps may stand in between.",
     "take": "Continue",
     "cancel": "Cancel",
+    "discard": {
+      "title": "Import not saved",
+      "message": "If you open another file, the import you started is lost with all names and roles.",
+      "confirm": "Discard Import",
+      "cancel": "Keep Import"
+    },
     "back": "Back",
     "reading": "Reading transcript…",
     "ready": "Transcript recognised: {count} turns.",
