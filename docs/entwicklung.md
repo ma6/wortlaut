@@ -629,7 +629,7 @@ für sich. Die `.md` ist immer die maßgebliche Fassung.
   Fenster im Vordergrund (`on_menu_event` in `lib.rs`). Nur ⌘W im
   Hauptfenster schickt `menu://close` statt zu schließen, denn ohne
   Hauptfenster endet die App. `closeFile` in `+page.svelte` schließt das
-  Transkript oder die Prüfung der pseudonymisierten Fassung, sonst nichts.
+  Transkript und nimmt es aus der Seitenleiste, wie das ×, oder schließt die Prüfung der pseudonymisierten Fassung, sonst nichts.
   `session.closeSafely` holt den neuesten Text aus der Ansicht, speichert und
   lässt bei Konflikt, gelöschter Datei oder Speicherfehler offen. Das × der
   Seitenleiste nutzt es auch, schließt aber gelöschte Dateien trotzdem.

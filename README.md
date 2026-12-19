@@ -321,9 +321,9 @@ entry takes it off the list; the file stays where it is.
   to Previous Speaker** and **Assign to Next Speaker**.
 - Changes are saved automatically, a moment after you stop typing.
   Opening a file never changes it.
-- **File → Close** (⌘W) saves and closes the transcript and goes back to the
-  start page; it stays in the sidebar. The window stays open, ⇧⌘W closes
-  it. If changes cannot be saved, the transcript stays open.
+- **File → Close** (⌘W) saves and closes the transcript, takes it off the
+  list in the sidebar and goes back to the start page; the file stays where
+  it is. The window stays open, ⇧⌘W closes it. If changes cannot be saved, the transcript stays open.
 - You can edit the same file in another editor at the same time. Wortlaut
   picks up those changes. If you have unsaved changes in both places, it
   asks which version counts.

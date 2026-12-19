@@ -263,16 +263,18 @@
   }
 
   /**
-   * File › Close, ⌘W (#95): the transcript in view, which stays in the
-   * sidebar. Nothing elsewhere, so a running or unsaved import stays.
+   * File › Close, ⌘W (#95): the transcript in view, which also leaves the
+   * sidebar, as with its ×. Nothing elsewhere, so a running or unsaved
+   * import stays.
    */
   async function closeFile() {
     if (document.querySelector("dialog[open]")) return;
     if (view === "review") return closeReview();
     if (view !== "editor" || !session) return;
-    const name = fileName(session.path);
+    const { path } = session;
     if (!(await closeSession())) return;
-    announce(t("editor.closed", { name }));
+    await removeRecent(path);
+    announce(t("editor.closed", { name: fileName(path) }));
     await tick();
     document.querySelector<HTMLElement>("#import-start")?.focus();
   }
