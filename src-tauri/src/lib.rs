@@ -778,6 +778,17 @@ pub fn run() {
                 let _ = app.emit_to("main", "menu://export", ());
             } else if event.id() == menu::SEND_ID {
                 let _ = app.emit_to("main", "menu://send", ());
+            } else if event.id() == menu::CLOSE_ID || event.id() == menu::CLOSE_WINDOW_ID {
+                // The window in front. ⌘W closes only the transcript in the
+                // main window (#95): without that window the app ends.
+                let windows = app.webview_windows();
+                if let Some(window) = windows.values().find(|w| w.is_focused().unwrap_or(false)) {
+                    if event.id() == menu::CLOSE_ID && window.label() == "main" {
+                        let _ = app.emit_to("main", "menu://close", ());
+                    } else {
+                        let _ = window.close();
+                    }
+                }
             }
         })
         .invoke_handler(tauri::generate_handler![

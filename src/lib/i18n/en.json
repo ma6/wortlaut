@@ -503,7 +503,9 @@
       "formatted": "Formatted",
       "source": "Source"
     },
-    "more": "More Actions"
+    "more": "More Actions",
+    "closed": "{name} closed.",
+    "notClosed": "The transcript stays open because some changes are not saved yet."
   },
   "about": {
     "title": "About Wortlaut",

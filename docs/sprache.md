@@ -122,6 +122,7 @@ auftauchen.
 | Fassung | version | der Stand eines Transkripts, z. B. „Fassung aus der Datei“ bei einem Konflikt |
 | Neues Transkript | new transcript | Menü und Seitenleiste: Startseite, dort Datei, mehrere Dateien oder Link wählen |
 | Öffnen | open | Menü „Datei“: Aufnahme oder Transkript öffnen |
+| Schließen | close | Menü „Datei“: das offene Transkript schließen; es bleibt in der Seitenleiste. Für das Fenster immer „Fenster schließen“ |
 | Profil | profile | gespeicherte Sammlung von Optionen; „Standard“ ist vorinstalliert und nicht löschbar |
 | geändert | changed | Markierung: Wert weicht für diese Aufnahme vom Profil ab |
 | Glossar | glossary | Fachbegriffe, die die Erkennung verbessern |

@@ -18,6 +18,9 @@ pub const PSEUDONYMISE_ID: &str = "pseudonymise";
 pub const EXPORT_ID: &str = "export";
 /// Sending the open transcript to a target in Notion (#75); the dialog asks which.
 pub const SEND_ID: &str = "send";
+/// ⌘W closes the transcript in the main window, other windows as a whole (#95).
+pub const CLOSE_ID: &str = "close";
+pub const CLOSE_WINDOW_ID: &str = "close-window";
 /// Our own About window: the standard panel cannot show the licence texts.
 pub const ABOUT_ID: &str = "about";
 /// Zoom of the transcript view (#39); the id after the prefix is the action.
@@ -118,6 +121,7 @@ pub struct Labels {
     pub minimize: &'static str,
     pub zoom: &'static str,
     pub close: &'static str,
+    pub close_window: &'static str,
 }
 
 /// The app's name. It is the same in every language and never translated.
@@ -177,7 +181,8 @@ pub fn labels(lang: Lang) -> Labels {
             window: "Fenster",
             minimize: "Im Dock ablegen",
             zoom: "Zoomen",
-            close: "Fenster schließen",
+            close: "Schließen",
+            close_window: "Fenster schließen",
         },
         Lang::En => Labels {
             about: concat!("About ", app_name!()),
@@ -226,7 +231,8 @@ pub fn labels(lang: Lang) -> Labels {
             window: "Window",
             minimize: "Minimise",
             zoom: "Zoom",
-            close: "Close Window",
+            close: "Close",
+            close_window: "Close Window",
         },
     }
 }
@@ -253,6 +259,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
     let pseudonymise = MenuItem::with_id(app, PSEUDONYMISE_ID, l.pseudonymise, true, None::<&str>)?;
     let export = MenuItem::with_id(app, EXPORT_ID, l.export, true, Some("Shift+CmdOrCtrl+E"))?;
     let send = MenuItem::with_id(app, SEND_ID, l.send, true, None::<&str>)?;
+    let close = MenuItem::with_id(app, CLOSE_ID, l.close, true, Some("CmdOrCtrl+W"))?;
     let about = MenuItem::with_id(app, ABOUT_ID, l.about, true, None::<&str>)?;
 
     let edit = Submenu::with_items(
@@ -324,7 +331,8 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
             &PredefinedMenuItem::minimize(app, Some(l.minimize))?,
             &PredefinedMenuItem::maximize(app, Some(l.zoom))?,
             &PredefinedMenuItem::separator(app)?,
-            &PredefinedMenuItem::close_window(app, Some(l.close))?,
+            // Not the predefined item: that one is fixed to ⌘W (#95).
+            &MenuItem::with_id(app, CLOSE_WINDOW_ID, l.close_window, true, Some("Shift+CmdOrCtrl+W"))?,
         ],
     )?;
 
@@ -337,6 +345,8 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
             &new_recording,
             &open,
             &import_transcript,
+            &PredefinedMenuItem::separator(app)?,
+            &close,
             &PredefinedMenuItem::separator(app)?,
             &pseudonymise,
             &export,
@@ -373,6 +383,8 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
             &new_recording,
             &open,
             &import_transcript,
+            &PredefinedMenuItem::separator(app)?,
+            &close,
             &PredefinedMenuItem::separator(app)?,
             &pseudonymise,
             &export,
@@ -430,6 +442,13 @@ mod tests {
         assert_eq!(labels(Lang::De).show_details, "Details einblenden");
         assert_eq!(labels(Lang::En).show_source, "Show Source");
         assert!(CHECK_IDS.contains(&DETAILS_ID) && CHECK_IDS.contains(&SOURCE_ID));
+    }
+
+    #[test]
+    fn closing_a_file_and_the_window_are_two_items() {
+        assert_ne!(CLOSE_ID, CLOSE_WINDOW_ID);
+        assert_eq!(labels(Lang::De).close, "Schließen");
+        assert_eq!(labels(Lang::En).close_window, "Close Window");
     }
 
     #[test]

@@ -18,7 +18,7 @@
   import { batch } from "$lib/import/batch.svelte";
   import { Review } from "$lib/pseudonym/review.svelte";
   import { importer } from "$lib/import/importer.svelte";
-  import { extensionOf } from "$lib/import/text";
+  import { extensionOf, fileName } from "$lib/import/text";
   import { DocumentSession, openErrorMessage, removeRecent } from "$lib/document/session.svelte";
   import { modelStore } from "$lib/models/store.svelte";
   import { settings, settingsMeta, setSetting } from "$lib/settings.svelte";
@@ -47,6 +47,7 @@
       listen("menu://send", () => {
         if (view === "editor") editor?.openSend();
       }),
+      listen("menu://close", () => void closeFile()),
       listen<PlaybackAction>("menu://playback", (event) => {
         if (view !== "editor") return;
         if (session?.meta.pseudonymized) announce(t("playback.pseudonymized"));
@@ -231,17 +232,55 @@
     announce(session?.path === path ? t("pseudonym.opened", { name }) : t("pseudonym.saved", { name }));
   }
 
+  let closing = false;
+
+  /** Saves and closes the open transcript; false if it has to stay open (#95). */
+  async function closeSession(evenIfRemoved = false): Promise<boolean> {
+    const old = session;
+    if (!old || closing) return false;
+    closing = true;
+    try {
+      // A name or title being edited is taken over when its field loses focus.
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      await tick();
+      // Save while the editor is still there, then let it go.
+      if (!(await old.closeSafely({ evenIfRemoved }))) {
+        view = "editor";
+        announce(t("editor.notClosed"));
+        return false;
+      }
+      // Another transcript may have been opened meanwhile.
+      if (session === old) {
+        review?.dispose();
+        review = null;
+        session = null;
+        view = "import";
+      }
+      return true;
+    } finally {
+      closing = false;
+    }
+  }
+
+  /**
+   * File › Close, ⌘W (#95): the transcript in view, which stays in the
+   * sidebar. Nothing elsewhere, so a running or unsaved import stays.
+   */
+  async function closeFile() {
+    if (document.querySelector("dialog[open]")) return;
+    if (view === "review") return closeReview();
+    if (view !== "editor" || !session) return;
+    const name = fileName(session.path);
+    if (!(await closeSession())) return;
+    announce(t("editor.closed", { name }));
+    await tick();
+    document.querySelector<HTMLElement>("#import-start")?.focus();
+  }
+
   /** Takes a transcript off the sidebar (#49); an open one is saved and closed. */
   async function removeFromList(path: string) {
-    if (session?.path === path) {
-      const old = session;
-      // Save while the editor is still there, then let it go.
-      await old.close();
-      review?.dispose();
-      review = null;
-      session = null;
-      view = "import";
-    }
+    // Of a deleted file nothing but the entry is left to remove.
+    if (session?.path === path && !(await closeSession(true))) return;
     await removeRecent(path);
   }
 

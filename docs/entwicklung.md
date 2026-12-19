@@ -625,6 +625,14 @@ für sich. Die `.md` ist immer die maßgebliche Fassung.
   Rückgängig.
 - **Speichern** (`src/lib/document/session.svelte.ts`): 800 ms nach der
   letzten Änderung, atomar, mit Prüfsumme. Öffnen schreibt nie.
+- **Schließen (#95):** ⌘W (`close`) und ⇧⌘W (`close-window`) wirken auf das
+  Fenster im Vordergrund (`on_menu_event` in `lib.rs`). Nur ⌘W im
+  Hauptfenster schickt `menu://close` statt zu schließen, denn ohne
+  Hauptfenster endet die App. `closeFile` in `+page.svelte` schließt das
+  Transkript oder die Prüfung der pseudonymisierten Fassung, sonst nichts.
+  `session.closeSafely` holt den neuesten Text aus der Ansicht, speichert und
+  lässt bei Konflikt, gelöschter Datei oder Speicherfehler offen. Das × der
+  Seitenleiste nutzt es auch, schließt aber gelöschte Dateien trotzdem.
 - **Änderungen von außen:** `watch_transcript` (Crate `notify`) beobachtet
   den Ordner der Datei, weil andere Editoren beim Speichern die Datei
   ersetzen. Ohne eigene offene Änderungen lädt der Editor still neu, sonst

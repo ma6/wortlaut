@@ -269,6 +269,21 @@ export class DocumentSession {
     await invoke("unwatch_transcript", { path: this.path }).catch(() => {});
   }
 
+  /**
+   * Saves the latest text and closes (#95). False, and still open, when
+   * something would be lost: a conflict, a failed save or, unless
+   * `evenIfRemoved`, a file that is gone from its place.
+   */
+  async closeSafely({ evenIfRemoved = false } = {}): Promise<boolean> {
+    // The formatted view reports changes with a delay.
+    const latest = this.text?.current();
+    if (latest != null) this.onBodyChange(latest);
+    await this.flush();
+    if (this.removed ? !evenIfRemoved : this.conflict !== null || this.dirty) return false;
+    await this.close();
+    return true;
+  }
+
   /** Conflict: take the version from the file, dropping the own edits. */
   takeFile(): void {
     if (!this.conflict) return;

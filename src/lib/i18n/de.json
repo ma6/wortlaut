@@ -503,7 +503,9 @@
       "formatted": "Formatiert",
       "source": "Quelltext"
     },
-    "more": "Weitere Aktionen"
+    "more": "Weitere Aktionen",
+    "closed": "{name} geschlossen.",
+    "notClosed": "Das Transkript bleibt offen, weil Änderungen noch nicht gespeichert sind."
   },
   "about": {
     "title": "Über Wortlaut",
