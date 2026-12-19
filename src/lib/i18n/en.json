@@ -789,7 +789,9 @@
     "done": "Assigned to {name}.",
     "noSpeakers": "This transcript has no speakers. It was made without speaker separation.",
     "noTurn": "Place the cursor in a turn or select text.",
-    "nothing": "Select whole words of a turn to assign them."
+    "noPrevious": "Nobody else speaks before this.",
+    "noNext": "Nobody else speaks after this.",
+    "nothing": "There is no text to assign here."
   },
   "notes": {
     "title": "Notes",

@@ -19,7 +19,17 @@ export interface Moved {
 export interface Assignment {
   body: string;
   moved: Moved[];
+  /** Who has the text now. */
+  name: string;
+  /** Where the cursor goes: to the place of the split, or where it was in a whole turn. */
+  caret: number;
 }
+
+export type Direction = "previous" | "next";
+/** A person by name, or whoever speaks before or after (#94). */
+export type Target = { name: string } | { towards: Direction };
+/** Why nothing was assigned. */
+export type Problem = "noTurn" | "noPrevious" | "noNext" | "nothing";
 
 interface NamedTurn extends TurnSpan {
   name: string | null;
@@ -39,11 +49,6 @@ function namedTurns(body: string): NamedTurn[] {
 /** Every head with its person and time; changes when a turn changes hands. */
 export function headSignature(body: string): string {
   return JSON.stringify(namedTurns(body).map((t) => [t.name, t.time]));
-}
-
-/** The people who have at least one turn. */
-export function namesInBody(body: string): Set<string> {
-  return new Set(namedTurns(body).flatMap((t) => (t.name === null ? [] : [t.name])));
 }
 
 /** The people of the turns a selection touches; null outside of any turn. */
@@ -123,6 +128,8 @@ export function assignTurns(
   const whole = from === to || (first === last && to <= turns[first].textFrom);
   const edits: { from: number; to: number; text: string }[] = [];
   const moved: Moved[] = [];
+  /** The cursor, counted from the end: nothing after the last edit changes. */
+  let fromEnd = 0;
 
   for (let i = first; i <= last; i++) {
     const turn = turns[i];
@@ -147,6 +154,7 @@ export function assignTurns(
       const stamp = body.indexOf("[", turn.headFrom + (turn.raw === null ? 0 : turn.raw.length + 4));
       edits.push({ from: turn.headFrom, to: stamp, text: `**${raw}** ` });
       move(turn.time, end ?? turn.time);
+      fromEnd = body.length - Math.min(turn.textTo, Math.max(turn.textFrom, to));
       continue;
     }
 
@@ -183,12 +191,59 @@ export function assignTurns(
       ];
       edits.push({ from: turn.headFrom, to: turn.textTo, text: parts.join(nl + nl) });
     }
+    const edit = edits[edits.length - 1];
+    const head0 = edit.from === turn.headFrom ? head(turn.raw, turn.time).length : 0;
+    const split = after ? lineSafe(after).length : edit.text.length - head0 - before.length;
+    fromEnd = body.length - edit.to + split;
   }
   if (edits.length === 0) return null;
   let result = body;
   // From the end, so earlier offsets stay valid.
   for (const edit of edits.reverse()) result = result.slice(0, edit.from) + edit.text + result.slice(edit.to);
-  return { body: result, moved };
+  return { body: result, moved, name, caret: result.length - fromEnd };
+}
+
+/**
+ * What ⌥⌘↑ and ⌥⌘↓ mean (#94): the selection, or without one everything in
+ * the turn before or after the cursor, goes to the nearest other person in
+ * that direction. With the cursor in the head or at the very start it is
+ * the whole turn (from = to, as for `assignTurns`).
+ */
+export function towards(
+  body: string,
+  from: number,
+  to: number,
+  direction: Direction,
+): { from: number; to: number; name: string } | Problem {
+  const turns = namedTurns(body);
+  const touched = turnsBetween(turns, from, to);
+  if (!touched) return "noTurn";
+  const [first, last] = touched;
+  const own = turns[direction === "previous" ? first : last].name;
+  const others = direction === "previous" ? turns.slice(0, first).reverse() : turns.slice(last + 1);
+  const name = others.find((t) => t.name !== null && t.name !== own)?.name;
+  if (name == null) return direction === "previous" ? "noPrevious" : "noNext";
+  if (from !== to) return { from, to, name };
+
+  const { textFrom, textTo } = turns[first];
+  const atStart = from <= textFrom || ONLY_PAUSES.test(body.slice(textFrom, from));
+  if (atStart) return { from, to, name };
+  const atEnd = body.slice(from, textTo).trim() === "";
+  if (direction === "next") return atEnd ? "nothing" : { from, to: textTo, name };
+  return atEnd ? { from, to, name } : { from: textFrom, to: from, name };
+}
+
+/** Both ways to assign, for both views. */
+export function assignTo(
+  body: string,
+  from: number,
+  to: number,
+  target: Target,
+  duration: number | null,
+): Assignment | Problem {
+  const goal = "name" in target ? { from, to, name: target.name } : towards(body, from, to, target.towards);
+  if (typeof goal === "string") return goal;
+  return assignTurns(body, goal.from, goal.to, goal.name, duration) ?? "nothing";
 }
 
 /** The next free "Person n"; `label` writes the name for a number. */

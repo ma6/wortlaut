@@ -313,6 +313,12 @@ entry takes it off the list; the file stays where it is.
   already belongs to that person. **New Speaker** adds someone the speaker
   separation missed. Times of split paragraphs and the talk shares are
   estimates. ⌘Z takes everything back.
+- If the change of speaker is a few words off, place the cursor where it
+  should be: ⌥⌘↑ gives everything before it in the paragraph to the
+  previous speaker, ⌥⌘↓ everything after it to the next one. With text
+  selected, that text moves; with the cursor in the name or at the start of
+  the text, the whole paragraph. Both are in the **Edit** menu as **Assign
+  to Previous Speaker** and **Assign to Next Speaker**.
 - Changes are saved automatically, a moment after you stop typing.
   Opening a file never changes it.
 - You can edit the same file in another editor at the same time. Wortlaut

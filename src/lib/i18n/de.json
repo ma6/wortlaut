@@ -789,7 +789,9 @@
     "done": "{name} zugewiesen.",
     "noSpeakers": "Dieses Transkript hat keine Personen. Es wurde ohne Sprechertrennung erstellt.",
     "noTurn": "Setze den Cursor in einen Redebeitrag oder markiere Text.",
-    "nothing": "Markiere ganze Wörter eines Redebeitrags, um sie zuzuweisen."
+    "noPrevious": "Davor spricht keine andere Person.",
+    "noNext": "Danach spricht keine andere Person.",
+    "nothing": "Hier gibt es keinen Text zum Zuweisen."
   },
   "notes": {
     "title": "Notizen",

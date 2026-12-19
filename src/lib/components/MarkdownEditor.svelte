@@ -14,8 +14,8 @@
   import { configureTranscript, transcriptSyntax } from "$lib/document/editor/syntax";
   import { renameSpeakerInDoc } from "$lib/document/editor/rename";
   import { asAssignment, speakerPlugin } from "$lib/document/editor/speakers";
-  import { markdownRange, type MarkdownRange } from "$lib/document/editor/assign";
-  import { assignTurns, speakersBetween, type Assignment } from "$lib/document/assign";
+  import { docPosition, markdownRange, type MarkdownRange } from "$lib/document/editor/assign";
+  import { assignTo, speakersBetween, type Assignment, type Problem, type Target } from "$lib/document/assign";
   import {
     acceptSpan as acceptTr,
     docSpans,
@@ -257,16 +257,22 @@
     return range && speakersBetween(range.body, range.from, range.to);
   }
 
-  /** Gives the turn at the cursor, or the selected text, to `name` (#93), as one undo step. */
-  export function assign(name: string, duration: number | null): Assignment | null {
+  /** Gives the turn at the cursor, or the selected text, to someone else (#93, #94), as one undo step. */
+  export function assign(target: Target, duration: number | null): Assignment | Problem {
     const range = selectedRange();
-    const result = range && assignTurns(range.body, range.from, range.to, name, duration);
-    if (!result) return null;
+    const result = range ? assignTo(range.body, range.from, range.to, target, duration) : "noTurn";
+    if (typeof result === "string") return result;
     editor?.action((ctx) => {
       const view = ctx.get(editorViewCtx);
-      const doc = ctx.get(parserCtx)(result.body);
+      const parse = ctx.get(parserCtx);
+      const doc = parse(result.body);
       const tr = doc ? replaceDocTr(view.state, doc) : null;
-      if (tr) view.dispatch(closeHistory(asAssignment(tr)));
+      if (!tr) return;
+      const caret = docPosition(result.body, result.caret, parse);
+      if (caret !== null) {
+        tr.setSelection(Selection.near(tr.doc.resolve(Math.min(caret, tr.doc.content.size)))).scrollIntoView();
+      }
+      view.dispatch(closeHistory(asAssignment(tr)));
     });
     return result;
   }

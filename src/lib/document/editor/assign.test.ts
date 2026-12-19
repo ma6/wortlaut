@@ -16,7 +16,7 @@ import { closeHistory, undo } from "@milkdown/kit/prose/history";
 import { AllSelection, TextSelection } from "@milkdown/kit/prose/state";
 import { $prose, getMarkdown } from "@milkdown/kit/utils";
 import { assignTurns } from "../assign";
-import { markdownRange } from "./assign";
+import { docPosition, markdownRange } from "./assign";
 import { replaceDocTr } from "./review";
 import { asAssignment, speakerPlugin } from "./speakers";
 import { configureTranscript, transcriptSyntax } from "./syntax";
@@ -67,7 +67,8 @@ async function make(onrename = vi.fn()) {
     view.dispatch(closeHistory(asAssignment(tr)));
     return result.body;
   };
-  return { view, find, select, range, assign, onrename, markdown: () => editor.action(getMarkdown()) };
+  const parse = editor.action((ctx) => ctx.get(parserCtx));
+  return { view, find, select, range, assign, parse, onrename, markdown: () => editor.action(getMarkdown()) };
 }
 
 describe("assigning in the formatted text (#93)", () => {
@@ -82,6 +83,13 @@ describe("assigning in the formatted text (#93)", () => {
     }
     e.view.dispatch(e.view.state.tr.setSelection(new AllSelection(e.view.state.doc)));
     expect(e.range()).toMatchObject({ body, to: body.trimEnd().length });
+  });
+
+  it("finds the place of an offset in the Markdown", async () => {
+    const e = await make();
+    for (const word of ["drei", "Watt", "Finale"]) {
+      expect(docPosition(body, body.indexOf(word), e.parse)).toBe(e.find(word));
+    }
   });
 
   it("splits like the source view, in one undo step", async () => {

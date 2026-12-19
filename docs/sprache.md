@@ -108,6 +108,7 @@ auftauchen.
 | Keine Angabe | not specified | Person ohne Rolle |
 | Hörprobe | voice sample | ein paar Sekunden einer Person, um sie zu erkennen |
 | Person zuweisen | assign speaker | einen Redebeitrag oder markierten Text einer anderen Person geben; ändert nur diese Stelle, anders als Umbenennen |
+| Person davor / danach zuweisen | assign to previous / next speaker | dasselbe ohne Menü: Text geht an die nächste andere Person in dieser Richtung |
 | Neue Person | new speaker | Eintrag im Menü „Person zuweisen“: legt „Person n“ an |
 | Redeanteil | talk share | Anteil der Redezeit einer Person an der Aufnahme |
 | Moderation | moderator | wer das Interview führt |

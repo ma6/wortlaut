@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assignTurns, newPersonName, speakersBetween } from "./assign";
+import { assignTo, assignTurns, newPersonName, speakersBetween, type Direction } from "./assign";
 import { moveTalk } from "./talk";
 
 const body = `**Anna** [00:00:00]
@@ -132,6 +132,73 @@ Ende.
     expect(result).toContain("**P\\*7** [00:00:12]\r\n306 Watt.\r\n\r\n**Søren**");
     expect(result.replaceAll("\r\n", "")).not.toContain("\n");
     expect(run(body.replace("Søren", "«S\\*ren"), "Anna")?.moved[0].from).toBe("S*ren");
+  });
+});
+
+describe("towards the previous or next speaker (#94)", () => {
+  /** The result with the cursor as |, or the problem; `text` as in `run`. */
+  function go(text: string, towards: Direction) {
+    const from = text.indexOf("«");
+    const end = text.indexOf("»");
+    const result = assignTo(text.replace(/[«»]/g, ""), from, end < 0 ? from : end - 1, { towards }, 30);
+    if (typeof result === "string") return result;
+    return `${result.body.slice(0, result.caret)}|${result.body.slice(result.caret)}`;
+  }
+  const at = (place: string, mark = `«${place}`) => body.replace(place, mark);
+
+  it("splits at the cursor: before it to the previous, after it to the next", () => {
+    const up = body.replace(
+      "vier.\n\n**Søren** [00:00:10]\nDu hast 306 Watt. Ja",
+      "vier. Du hast 306 Watt.\n\n**Søren** [00:00:14]\n|Ja",
+    );
+    const down = body.replace(
+      " Ja, ein bisschen.\n\n**Anna** [00:00:20]\n",
+      "|\n\n**Anna** [00:00:15]\nJa, ein bisschen. ",
+    );
+    // Before or after the space makes no difference.
+    for (const place of ["Ja,", " Ja,"]) {
+      expect(go(at(place), "previous")).toBe(up);
+      expect(go(at(place), "next")).toBe(down);
+    }
+  });
+
+  it("takes the whole word the cursor is in along", () => {
+    expect(go(at("306", "3«06"), "previous")).toContain("vier. Du hast 306\n\n**Søren** [00:00:13]\n|Watt.");
+    expect(go(at("306", "3«06"), "next")).toContain("Du hast|\n\n**Anna** [00:00:12]\n306 Watt.");
+  });
+
+  it("moves the whole turn from the head or the start of the text", () => {
+    for (const direction of ["previous", "next"] as const) {
+      for (const place of ["ren**", "Du"]) {
+        expect(go(at(place), direction)).toBe(body.replace("**Søren**", "**Anna**").replace("Du", "|Du"));
+      }
+    }
+  });
+
+  it("at the end, moves the whole turn up and nothing down", () => {
+    const end = at("bisschen.", "bisschen.«");
+    expect(go(end, "previous")).toBe(body.replace("**Søren**", "**Anna**").replace("bisschen.", "bisschen.|"));
+    expect(go(end, "next")).toBe("nothing");
+  });
+
+  it("moves the selection, in the middle and over several turns", () => {
+    expect(go(at("306", "«306»"), "next")).toContain("**Anna** [00:00:12]\n306\n\n**Søren** [00:00:13]\n|Watt.");
+    const more = `${body}\n**Łucja** [00:00:25]\nHallo.\n`;
+    const result = go(more.replace("Ja", "«Ja").replace("Finale.", "Finale.»"), "next");
+    expect(result).toContain("Watt.\n\n**Łucja** [00:00:15]\nJa, ein bisschen.\n\n**Łucja** [00:00:20]\nFinale.|");
+  });
+
+  it("looks past turns of the same person, and says when nobody is there", () => {
+    const twice = body.replace("**Anna** [00:00:20]", "**Søren** [00:00:20]");
+    expect(go(twice.replace("Finale", "«Finale"), "previous")).toContain("**Anna** [00:00:20]\n|Finale.");
+    expect(go(twice.replace("Finale", "«Finale"), "next")).toBe("noNext");
+    expect(go(at("Eins"), "previous")).toBe("noPrevious");
+    expect(go("Nur « Text", "next")).toBe("noTurn");
+  });
+
+  it("moves a following paragraph without a head on its own", () => {
+    const text = body.replace("306 Watt. Ja", "306 Watt.\n\nJa");
+    expect(go(text.replace("Ja", "«Ja"), "next")).toContain("306 Watt.|\n\n**Anna** [00:00:15]\nJa, ein bisschen. Finale.");
   });
 });
 

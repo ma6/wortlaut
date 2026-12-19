@@ -12,7 +12,7 @@
   } from "$lib/document/editor/rename";
   import { timestampAtCaret } from "$lib/playback/time";
   import { uncertainSpans, type ReviewSpan } from "$lib/review/review";
-  import { assignTurns, speakersBetween, type Assignment } from "$lib/document/assign";
+  import { assignTo, speakersBetween, type Assignment, type Problem, type Target } from "$lib/document/assign";
   import { turnSpans, turnsBetween } from "$lib/document/retranscribe";
   import { commentOf, notePlace, notesIn, noteText, spaced } from "$lib/document/annotate";
 
@@ -192,15 +192,16 @@
     return area ? speakersBetween(area.value, area.selectionStart, area.selectionEnd) : null;
   }
 
-  /** Gives the turn at the caret, or the selected text, to `name` (#93). */
-  export function assign(name: string, duration: number | null): Assignment | null {
-    if (!area) return null;
-    const result = assignTurns(area.value, area.selectionStart, area.selectionEnd, name, duration);
-    if (!result) return null;
+  /** Gives the turn at the caret, or the selected text, to someone else (#93, #94). */
+  export function assign(target: Target, duration: number | null): Assignment | Problem {
+    if (!area) return "noTurn";
+    const result = assignTo(area.value, area.selectionStart, area.selectionEnd, target, duration);
+    if (typeof result === "string") return result;
     // The name in the head changes, but that renames nobody.
     editing = null;
     assigned = true;
     replaceBody(result.body);
+    area.setSelectionRange(result.caret, result.caret);
     return result;
   }
 

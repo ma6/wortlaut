@@ -16,7 +16,7 @@ import { turnsFromBody } from "../names/turns";
 import { FrontMatter, type Meta, type OwnTerm } from "./frontmatter";
 import { withAdded, withMoved, withReplaced } from "./recent";
 import { withLanguage } from "./retranscribe";
-import { headSignature, namesInBody, type Assignment } from "./assign";
+import { headSignature, type Assignment, type Problem, type Target } from "./assign";
 import { moveTalk, type Talk } from "./talk";
 import { parseTimestamp } from "../format";
 import type { Mode } from "../options";
@@ -44,7 +44,7 @@ export interface TextHandle {
   current(): string | null;
   replace(markdown: string): void;
   rename(from: string, to: string): void;
-  assign(name: string, duration: number | null): Assignment | null;
+  assign(target: Target, duration: number | null): Assignment | Problem;
 }
 
 export type SaveState = "saved" | "pending" | "saving" | "failed";
@@ -311,16 +311,18 @@ export class DocumentSession {
 
   /**
    * Gives the turn at the cursor, or the selected text, to a person (#93);
-   * a name nobody has yet adds one. False when nothing changed.
+   * a name nobody has yet adds one. Returns who has it now, or why nothing
+   * changed.
    */
-  assign(name: string): boolean {
-    if (!this.text) return false;
+  assign(target: Target): { name: string } | Problem {
+    if (!this.text) return "noTurn";
     const duration = parseTimestamp(this.meta.duration ?? "");
     const people = this.meta.speakers;
     const before = people.map(({ name, talkTime, talkShare }) => ({ name, talkTime, talkShare }));
     const bodyBefore = this.text.current() ?? this.body;
-    const result = this.text.assign(name, duration);
-    if (!result) return false;
+    const result = this.text.assign(target, duration);
+    if (typeof result === "string") return result;
+    const { name } = result;
     const known = people.some((p) => p.name === name);
     if (!known) this.added.add(name);
     const timed = before.some((p) => p.talkTime !== null);
@@ -333,7 +335,7 @@ export class DocumentSession {
     this.talk.set(signature, after);
     this.restoreTalk(after);
     this.changed();
-    return true;
+    return { name };
   }
 
   /** Sets the speaking times, and adds or removes people added by assigning. */

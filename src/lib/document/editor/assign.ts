@@ -8,6 +8,18 @@ import { TextSelection, type EditorState } from "@milkdown/kit/prose/state";
 const FROM = "\uE000";
 const TO = "\uE001";
 
+/** Where an offset in the Markdown is in the document it parses to. */
+export function docPosition(body: string, offset: number, parse: (markdown: string) => Node | null): number | null {
+  const doc = parse(body.slice(0, offset) + FROM + body.slice(offset));
+  let found: number | null = null;
+  doc?.descendants((node, pos) => {
+    const at = node.isText ? (node.text ?? "").indexOf(FROM) : -1;
+    if (at >= 0) found = pos + at;
+    return found === null;
+  });
+  return found;
+}
+
 export interface MarkdownRange {
   body: string;
   from: number;

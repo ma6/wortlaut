@@ -38,7 +38,7 @@
   import { parseGlossary } from "$lib/options";
   import { withReplacement } from "$lib/transcribe/replace";
   import { MARKS, markLabel, markText } from "$lib/transcribe/marks";
-  import { newPersonName } from "$lib/document/assign";
+  import { newPersonName, type Direction } from "$lib/document/assign";
   import { notesIn } from "$lib/document/annotate";
   import NoteDialog from "./NoteDialog.svelte";
 
@@ -188,8 +188,9 @@
     const current = text.selectedSpeakers();
     if (!current) return note(t("assign.noTurn"));
     const give = (name: string) => {
-      if (session.assign(name)) announce(t("assign.done", { name }));
-      else if (!(current.length === 1 && current[0] === name)) note(t("assign.nothing"));
+      const result = session.assign({ name });
+      if (typeof result !== "string") announce(t("assign.done", { name }));
+      else if (!(current.length === 1 && current[0] === name)) note(t(`assign.${result}`));
     };
     const added = newPersonName(names, (number) => t("transcribe.speakers.person", { number }));
     const menu = await Menu.new({
@@ -206,6 +207,15 @@
     });
     const at = point ?? (await text.caretPoint());
     await menu.popup(at ? new LogicalPosition(at.x, at.y) : undefined);
+  }
+
+  /** Edit › Assign to Previous / Next Speaker (#94), without a menu. */
+  function assignTowards(direction: Direction): void {
+    if (!text) return;
+    if (session.meta.speakers.length === 0) return note(t("assign.noSpeakers"));
+    const result = session.assign({ towards: direction });
+    if (typeof result === "string") note(t(`assign.${result}`));
+    else announce(t("assign.done", { name: result.name }));
   }
 
   // Work notes (#72): listed in the details, added and changed in a dialog.
@@ -252,11 +262,13 @@
     if (!review.active) setTimeout(() => !review.active && void text?.showSpan(null), 1500);
   }
 
-  /** Edit › Insert Mark…, Add Note… and Assign Speaker… (#71, #72, #93). */
+  /** Edit › Insert Mark…, Add Note… Assign Speaker… and to the previous or next one (#71, #72, #93, #94). */
   export function annotate(kind: string): void {
     if (kind === "mark") void insertMark();
     else if (kind === "note") addNote();
     else if (kind === "speaker") void assignSpeaker();
+    else if (kind === "speaker-previous") assignTowards("previous");
+    else if (kind === "speaker-next") assignTowards("next");
   }
 
   /** Menu "Edit" (#58). */

@@ -43,6 +43,8 @@ pub const RETRANSCRIBE_ID: &str = "retranscribe";
 pub const INSERT_MARK_ID: &str = "annotate:mark";
 pub const ADD_NOTE_ID: &str = "annotate:note";
 pub const ASSIGN_SPEAKER_ID: &str = "annotate:speaker";
+pub const ASSIGN_PREVIOUS_ID: &str = "annotate:speaker-previous";
+pub const ASSIGN_NEXT_ID: &str = "annotate:speaker-next";
 /// Shows the transcript text as Markdown source (#42).
 pub const SOURCE_ID: &str = "source";
 /// Menu items whose check mark the main window keeps in step.
@@ -99,6 +101,8 @@ pub struct Labels {
     pub insert_mark: &'static str,
     pub add_note: &'static str,
     pub assign_speaker: &'static str,
+    pub assign_previous: &'static str,
+    pub assign_next: &'static str,
     pub view: &'static str,
     pub zoom_in: &'static str,
     pub zoom_out: &'static str,
@@ -157,6 +161,8 @@ pub fn labels(lang: Lang) -> Labels {
             insert_mark: "Marke einfügen\u{202f}…",
             add_note: "Notiz hinzufügen\u{202f}…",
             assign_speaker: "Person zuweisen\u{202f}…",
+            assign_previous: "Person davor zuweisen",
+            assign_next: "Person danach zuweisen",
             view: "Darstellung",
             zoom_in: "Vergrößern",
             zoom_out: "Verkleinern",
@@ -204,6 +210,8 @@ pub fn labels(lang: Lang) -> Labels {
             insert_mark: "Insert Mark…",
             add_note: "Add Note…",
             assign_speaker: "Assign Speaker…",
+            assign_previous: "Assign to Previous Speaker",
+            assign_next: "Assign to Next Speaker",
             view: "View",
             zoom_in: "Zoom In",
             zoom_out: "Zoom Out",
@@ -269,6 +277,9 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
             &MenuItem::with_id(app, RETRANSCRIBE_ID, l.retranscribe, true, Some("Shift+CmdOrCtrl+R"))?,
             &PredefinedMenuItem::separator(app)?,
             &MenuItem::with_id(app, ASSIGN_SPEAKER_ID, l.assign_speaker, true, Some("Shift+CmdOrCtrl+P"))?,
+            &MenuItem::with_id(app, ASSIGN_PREVIOUS_ID, l.assign_previous, true, Some("Alt+CmdOrCtrl+Up"))?,
+            &MenuItem::with_id(app, ASSIGN_NEXT_ID, l.assign_next, true, Some("Alt+CmdOrCtrl+Down"))?,
+            &PredefinedMenuItem::separator(app)?,
             &MenuItem::with_id(app, INSERT_MARK_ID, l.insert_mark, true, Some("Shift+CmdOrCtrl+M"))?,
             &MenuItem::with_id(app, ADD_NOTE_ID, l.add_note, true, Some("Shift+CmdOrCtrl+K"))?,
         ],

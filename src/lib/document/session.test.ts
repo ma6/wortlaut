@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { assignTurns } from "./assign";
+import { assignTo } from "./assign";
 
 const content = `---
 title: Test
@@ -40,9 +40,9 @@ async function open() {
     current: () => body,
     replace: () => {},
     rename: () => {},
-    assign: (name, duration) => {
-      const result = assignTurns(body, at, at, name, duration);
-      if (result) session.onBodyChange((body = result.body));
+    assign: (target, duration) => {
+      const result = assignTo(body, at, at, target, duration);
+      if (typeof result !== "string") session.onBodyChange((body = result.body));
       return result;
     },
   });
@@ -64,7 +64,7 @@ describe("assigning (#93)", () => {
     const before = e.session.currentBody();
     const start = e.talk();
     e.at("Zwei");
-    expect(e.session.assign("Anna")).toBe(true);
+    expect(e.session.assign({ name: "Anna" })).toEqual({ name: "Anna" });
     const moved = [
       ["Anna", "00:00:20", 0.5],
       ["Søren", "00:00:10", 0.25],
@@ -75,16 +75,17 @@ describe("assigning (#93)", () => {
     expect(e.talk()).toEqual(start);
     e.set(after);
     expect(e.talk()).toEqual(moved);
-    expect(e.session.assign("Anna")).toBe(false);
-    expect(e.session.assign("Søren")).toBe(true);
+    expect(e.session.assign({ name: "Anna" })).toBe("nothing");
+    expect(e.session.assign({ towards: "next" })).toEqual({ name: "Søren" });
     expect(e.talk()).toEqual(start);
+    expect(e.session.assign({ towards: "next" })).toBe("noNext");
   });
 
   it("adds a new person, who goes again with undo", async () => {
     const e = await open();
     const before = e.session.currentBody();
     e.at("Drei");
-    e.session.assign("Person 3");
+    e.session.assign({ name: "Person 3" });
     expect(e.talk()[2]).toEqual(["Person 3", "00:00:20", 0.5]);
     const after = e.session.currentBody();
     e.set(before);
@@ -97,7 +98,7 @@ describe("assigning (#93)", () => {
     const e = await open();
     const before = e.session.currentBody();
     e.at("Drei");
-    e.session.assign("Person 3");
+    e.session.assign({ name: "Person 3" });
     e.session.renameByName("Person 3", "Łucja");
     e.set(before);
     expect(e.talk()[2][0]).toBe("Łucja");

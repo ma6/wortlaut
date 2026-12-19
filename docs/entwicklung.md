@@ -542,6 +542,13 @@ für sich. Die `.md` ist immer die maßgebliche Fassung.
   sie sich je Abfolge der Köpfe (`headSignature`): ⌘Z und Wiederholen holen
   sie zurück, eine neue Person verschwindet dabei wieder. Nach einem
   Umbenennen gilt das Gemerkte nicht mehr.
+- **Person davor oder danach (#94):** ⌥⌘↑ / ⌥⌘↓
+  (`annotate:speaker-previous` / `-next`). `towards` in `assign.ts`
+  bestimmt Bereich und Person: die Auswahl, sonst alles vor bzw. ab dem
+  Cursor, im Namen oder am Textanfang der ganze Redebeitrag; Ziel ist die
+  nächste *andere* Person. `assignTo` führt beide Wege auf `assignTurns`
+  zurück. Dessen `caret` ist die Teilungsstelle im Markdown; Milkdown findet
+  sie mit `docPosition`.
 
 - **Überarbeiten (#58):** Die App sucht die unsicheren Stellen selbst und
   führt von einer zur nächsten. `src/lib/review/review.ts` (rein):
