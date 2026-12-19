@@ -12,6 +12,7 @@
   } from "$lib/document/editor/rename";
   import { timestampAtCaret } from "$lib/playback/time";
   import { uncertainSpans, type ReviewSpan } from "$lib/review/review";
+  import { assignTurns, speakersBetween, type Assignment } from "$lib/document/assign";
   import { turnSpans, turnsBetween } from "$lib/document/retranscribe";
   import { commentOf, notePlace, notesIn, noteText, spaced } from "$lib/document/annotate";
 
@@ -92,8 +93,12 @@
     document.removeEventListener("selectionchange", track);
   });
 
-  function oninput(): void {
+  /** After assigning (#93), undo changes names that nobody typed. */
+  let assigned = false;
+
+  function oninput(event?: Event): void {
     shown = null;
+    if (assigned && event instanceof InputEvent && event.inputType.startsWith("history")) editing = null;
     fit();
     onchange(area.value);
     track();
@@ -180,6 +185,23 @@
     )
       end++;
     edit(start, old.length - end, next.slice(start, next.length - end));
+  }
+
+  /** The people whose turns the selection touches (#93). */
+  export function selectedSpeakers(): string[] | null {
+    return area ? speakersBetween(area.value, area.selectionStart, area.selectionEnd) : null;
+  }
+
+  /** Gives the turn at the caret, or the selected text, to `name` (#93). */
+  export function assign(name: string, duration: number | null): Assignment | null {
+    if (!area) return null;
+    const result = assignTurns(area.value, area.selectionStart, area.selectionEnd, name, duration);
+    if (!result) return null;
+    // The name in the head changes, but that renames nobody.
+    editing = null;
+    assigned = true;
+    replaceBody(result.body);
+    return result;
   }
 
   /** Puts a mark like `[lacht]` at the caret, as typing would (#71). */

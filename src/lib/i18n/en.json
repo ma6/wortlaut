@@ -783,6 +783,14 @@
     "crosstalk": "crosstalk",
     "redacted": "redacted"
   },
+  "assign": {
+    "open": "Assign Speaker…",
+    "newPerson": "New Speaker",
+    "done": "Assigned to {name}.",
+    "noSpeakers": "This transcript has no speakers. It was made without speaker separation.",
+    "noTurn": "Place the cursor in a turn or select text.",
+    "nothing": "Select whole words of a turn to assign them."
+  },
   "notes": {
     "title": "Notes",
     "intro": "Notes for reviewing. Other Markdown apps don’t show them, and plain text, subtitles and the pseudonymised version leave them out.",

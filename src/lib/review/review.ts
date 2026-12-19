@@ -30,10 +30,15 @@ const UNCERTAIN = /==([^=\n]+)==/g;
 const HEAD = /^(?:\*\*.+?\*\* )?\[(\d{2}:\d{2}:\d{2})\][ \t]*$/;
 
 /** Start of a turn plus `ratio` of its length, a little earlier. */
-export function estimateTime(start: number, end: number | null, ratio: number): number {
+export function estimateTime(
+  start: number,
+  end: number | null,
+  ratio: number,
+  preroll = PREROLL_SECONDS,
+): number {
   const length = end !== null && end > start ? end - start : 0;
   const clamped = Math.min(1, Math.max(0, ratio));
-  return Math.max(start, start + length * clamped - PREROLL_SECONDS);
+  return Math.max(start, start + length * clamped - preroll);
 }
 
 interface Stamp {

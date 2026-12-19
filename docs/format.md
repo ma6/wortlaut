@@ -144,7 +144,10 @@ speak. Missing without speaker separation.
   heading line: the person in bold and the time the paragraph begins,
   `**Søren Kühn** [00:00:03]`. Without speaker separation, only the time:
   `[00:00:03]`. The text follows on the next line. Asterisks in names are
-  escaped (`\*`).
+  escaped (`\*`). When someone splits a paragraph to assign part of it to
+  another person, the new times, `talk_time` and `talk_share` are estimated
+  from the length of the text. Two paragraphs in a row can then belong to
+  the same person.
 - **Uncertain words**: `==word==`, a word the recognition was unsure about.
   Obsidian and many editors show it highlighted.
 - **Pauses**: `[Pause 4 s]`, a silence in whole seconds.

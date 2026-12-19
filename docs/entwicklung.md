@@ -495,9 +495,9 @@ für sich. Die `.md` ist immer die maßgebliche Fassung.
 
 - **Leiste (#61):** Ansicht, „Überarbeiten“, „…“ und „Details“. „…“
   („Weitere Aktionen“) öffnet ein natives Menü (`Menu.new`/`popup` aus
-  `@tauri-apps/api/menu`) unter dem Button: Stelle neu transkribieren
-  (nur wenn möglich), Pseudonymisierte Fassung, Im Finder zeigen. Alle drei
-  stehen auch im App-Menü.
+  `@tauri-apps/api/menu`) unter dem Button: Person zuweisen, Stelle neu
+  transkribieren (nur wenn möglich), Pseudonymisierte Fassung, Senden an, Im
+  Finder zeigen. Alle stehen auch im App-Menü.
 - **Details (#41, #52):** `detailsOpen` in `settings.json` blendet sie ein und
   aus, per Button in der Leiste oben oder „Darstellung → Details
   einblenden“ (`CheckMenuItem`, `menu://details`). Den Haken hält das
@@ -524,6 +524,24 @@ für sich. Die `.md` ist immer die maßgebliche Fassung.
   `headNameOfLine`, `setHeadName`). `session.renameByName` führt es auf
   `rename(index, neu)` zurück: Front-Matter, Details und alle Köpfe; der
   Name einer anderen Person führt beide zusammen.
+- **Person zuweisen (#93):** Bearbeiten › „Person zuweisen …“ (⇧⌘P,
+  `annotate:speaker` → `menu://annotate`), „…“ und Rechtsklick auf einen
+  Namen (`onmenu` in `speakers.ts`, nur formatiert) öffnen ein natives Menü
+  mit allen Personen und „Neue Person“. `assignTurns`
+  (`src/lib/document/assign.ts`, rein) arbeitet für beide Ansichten auf dem
+  Markdown: Cursor = ganzer Redebeitrag, Auswahl = auf ganze Wörter und
+  Einheiten (`==…==`, `[…]`, Notizen) erweitert und abgetrennt. Ein
+  abgetrenntes Stück geht in den Nachbarabsatz über, wenn der schon der
+  Person gehört; ganze Redebeiträge werden nie zusammengefügt, damit sich
+  mehrere vertauschte nacheinander korrigieren lassen. Zeiten schätzt
+  `estimateTime` ohne Vorlauf. Milkdown findet die Auswahl im Markdown über
+  zwei Markierungszeichen in einer Kopie des Dokuments (`markdownRange`) und
+  setzt das Ergebnis per `replaceDocTr`; `asAssignment` sagt dem
+  Personen-Plugin, dass der neue Name kein Umbenennen ist, auch bei ⌘Z.
+  `session.assign` verschiebt `talk_time`/`talk_share` (`talk.ts`) und merkt
+  sie sich je Abfolge der Köpfe (`headSignature`): ⌘Z und Wiederholen holen
+  sie zurück, eine neue Person verschwindet dabei wieder. Nach einem
+  Umbenennen gilt das Gemerkte nicht mehr.
 
 - **Überarbeiten (#58):** Die App sucht die unsicheren Stellen selbst und
   führt von einer zur nächsten. `src/lib/review/review.ts` (rein):

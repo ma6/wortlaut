@@ -292,8 +292,8 @@ entry takes it off the list; the file stays where it is.
 - Correct the text directly. Formatting works with shortcuts and Markdown
   (`**bold**`, `*italic*`); there is no toolbar.
 - The bar at the top has the view, **Review**, **Details** and a **…**
-  button with the rarer actions: transcribe a passage again, save a
-  pseudonymised version, and show the file in the Finder.
+  button with the rarer actions: assign a speaker, transcribe a passage
+  again, save a pseudonymised version, and show the file in the Finder.
 - Switch between **Formatted** and **Source** at the top, or with ⌘/
   (**View → Show Source**). Source shows the transcript text as plain
   Markdown; title and people stay in the details.
@@ -305,6 +305,14 @@ entry takes it off the list; the file stays where it is.
 - Names at the start of each paragraph have a frame. Change one right
   there, in either view, and the person is renamed everywhere once you
   leave the name. Emptying a name brings the old one back.
+- Similar voices can end up under the wrong person. **Edit → Assign
+  Speaker…** (⇧⌘P, or in the **…** menu) gives the paragraph at the cursor
+  to someone else; in the formatted view you can also right-click the name.
+  Select text first to move only that part: Wortlaut splits the paragraph
+  at whole words, or adds the part to the next or previous paragraph if it
+  already belongs to that person. **New Speaker** adds someone the speaker
+  separation missed. Times of split paragraphs and the talk shares are
+  estimates. ⌘Z takes everything back.
 - Changes are saved automatically, a moment after you stop typing.
   Opening a file never changes it.
 - You can edit the same file in another editor at the same time. Wortlaut

@@ -231,6 +231,28 @@ export class FrontMatter {
     this.changed = true;
   }
 
+  /** A new person at the end of the list (#93). */
+  addSpeaker(name: string, timed: boolean): void {
+    if (!isSeq(this.doc.get("speakers", true))) return;
+    this.doc.addIn(
+      ["speakers"],
+      this.doc.createNode({ name, ...(timed ? { talk_time: formatTimestamp(0), talk_share: 0 } : {}) }),
+    );
+    this.changed = true;
+  }
+
+  removeSpeaker(index: number): void {
+    this.deleteIn(["speakers", index]);
+  }
+
+  /** Speaking time and share (#93); only where the file has them. */
+  setTalk(index: number, time: string | null, share: number | null): void {
+    const current = this.meta().speakers[index];
+    if (!current) return;
+    if (time !== null && current.talkTime !== null) this.set(["speakers", index, "talk_time"], time);
+    if (share !== null && current.talkShare !== null) this.set(["speakers", index, "talk_share"], share);
+  }
+
   /** The front matter block as text: the original if nothing changed. */
   toString(): string {
     if (!this.changed) return this.split.head;

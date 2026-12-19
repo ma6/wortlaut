@@ -16,6 +16,9 @@ import { turnsFromBody } from "../names/turns";
 import { FrontMatter, type Meta, type OwnTerm } from "./frontmatter";
 import { withAdded, withMoved, withReplaced } from "./recent";
 import { withLanguage } from "./retranscribe";
+import { headSignature, namesInBody, type Assignment } from "./assign";
+import { moveTalk, type Talk } from "./talk";
+import { parseTimestamp } from "../format";
 import type { Mode } from "../options";
 
 export const AUTOSAVE_MS = 800;
@@ -38,8 +41,10 @@ function toError(e: unknown): DocumentError {
 
 /** What the editor needs from the text component. */
 export interface TextHandle {
+  current(): string | null;
   replace(markdown: string): void;
   rename(from: string, to: string): void;
+  assign(name: string, duration: number | null): Assignment | null;
 }
 
 export type SaveState = "saved" | "pending" | "saving" | "failed";
@@ -116,6 +121,10 @@ export class DocumentSession {
   private saving: Promise<void> | null = null;
   private text: TextHandle | null = null;
   private stops: (() => void)[] = [];
+  /** Speaking times by the order of heads (#93), so undo brings them back. */
+  private talk = new Map<string, Talk[]>();
+  /** People added by assigning (#93); undo takes them away again. */
+  private added = new Set<string>();
 
   /** Opens a file; throws with the reason if it cannot be read. */
   static async open(path: string): Promise<DocumentSession> {
@@ -138,6 +147,7 @@ export class DocumentSession {
     // debounced); that text is no edit.
     if (markdown === this.body) return;
     this.body = markdown;
+    if (this.talk.size > 0) this.restoreTalk(this.talk.get(headSignature(markdown)));
     this.changed();
   }
 
@@ -229,6 +239,7 @@ export class DocumentSession {
     const old = this.meta.speakers[index]?.name;
     if (!trimmed || old === undefined || old === trimmed) return;
     const before = this.meta.speakers.length;
+    this.forgetTalk();
     this.front.renameSpeaker(index, trimmed);
     this.meta = this.front.meta();
     // Merged people shift the indexes the suggestions refer to.
@@ -298,7 +309,60 @@ export class DocumentSession {
     }
   }
 
+  /**
+   * Gives the turn at the cursor, or the selected text, to a person (#93);
+   * a name nobody has yet adds one. False when nothing changed.
+   */
+  assign(name: string): boolean {
+    if (!this.text) return false;
+    const duration = parseTimestamp(this.meta.duration ?? "");
+    const people = this.meta.speakers;
+    const before = people.map(({ name, talkTime, talkShare }) => ({ name, talkTime, talkShare }));
+    const bodyBefore = this.text.current() ?? this.body;
+    const result = this.text.assign(name, duration);
+    if (!result) return false;
+    const known = people.some((p) => p.name === name);
+    if (!known) this.added.add(name);
+    const timed = before.some((p) => p.talkTime !== null);
+    const all = known
+      ? before
+      : [...before, { name, talkTime: timed ? "00:00:00" : null, talkShare: timed ? 0 : null }];
+    const signature = headSignature(result.body);
+    this.talk.set(headSignature(bodyBefore), before);
+    const after = this.talk.get(signature) ?? moveTalk(all, result.moved, duration);
+    this.talk.set(signature, after);
+    this.restoreTalk(after);
+    this.changed();
+    return true;
+  }
+
+  /** Sets the speaking times, and adds or removes people added by assigning. */
+  private restoreTalk(talk: Talk[] | undefined): void {
+    if (!talk) return;
+    for (const { name, talkTime } of talk) {
+      if (this.added.has(name) && !this.front.meta().speakers.some((s) => s.name === name)) {
+        this.front.addSpeaker(name, talkTime !== null);
+      }
+    }
+    for (const name of this.added) {
+      const index = this.front.meta().speakers.findIndex((s) => s.name === name);
+      if (index !== -1 && !talk.some((p) => p.name === name)) this.front.removeSpeaker(index);
+    }
+    const speakers = this.front.meta().speakers;
+    for (const { name, talkTime, talkShare } of talk) {
+      this.front.setTalk(speakers.findIndex((s) => s.name === name), talkTime, talkShare);
+    }
+    this.meta = this.front.meta();
+  }
+
+  /** Other names or another text: the remembered times no longer fit. */
+  private forgetTalk(): void {
+    this.talk.clear();
+    this.added.clear();
+  }
+
   private load(loaded: Loaded): void {
+    this.forgetTalk();
     this.front = FrontMatter.parse(loaded.content);
     this.meta = this.front.meta();
     this.body = this.front.body;

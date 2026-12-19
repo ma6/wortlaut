@@ -783,6 +783,14 @@
     "crosstalk": "überlappend",
     "redacted": "anonymisiert"
   },
+  "assign": {
+    "open": "Person zuweisen …",
+    "newPerson": "Neue Person",
+    "done": "{name} zugewiesen.",
+    "noSpeakers": "Dieses Transkript hat keine Personen. Es wurde ohne Sprechertrennung erstellt.",
+    "noTurn": "Setze den Cursor in einen Redebeitrag oder markiere Text.",
+    "nothing": "Markiere ganze Wörter eines Redebeitrags, um sie zuzuweisen."
+  },
   "notes": {
     "title": "Notizen",
     "intro": "Notizen fürs Überarbeiten. In anderen Markdown-Programmen sind sie unsichtbar, in Text, Untertiteln und der pseudonymisierten Fassung fehlen sie.",

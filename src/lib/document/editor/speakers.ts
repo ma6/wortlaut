@@ -4,7 +4,8 @@
 // every key, or "Anna" would rename everyone to "A" first.
 
 import type { Mark, Node } from "@milkdown/kit/prose/model";
-import { Plugin, PluginKey, type EditorState, type Transaction } from "@milkdown/kit/prose/state";
+import { isHistoryTransaction } from "@milkdown/kit/prose/history";
+import { Plugin, PluginKey, TextSelection, type EditorState, type Transaction } from "@milkdown/kit/prose/state";
 import { Decoration, DecorationSet, type EditorView } from "@milkdown/kit/prose/view";
 
 export interface SpeakerHead {
@@ -52,10 +53,18 @@ interface State {
   editing: Editing | null;
   /** An edit that just ended; the view checks it once. */
   ended: Editing | null;
+  /** A turn was given to someone else (#93): undo may change names then. */
+  assigned: boolean;
 }
 
 const key = new PluginKey<State>("speakers");
 const BLUR = "speakers:blur";
+const ASSIGN = "speakers:assign";
+
+/** Marks a change of names in the heads that renames nobody (#93). */
+export function asAssignment(tr: Transaction): Transaction {
+  return tr.setMeta(ASSIGN, true);
+}
 
 function headAtCursor(heads: SpeakerHead[], state: EditorState): SpeakerHead | null {
   const { empty, head } = state.selection;
@@ -83,6 +92,8 @@ export interface SpeakerOptions {
   /** True while the text is replaced from outside: no edit to follow. */
   replacing: () => boolean;
   onrename: (from: string, to: string) => void;
+  /** Right click on a name (#93); the cursor is in it by then. */
+  onmenu?: (at: { x: number; y: number }) => void;
 }
 
 export function speakerPlugin(options: SpeakerOptions): Plugin<State> {
@@ -90,21 +101,28 @@ export function speakerPlugin(options: SpeakerOptions): Plugin<State> {
   return new Plugin<State>({
     key,
     state: {
-      init: (_, state) => ({ heads: speakerHeads(state.doc), editing: null, ended: null }),
+      init: (_, state) => ({ heads: speakerHeads(state.doc), editing: null, ended: null, assigned: false }),
       apply(tr: Transaction, value: State, _old: EditorState, state: EditorState): State {
         const heads = tr.docChanged ? speakerHeads(state.doc) : value.heads;
-        if (options.replacing()) return { heads, editing: null, ended: null };
+        const assigned = value.assigned || tr.getMeta(ASSIGN) === true;
+        if (options.replacing()) return { heads, editing: null, ended: null, assigned };
+        if (tr.getMeta(ASSIGN) || (assigned && isHistoryTransaction(tr))) {
+          // The name under the cursor changed, but nobody typed it.
+          const at = headAtCursor(heads, state);
+          return { heads, editing: at ? { from: at.from, original: at.name } : null, ended: null, assigned };
+        }
         const editing = value.editing && { ...value.editing, from: tr.mapping.map(value.editing.from, -1) };
-        if (tr.getMeta(BLUR)) return { heads, editing: null, ended: editing };
+        if (tr.getMeta(BLUR)) return { heads, editing: null, ended: editing, assigned };
         const current = headAtCursor(heads, state);
         if (editing && (current?.from === editing.from || inEmptiedName(state, editing.from))) {
-          return { heads, editing, ended: null };
+          return { heads, editing, ended: null, assigned };
         }
         // The cursor left the name (or was not in one).
         return {
           heads,
           editing: current ? { from: current.from, original: current.name } : null,
           ended: editing,
+          assigned,
         };
       },
     },
@@ -129,6 +147,17 @@ export function speakerPlugin(options: SpeakerOptions): Plugin<State> {
         );
       },
       handleDOMEvents: {
+        contextmenu(view, event) {
+          if (!options.onmenu) return false;
+          const pos = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos;
+          const on = event.target instanceof Element && event.target.closest(".speaker");
+          const head = on && pos !== undefined && key.getState(view.state)?.heads.find((h) => pos >= h.from && pos <= h.to);
+          if (!head) return false;
+          event.preventDefault();
+          view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, pos!)));
+          options.onmenu({ x: event.clientX, y: event.clientY });
+          return true;
+        },
         blur(view) {
           if (key.getState(view.state)?.editing) view.dispatch(view.state.tr.setMeta(BLUR, true));
           return false;

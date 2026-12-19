@@ -3,16 +3,19 @@
   // shortcuts and markdown input rules. Keeps the loaded markdown wherever
   // it can (preserveSource), so unchanged blocks are written back as they were.
   import { onDestroy, onMount } from "svelte";
-  import { Editor, defaultValueCtx, editorViewCtx, parserCtx, preserveSourceCtx, rootCtx } from "@milkdown/kit/core";
+  import { Editor, defaultValueCtx, documentSerializerCtx, editorViewCtx, markdownSourceKey, parserCtx, preserveSourceCtx, rootCtx } from "@milkdown/kit/core";
   import { commonmark } from "@milkdown/kit/preset/commonmark";
   import { history } from "@milkdown/kit/plugin/history";
+  import { closeHistory } from "@milkdown/kit/prose/history";
   import { listener, listenerCtx } from "@milkdown/kit/plugin/listener";
   import { getMarkdown, replaceAll } from "@milkdown/kit/utils";
   import { Plugin, Selection, TextSelection } from "@milkdown/kit/prose/state";
   import { parseTimestamp } from "$lib/format";
   import { configureTranscript, transcriptSyntax } from "$lib/document/editor/syntax";
   import { renameSpeakerInDoc } from "$lib/document/editor/rename";
-  import { speakerPlugin } from "$lib/document/editor/speakers";
+  import { asAssignment, speakerPlugin } from "$lib/document/editor/speakers";
+  import { markdownRange, type MarkdownRange } from "$lib/document/editor/assign";
+  import { assignTurns, speakersBetween, type Assignment } from "$lib/document/assign";
   import {
     acceptSpan as acceptTr,
     docSpans,
@@ -40,9 +43,11 @@
     onplay?: (seconds: number) => void;
     /** A work note was double-clicked (#72): its index among all notes. */
     onnote?: (index: number) => void;
+    /** Right click on a name in a turn head (#93). */
+    onspeakermenu?: (at: { x: number; y: number }) => void;
   }
 
-  let { markdown, lang, label, onchange, onrename, onplay, onnote }: Props = $props();
+  let { markdown, lang, label, onchange, onrename, onplay, onnote, onspeakermenu }: Props = $props();
 
   /** Double-clicking a work note opens it for editing (#72). */
   const editNoteOnDoubleClick = new Plugin({
@@ -92,7 +97,15 @@
       .use(history)
       .use(listener)
       .use(transcriptSyntax)
-      .use(prose(() => speakerPlugin({ replacing: () => replacing, onrename: (a, b) => onrename?.(a, b) })))
+      .use(
+        prose(() =>
+          speakerPlugin({
+            replacing: () => replacing,
+            onrename: (a, b) => onrename?.(a, b),
+            onmenu: (at) => onspeakermenu?.(at),
+          }),
+        ),
+      )
       .use(prose(() => playOnClick))
       .use(prose(() => editNoteOnDoubleClick))
       .use(prose(() => reviewPlugin()))
@@ -225,6 +238,37 @@
       const tr = doc ? replaceDocTr(view.state, doc) : null;
       if (tr) view.dispatch(tr);
     });
+  }
+
+  /** The text as Markdown with the selection as offsets (#93). */
+  function selectedRange(): MarkdownRange | null {
+    return (
+      editor?.action((ctx) => {
+        const { state } = ctx.get(editorViewCtx);
+        const serialize = ctx.get(documentSerializerCtx);
+        return markdownRange(state, (doc) => serialize(doc, markdownSourceKey.getState(state)));
+      }) ?? null
+    );
+  }
+
+  /** The people whose turns the selection touches (#93). */
+  export function selectedSpeakers(): string[] | null {
+    const range = selectedRange();
+    return range && speakersBetween(range.body, range.from, range.to);
+  }
+
+  /** Gives the turn at the cursor, or the selected text, to `name` (#93), as one undo step. */
+  export function assign(name: string, duration: number | null): Assignment | null {
+    const range = selectedRange();
+    const result = range && assignTurns(range.body, range.from, range.to, name, duration);
+    if (!result) return null;
+    editor?.action((ctx) => {
+      const view = ctx.get(editorViewCtx);
+      const doc = ctx.get(parserCtx)(result.body);
+      const tr = doc ? replaceDocTr(view.state, doc) : null;
+      if (tr) view.dispatch(closeHistory(asAssignment(tr)));
+    });
+    return result;
   }
 
   /** Puts a mark like `[lacht]` at the cursor, as one unit (#71). */

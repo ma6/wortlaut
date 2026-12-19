@@ -5,7 +5,7 @@
   import { revealItemInDir } from "@tauri-apps/plugin-opener";
   import { isTauri } from "@tauri-apps/api/core";
   import { LogicalPosition } from "@tauri-apps/api/dpi";
-  import { Menu } from "@tauri-apps/api/menu";
+  import { Menu, PredefinedMenuItem } from "@tauri-apps/api/menu";
   import { i18n, t } from "$lib/i18n/index.svelte";
   import { EDITOR_VIEWS, setSetting, settings } from "$lib/settings.svelte";
   import { formatPercent } from "$lib/format";
@@ -38,6 +38,7 @@
   import { parseGlossary } from "$lib/options";
   import { withReplacement } from "$lib/transcribe/replace";
   import { MARKS, markLabel, markText } from "$lib/transcribe/marks";
+  import { newPersonName } from "$lib/document/assign";
   import { notesIn } from "$lib/document/annotate";
   import NoteDialog from "./NoteDialog.svelte";
 
@@ -147,6 +148,7 @@
   async function openMore(): Promise<void> {
     if (!isTauri() || !moreButton) return;
     const items = [
+      { id: "assign", text: t("assign.open"), action: () => void assignSpeaker() },
       ...(retranscribable ? [{ id: "retranscribe", text: t("retranscribe.open"), action: openRetranscribe }] : []),
       { id: "pseudonymise", text: t("pseudonym.open"), action: onpseudonymise },
       { id: "send", text: t("send.open"), action: openSend },
@@ -172,6 +174,37 @@
     }));
     const menu = await Menu.new({ items });
     const at = await editor.caretPoint();
+    await menu.popup(at ? new LogicalPosition(at.x, at.y) : undefined);
+  }
+
+  /**
+   * Edit › Assign Speaker… (#93): a native menu with the people. Without a
+   * selection the turn at the cursor changes hands, otherwise the selection.
+   */
+  async function assignSpeaker(point?: { x: number; y: number }): Promise<void> {
+    if (!isTauri() || !text) return;
+    const names = session.meta.speakers.map((s) => s.name);
+    if (names.length === 0) return note(t("assign.noSpeakers"));
+    const current = text.selectedSpeakers();
+    if (!current) return note(t("assign.noTurn"));
+    const give = (name: string) => {
+      if (session.assign(name)) announce(t("assign.done", { name }));
+      else if (!(current.length === 1 && current[0] === name)) note(t("assign.nothing"));
+    };
+    const added = newPersonName(names, (number) => t("transcribe.speakers.person", { number }));
+    const menu = await Menu.new({
+      items: [
+        ...names.map((name, i) => ({
+          id: `assign-${i}`,
+          text: name.replaceAll("&", "&&"),
+          checked: current.length === 1 && current[0] === name,
+          action: () => give(name),
+        })),
+        await PredefinedMenuItem.new({ item: "Separator" }),
+        { id: "assign-new", text: t("assign.newPerson"), action: () => give(added) },
+      ],
+    });
+    const at = point ?? (await text.caretPoint());
     await menu.popup(at ? new LogicalPosition(at.x, at.y) : undefined);
   }
 
@@ -219,10 +252,11 @@
     if (!review.active) setTimeout(() => !review.active && void text?.showSpan(null), 1500);
   }
 
-  /** Edit › Insert Mark… and Add Note… (#71, #72). */
+  /** Edit › Insert Mark…, Add Note… and Assign Speaker… (#71, #72, #93). */
   export function annotate(kind: string): void {
     if (kind === "mark") void insertMark();
     else if (kind === "note") addNote();
+    else if (kind === "speaker") void assignSpeaker();
   }
 
   /** Menu "Edit" (#58). */
@@ -422,6 +456,7 @@
               onrename={(from, to) => session.renameByName(from, to)}
               onplay={session.meta.pseudonymized ? undefined : (seconds) => void player.playFrom(seconds)}
               onnote={editNote}
+              onspeakermenu={(at) => void assignSpeaker(at)}
             />
           {/if}
         </div>
