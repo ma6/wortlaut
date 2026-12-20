@@ -1,9 +1,24 @@
-# Nach v1: Priorisierung
+# Priorisierung und Planung
 
-Stand 2026-12-15. Die acht Tickets mit Label `nach-v1` sind in A und B
-geteilt (Labels `prio-a`, `prio-b`). A wird in einem Paket umgesetzt,
-Reihenfolge #35 → #25 → #15 → #16, weil der Stapel die Exportformate
-nutzt. Beschreibung der einzelnen Tickets:
+Welches Ticket wann drankommt, steht nur in den
+[Issues](https://github.com/ma6/wortlaut/issues), nicht hier. „Vor oder
+nach 1.0“ ist kein Kriterium, die Labels `v1` und `nach-v1` gibt es nicht
+mehr.
+
+| Label | Bedeutung |
+|---|---|
+| `prio-a` | Als Nächstes |
+| `prio-b` | Später |
+| `prio-c` | Zuletzt |
+| `später` | geplant, noch nicht terminiert |
+
+Der Rest der Datei hält Entscheidungen und Begründungen zu einzelnen
+Themen fest. Der Dateiname stammt aus der ersten Planung und bleibt, weil
+Tickets darauf verlinken.
+
+## Erste Einteilung (2026-12-15)
+
+Bis auf #17 umgesetzt. Beschreibung der einzelnen Tickets:
 [v1-transkription.md](v1-transkription.md), Abschnitt „Tickets und
 Reihenfolge“.
 

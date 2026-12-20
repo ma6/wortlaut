@@ -260,7 +260,7 @@ gäbe zwei Wahrheiten.
 
 ## Tickets und Reihenfolge
 
-Priorisierung der Tickets nach v1 (A/B): [nach-v1.md](nach-v1.md).
+Heutige Priorisierung (Labels `prio-a` bis `prio-c`): [nach-v1.md](nach-v1.md).
 
 Jedes Ticket ist ein GitHub-Issue mit User Story und Akzeptanzkriterien
 (siehe `docs/workflow.md`). Jedes Ticket bekommt eigene, kleine
