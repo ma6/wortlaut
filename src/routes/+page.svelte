@@ -56,6 +56,9 @@
       listen<ReviewAction>("menu://review", (event) => {
         if (view === "editor") editor?.reviewAction(event.payload);
       }),
+      listen<string>("menu://find", (event) => {
+        if (view === "editor") void editor?.findAction(event.payload);
+      }),
       listen<string>("menu://annotate", (event) => {
         if (view === "editor") editor?.annotate(event.payload);
       }),

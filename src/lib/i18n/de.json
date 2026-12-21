@@ -721,6 +721,26 @@
       "other": "Das Update hat nicht geklappt. Versuch es später noch einmal oder lade die neue Version als .dmg von GitHub."
     }
   },
+  "find": {
+    "label": "Suchen",
+    "field": "Suchen",
+    "none": "Keine Treffer",
+    "count": "{index} von {count}",
+    "previous": "Vorheriger Treffer",
+    "next": "Nächster Treffer",
+    "caseSensitive": "Groß-/Kleinschreibung beachten",
+    "showReplace": "Ersetzen",
+    "replaceField": "Ersetzen durch",
+    "replace": "Ersetzen",
+    "replaceAll": "Alle ersetzen",
+    "hint": "Namen in Kopfzeilen, Zeitstempel, Marken und Notizen bleiben unverändert.",
+    "locked": "Dieser Treffer steht in einer Kopfzeile, einem Zeitstempel, einer Marke oder einer Notiz und bleibt unverändert.",
+    "replaced": "{count} Treffer ersetzt.",
+    "replaced_one": "1 Treffer ersetzt.",
+    "kept": "{count} Treffer in Kopfzeilen, Zeitstempeln, Marken oder Notizen bleiben unverändert.",
+    "kept_one": "1 Treffer in einer Kopfzeile, einem Zeitstempel, einer Marke oder einer Notiz bleibt unverändert.",
+    "close": "Suche schließen"
+  },
   "review": {
     "start": "Überarbeiten",
     "startHint": "Unsichere Stellen der Reihe nach durchgehen",

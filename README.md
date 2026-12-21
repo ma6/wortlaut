@@ -319,6 +319,15 @@ entry takes it off the list; the file stays where it is.
   selected, that text moves; with the cursor in the name or at the start of
   the text, the whole paragraph. Both are in the **Edit** menu as **Assign
   to Previous Speaker** and **Assign to Next Speaker**.
+- **Find** (⌘F, **Edit → Find**) searches the text as you type and shows
+  how many matches there are; Return or ⌘G goes to the next one, ⇧Return or
+  ⇧⌘G to the previous one. While the find bar is open, ⌘G and ⇧⌘G belong
+  to it; otherwise they go through uncertain words. **Find and Replace…**
+  (⌥⌘F) replaces the current match or all of them; ⌘Z takes back a whole
+  **Replace All**. Names in turn heads, timestamps, marks and notes are
+  found but never replaced, so a replacement cannot break a turn head; to
+  rename a person, change the name in a turn head or in **Details**. Find
+  works in both views. Esc closes the bar.
 - Changes are saved automatically, a moment after you stop typing.
   Opening a file never changes it.
 - **File → Close** (⌘W) saves and closes the transcript, takes it off the
@@ -376,7 +385,8 @@ word, jumps to the first one and moves on by itself after each decision:
 
 While you review, the sidebar lists all uncertain words, the same wording
 grouped and the most frequent first, so a term that is always wrong stands
-out. Click one to jump there. ⌘G / ⇧⌘G go to the next or previous word.
+out. Click one to jump there. ⌘G / ⇧⌘G go to the next or previous word
+(unless the find bar is open).
 Every decision can be undone with ⌘Z. Reviewing works in both views.
 
 ## Subtitles and plain text

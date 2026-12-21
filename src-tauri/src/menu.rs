@@ -6,6 +6,7 @@
 //! convention.
 
 use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu};
+use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{AppHandle, Runtime};
 
 pub const SETTINGS_ID: &str = "settings";
@@ -48,6 +49,16 @@ pub const ADD_NOTE_ID: &str = "annotate:note";
 pub const ASSIGN_SPEAKER_ID: &str = "annotate:speaker";
 pub const ASSIGN_PREVIOUS_ID: &str = "annotate:speaker-previous";
 pub const ASSIGN_NEXT_ID: &str = "annotate:speaker-next";
+/// Find and replace (#96), sent as `menu://find`.
+pub const FIND_ID: &str = "find:open";
+pub const FIND_REPLACE_ID: &str = "find:replace";
+pub const FIND_NEXT_ID: &str = "find:next";
+pub const FIND_PREVIOUS_ID: &str = "find:previous";
+/// ⌘G and ⇧⌘G belong to the search while its bar is open, otherwise to the
+/// review (#96). Kept here so a menu built again keeps the right owner.
+static FIND_OPEN: AtomicBool = AtomicBool::new(false);
+const NEXT_KEY: &str = "CmdOrCtrl+G";
+const PREVIOUS_KEY: &str = "Shift+CmdOrCtrl+G";
 /// Shows the transcript text as Markdown source (#42).
 pub const SOURCE_ID: &str = "source";
 /// Menu items whose check mark the main window keeps in step.
@@ -95,6 +106,11 @@ pub struct Labels {
     pub copy: &'static str,
     pub paste: &'static str,
     pub select_all: &'static str,
+    pub find_menu: &'static str,
+    pub find: &'static str,
+    pub find_replace: &'static str,
+    pub find_next: &'static str,
+    pub find_previous: &'static str,
     pub review: &'static str,
     pub review_next: &'static str,
     pub review_previous: &'static str,
@@ -156,6 +172,11 @@ pub fn labels(lang: Lang) -> Labels {
             copy: "Kopieren",
             paste: "Einsetzen",
             select_all: "Alles auswählen",
+            find_menu: "Suchen",
+            find: "Suchen\u{202f}…",
+            find_replace: "Suchen und ersetzen\u{202f}…",
+            find_next: "Weitersuchen",
+            find_previous: "Rückwärts suchen",
             review: "Unsichere Stellen überarbeiten",
             review_next: "Nächste unsichere Stelle",
             review_previous: "Vorherige unsichere Stelle",
@@ -206,6 +227,11 @@ pub fn labels(lang: Lang) -> Labels {
             copy: "Copy",
             paste: "Paste",
             select_all: "Select All",
+            find_menu: "Find",
+            find: "Find…",
+            find_replace: "Find and Replace…",
+            find_next: "Find Next",
+            find_previous: "Find Previous",
             review: "Review Uncertain Words",
             review_next: "Next Uncertain Word",
             review_previous: "Previous Uncertain Word",
@@ -237,8 +263,41 @@ pub fn labels(lang: Lang) -> Labels {
     }
 }
 
+/// Which item gets a shortcut: the search's ones or the review's (#96).
+fn keys(find_open: bool, for_find: bool, key: &'static str) -> Option<&'static str> {
+    (find_open == for_find).then_some(key)
+}
+
+/// Gives ⌘G and ⇧⌘G to the search (open) or back to the review (#96).
+pub fn set_find_open<R: Runtime>(app: &AppHandle<R>, open: bool) {
+    FIND_OPEN.store(open, Ordering::Relaxed);
+    let Some(menu) = app.menu() else { return };
+    for (id, for_find, key) in [
+        (FIND_NEXT_ID, true, NEXT_KEY),
+        (FIND_PREVIOUS_ID, true, PREVIOUS_KEY),
+        (REVIEW_NEXT_ID, false, NEXT_KEY),
+        (REVIEW_PREVIOUS_ID, false, PREVIOUS_KEY),
+    ] {
+        if let Some(item) = menu.get(id).and_then(|i| i.as_menuitem().cloned()) {
+            let _ = item.set_accelerator(keys(open, for_find, key));
+        }
+    }
+}
+
 pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R>> {
     let l = labels(lang);
+    let find_open = FIND_OPEN.load(Ordering::Relaxed);
+    let find = Submenu::with_items(
+        app,
+        l.find_menu,
+        true,
+        &[
+            &MenuItem::with_id(app, FIND_ID, l.find, true, Some("CmdOrCtrl+F"))?,
+            &MenuItem::with_id(app, FIND_REPLACE_ID, l.find_replace, true, Some("Alt+CmdOrCtrl+F"))?,
+            &MenuItem::with_id(app, FIND_NEXT_ID, l.find_next, true, keys(find_open, true, NEXT_KEY))?,
+            &MenuItem::with_id(app, FIND_PREVIOUS_ID, l.find_previous, true, keys(find_open, true, PREVIOUS_KEY))?,
+        ],
+    )?;
     let settings = MenuItem::with_id(app, SETTINGS_ID, l.settings, true, Some("CmdOrCtrl+,"))?;
     let open = MenuItem::with_id(app, OPEN_ID, l.open, true, Some("CmdOrCtrl+O"))?;
     let new_recording = MenuItem::with_id(
@@ -275,9 +334,11 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
             &PredefinedMenuItem::paste(app, Some(l.paste))?,
             &PredefinedMenuItem::select_all(app, Some(l.select_all))?,
             &PredefinedMenuItem::separator(app)?,
+            &find,
+            &PredefinedMenuItem::separator(app)?,
             &MenuItem::with_id(app, REVIEW_TOGGLE_ID, l.review, true, Some("Shift+CmdOrCtrl+U"))?,
-            &MenuItem::with_id(app, REVIEW_NEXT_ID, l.review_next, true, Some("CmdOrCtrl+G"))?,
-            &MenuItem::with_id(app, REVIEW_PREVIOUS_ID, l.review_previous, true, Some("Shift+CmdOrCtrl+G"))?,
+            &MenuItem::with_id(app, REVIEW_NEXT_ID, l.review_next, true, keys(find_open, false, NEXT_KEY))?,
+            &MenuItem::with_id(app, REVIEW_PREVIOUS_ID, l.review_previous, true, keys(find_open, false, PREVIOUS_KEY))?,
             &MenuItem::with_id(app, REVIEW_KEEP_ID, l.review_keep, true, Some("CmdOrCtrl+Enter"))?,
             &MenuItem::with_id(app, REVIEW_LISTEN_ID, l.review_listen, true, Some("Alt+CmdOrCtrl+L"))?,
             &PredefinedMenuItem::separator(app)?,
@@ -481,11 +542,28 @@ mod tests {
     }
 
     #[test]
+    fn find_and_review_share_cmd_g_one_at_a_time() {
+        for (id, action) in [
+            (FIND_ID, "open"),
+            (FIND_REPLACE_ID, "replace"),
+            (FIND_NEXT_ID, "next"),
+            (FIND_PREVIOUS_ID, "previous"),
+        ] {
+            assert_eq!(id.strip_prefix("find:"), Some(action));
+        }
+        for open in [false, true] {
+            assert_eq!(keys(open, true, NEXT_KEY).is_some(), open);
+            assert_eq!(keys(open, false, NEXT_KEY).is_some(), !open);
+        }
+        assert_eq!(labels(Lang::En).find_replace, "Find and Replace…");
+    }
+
+    #[test]
     fn settings_label_ends_with_ellipsis() {
         // An ellipsis signals that a further step follows (Dessau writing rule).
         for lang in [Lang::De, Lang::En] {
             let l = labels(lang);
-            for label in [l.settings, l.open, l.import_transcript, l.pseudonymise, l.export, l.send, l.retranscribe, l.insert_mark, l.add_note, l.assign_speaker] {
+            for label in [l.find, l.find_replace, l.settings, l.open, l.import_transcript, l.pseudonymise, l.export, l.send, l.retranscribe, l.insert_mark, l.add_note, l.assign_speaker] {
                 assert!(label.ends_with('…'), "{label}");
                 // Narrow no-break space, never a plain one (#54).
                 assert!(!label.ends_with(" …"), "{label}");

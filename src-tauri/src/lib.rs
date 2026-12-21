@@ -196,6 +196,12 @@ fn set_menu_checked(app: AppHandle, id: String, checked: bool) {
     }
 }
 
+/// The find bar opened or closed (#96): ⌘G and ⇧⌘G change hands.
+#[tauri::command]
+fn set_find_open(app: AppHandle, open: bool) {
+    menu::set_find_open(&app, open);
+}
+
 #[tauri::command]
 fn open_about(app: AppHandle, title: Option<String>) -> Result<(), String> {
     show_about(&app, title.as_deref()).map_err(|e| e.to_string())
@@ -762,6 +768,8 @@ pub fn run() {
                 let _ = app.emit_to("main", "menu://playback", action);
             } else if let Some(action) = event.id().as_ref().strip_prefix("review:") {
                 let _ = app.emit_to("main", "menu://review", action);
+            } else if let Some(action) = event.id().as_ref().strip_prefix("find:") {
+                let _ = app.emit_to("main", "menu://find", action);
             } else if let Some(action) = event.id().as_ref().strip_prefix("annotate:") {
                 let _ = app.emit_to("main", "menu://annotate", action);
             } else if event.id() == menu::RETRANSCRIBE_ID {
@@ -795,6 +803,7 @@ pub fn run() {
             open_settings,
             set_menu_checked,
             set_menu_language,
+            set_find_open,
             find_recording,
             ytdlp_status,
             ytdlp_install,

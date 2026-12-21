@@ -721,6 +721,26 @@
       "other": "The update did not work. Try again later or download the new version as a .dmg from GitHub."
     }
   },
+  "find": {
+    "label": "Find",
+    "field": "Find",
+    "none": "No matches",
+    "count": "{index} of {count}",
+    "previous": "Previous match",
+    "next": "Next match",
+    "caseSensitive": "Match case",
+    "showReplace": "Replace",
+    "replaceField": "Replace with",
+    "replace": "Replace",
+    "replaceAll": "Replace All",
+    "hint": "Names in turn heads, timestamps, marks and notes stay as they are.",
+    "locked": "This match is in a turn head, a timestamp, a mark or a note and stays as it is.",
+    "replaced": "{count} matches replaced.",
+    "replaced_one": "1 match replaced.",
+    "kept": "{count} matches in turn heads, timestamps, marks or notes stay as they are.",
+    "kept_one": "1 match in a turn head, a timestamp, a mark or a note stays as it is.",
+    "close": "Close Find"
+  },
   "review": {
     "start": "Review",
     "startHint": "Go through the uncertain words one by one",

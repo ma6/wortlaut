@@ -3,7 +3,7 @@
   // interview, people) in a sidebar on the right (#41). Changes are saved on
   // their own; the .md file stays what counts.
   import { revealItemInDir } from "@tauri-apps/plugin-opener";
-  import { isTauri } from "@tauri-apps/api/core";
+  import { invoke, isTauri } from "@tauri-apps/api/core";
   import { LogicalPosition } from "@tauri-apps/api/dpi";
   import { Menu, PredefinedMenuItem } from "@tauri-apps/api/menu";
   import { i18n, t } from "$lib/i18n/index.svelte";
@@ -14,7 +14,7 @@
   import { detectPlatform } from "$lib/platform";
   import { ROLES, type Role } from "$lib/export/people";
   import type { DocumentSession } from "$lib/document/session.svelte";
-  import { untrack } from "svelte";
+  import { tick, untrack } from "svelte";
   import MarkdownEditor from "./MarkdownEditor.svelte";
   import SourceEditor from "./SourceEditor.svelte";
   import PlayerBar from "./PlayerBar.svelte";
@@ -41,6 +41,7 @@
   import { newPersonName, type Direction } from "$lib/document/assign";
   import { notesIn } from "$lib/document/annotate";
   import NoteDialog from "./NoteDialog.svelte";
+  import FindBar from "./FindBar.svelte";
 
   let { session, onpseudonymise }: { session: DocumentSession; onpseudonymise: () => void } = $props();
 
@@ -271,6 +272,30 @@
     else if (kind === "speaker-next") assignTowards("next");
   }
 
+  // Find and replace (#96). While the bar is open, ⌘G and ⇧⌘G move between
+  // matches; the menu moves the shortcuts over so it shows the right ones.
+  let findOpen = $state(false);
+  let findBar: FindBar | undefined = $state();
+  $effect(() => {
+    const open = findOpen;
+    if (isTauri()) void invoke("set_find_open", { open });
+  });
+  $effect(() => () => {
+    if (isTauri()) void invoke("set_find_open", { open: false });
+  });
+
+  /** Menu "Edit › Find" (#96). */
+  export async function findAction(action: string): Promise<void> {
+    if (action === "open" || action === "replace") {
+      findOpen = true;
+      await tick();
+      await findBar?.open(action === "replace");
+    } else if (action === "next" || action === "previous") {
+      if (!findOpen) return findAction("open");
+      findBar?.next(action === "next" ? 1 : -1);
+    }
+  }
+
   /** Menu "Edit" (#58). */
   export function reviewAction(action: ReviewAction): void {
     if (action === "toggle") return toggleReview();
@@ -444,6 +469,10 @@
     </div>
   {/if}
 
+  {#if findOpen}
+    <FindBar bind:this={findBar} target={text} onclose={() => (findOpen = false)} />
+  {/if}
+
   <div class="body">
     <section class="text" aria-labelledby="doc-text-title">
       <h2 id="doc-text-title" class="visually-hidden">{t("editor.text")}</h2>
@@ -613,7 +642,7 @@
   .doc {
     container-type: inline-size;
     display: grid;
-    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
     flex: 1;
     min-height: 0;
   }
@@ -628,16 +657,20 @@
     grid-row: 2;
   }
 
-  .doc > .body {
+  .doc > :global(.find) {
     grid-row: 3;
   }
 
-  .doc > :global(.review) {
+  .doc > .body {
     grid-row: 4;
   }
 
-  .doc > :global(.player) {
+  .doc > :global(.review) {
     grid-row: 5;
+  }
+
+  .doc > :global(.player) {
+    grid-row: 6;
   }
 
   .bar {
