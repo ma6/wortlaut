@@ -39,6 +39,7 @@
     setQuery,
     stepTr,
   } from "$lib/document/editor/find";
+  import { playingPlugin, playingTurn, setPlaying, turnFor } from "$lib/document/editor/playing";
   import { NO_RESULT, type FindOptions, type FindResult, type ReplaceResult } from "$lib/document/find";
 
   interface Props {
@@ -122,6 +123,7 @@
       .use(prose(() => editNoteOnDoubleClick))
       .use(prose(() => reviewPlugin()))
       .use(prose(() => findPlugin()))
+      .use(prose(() => playingPlugin()))
       .create()
       .then((created) => {
         editor = created;
@@ -468,6 +470,24 @@
     });
   }
 
+  /**
+   * Marks the turn playing at `seconds` (#98), or none with null. With
+   * `follow`, a new turn is scrolled into view.
+   */
+  export function highlightTime(seconds: number | null, follow: boolean): void {
+    editor?.action((ctx) => {
+      const view = ctx.get(editorViewCtx);
+      const before = playingTurn(view.state);
+      const next = turnFor(view.state.doc, seconds);
+      if (before?.from === next?.from && before?.to === next?.to) return;
+      view.dispatch(setPlaying(view.state.tr, seconds));
+      if (!next || !follow) return;
+      const dom = view.nodeDOM(next.from);
+      const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (dom instanceof Element) dom.scrollIntoView({ block: "nearest", behavior: smooth ? "smooth" : "auto" });
+    });
+  }
+
   /** Puts the cursor back into the text. */
   export function focus(): void {
     editor?.action((ctx) => ctx.get(editorViewCtx).focus());
@@ -569,6 +589,13 @@
     color: inherit;
     background: color-mix(in srgb, var(--status-warning, var(--accent)) 22%, transparent);
     border-radius: 2px;
+  }
+
+  /* The turn playing (#98): a tint and a line at the side, not only a colour. */
+  .editor :global(.turn--playing) {
+    background: var(--turn-playing);
+    box-shadow: -6px 0 0 var(--turn-playing-edge);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   }
 
   /* Find (#96): the current match also gets a frame, not only a colour. */

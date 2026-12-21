@@ -495,6 +495,11 @@ the time.
 Choose the speed in the bar, from 0.75× to 2×; voices keep their pitch.
 Wortlaut remembers the speed for the next time.
 
+While the recording plays, the turn you hear is highlighted, and the text
+scrolls along. It doesn't scroll while you scroll or type yourself. The
+highlight is only on screen and never changes the file. Imported
+transcripts without exact times have no highlight.
+
 Wortlaut looks for the recording next to the transcript, under the file
 name in `source`. If it is somewhere else, you choose it once; Wortlaut
 remembers it on this Mac, not in the file.

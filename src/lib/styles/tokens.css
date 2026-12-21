@@ -84,6 +84,9 @@
   /* Find (#96): every match, and the current one, which also gets a frame. */
   --find-match: #f8e48a;
   --find-match-current: #f5b74a;
+  /* The turn playing (#98): a tint and a line at its side. */
+  --turn-playing: #e8f0fb;
+  --turn-playing-edge: #0a5fc2;
 }
 
 :root[data-theme="dark"] {
@@ -107,6 +110,8 @@
   --status-info: #5ec8e0;
   --find-match: #5c4c14;
   --find-match-current: #9a6a10;
+  --turn-playing: #1d2a3a;
+  --turn-playing-edge: #6aaef5;
 }
 
 @media (prefers-contrast: more) {

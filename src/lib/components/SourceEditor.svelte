@@ -14,6 +14,7 @@
   import { uncertainSpans, type ReviewSpan } from "$lib/review/review";
   import { assignTo, speakersBetween, type Assignment, type Problem, type Target } from "$lib/document/assign";
   import { turnSpans, turnsBetween } from "$lib/document/retranscribe";
+  import { backdropPieces, turnAt } from "$lib/playback/turns";
   import { commentOf, notePlace, notesIn, noteText, spaced } from "$lib/document/annotate";
   import {
     NO_RESULT,
@@ -93,6 +94,7 @@
   onMount(() => {
     document.addEventListener("selectionchange", track);
     area.value = markdown;
+    text = markdown;
     fit();
     // The width changes with the window, the sidebar and the zoom.
     resize = new ResizeObserver(() => fit());
@@ -109,6 +111,7 @@
 
   function oninput(event?: Event): void {
     shown = null;
+    text = area.value;
     if (found) refind(area.selectionStart);
     if (assigned && event instanceof InputEvent && event.inputType.startsWith("history")) editing = null;
     fit();
@@ -132,14 +135,19 @@
     editing = null;
     const { selectionStart, selectionEnd } = area;
     area.value = next;
+    text = next;
     area.setSelectionRange(Math.min(selectionStart, next.length), Math.min(selectionEnd, next.length));
     fit();
   }
 
   // Review (#58): a textarea cannot colour a word, so a copy of the text
-  // lies behind it, invisible except for the mark around the current place.
+  // lies behind it, invisible except for the marks: the place being
+  // reviewed, the matches of a search (#96) and the turn playing (#98).
+  let text = $state("");
   let shown: { text: string; span: ReviewSpan } | null = $state(null);
   let backdrop: HTMLDivElement;
+  /** The turn being played (#98). */
+  let playing: { from: number; to: number } | null = $state(null);
 
   /** The turns the selection touches, as indices (#60). */
   export function selectedTurns(): [number, number] | null {
@@ -159,7 +167,7 @@
     area.setSelectionRange(span.from + 2, span.to - 2);
     await tick();
     const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-    backdrop?.querySelector("mark")?.scrollIntoView({ block: "center", behavior: smooth ? "smooth" : "auto" });
+    backdrop?.querySelector("mark.review")?.scrollIntoView({ block: "center", behavior: smooth ? "smooth" : "auto" });
   }
 
   /** Replaces a range as typing would, so that undo takes it back. */
@@ -255,27 +263,21 @@
     const at = area.selectionEnd;
     shown = { text: area.value, span: { from: at, to: at, text: "", time: null } };
     await tick();
-    const box = backdrop?.querySelector("mark")?.getBoundingClientRect();
+    const box = backdrop?.querySelector("mark.review")?.getBoundingClientRect();
     shown = before;
     return box ? { x: box.left, y: box.bottom + 4 } : null;
   }
 
   // Find (#96): the matches lie in the copy behind the text, like the review.
-  let found: { text: string; query: string; options: FindOptions; matches: Match[]; index: number | null } | null =
-    $state(null);
+  let found: { query: string; options: FindOptions; matches: Match[]; index: number | null } | null = $state(null);
 
-  /** Pieces of the copy behind the text, the matches as marks. */
+  /** Pieces of the copy behind the text, each with the classes of the marks over it. */
   const pieces = $derived.by(() => {
-    if (!found) return [];
-    const out: { text: string; mark: string | null }[] = [];
-    let last = 0;
-    found.matches.forEach((m, i) => {
-      out.push({ text: found!.text.slice(last, m.from), mark: null });
-      out.push({ text: found!.text.slice(m.from, m.to), mark: i === found!.index ? "find find--current" : "find" });
-      last = m.to;
-    });
-    out.push({ text: found.text.slice(last), mark: null });
-    return out;
+    const ranges: { from: number; to: number; cls: string }[] = [];
+    if (shown) ranges.push({ ...shown.span, cls: "review" });
+    found?.matches.forEach((m, i) => ranges.push({ ...m, cls: i === found!.index ? "find find--current" : "find" }));
+    if (playing) ranges.push({ ...playing, cls: "playing" });
+    return backdropPieces(text, ranges);
   });
 
   function result(): FindResult {
@@ -286,7 +288,7 @@
   function refind(near: number): void {
     if (!found) return;
     const matches = markdownMatches(area.value, found.query, found.options);
-    found = { ...found, text: area.value, matches, index: matchFrom(matches, near) };
+    found = { ...found, matches, index: matchFrom(matches, near) };
   }
 
   /** Selects the current match and scrolls to it; focus stays in the find bar. */
@@ -301,7 +303,7 @@
 
   export function find(query: string, options: FindOptions): FindResult {
     if (!area) return NO_RESULT;
-    found = { text: area.value, query, options, matches: [], index: null };
+    found = { query, options, matches: [], index: null };
     refind(area.selectionStart);
     void showMatch();
     return result();
@@ -342,6 +344,23 @@
     area?.focus();
   }
 
+  /**
+   * Marks the turn playing at `seconds` (#98), or none with null. With
+   * `follow`, a new turn is scrolled into view.
+   */
+  export async function highlightTime(seconds: number | null, follow: boolean): Promise<void> {
+    if (!area) return;
+    const turns = turnSpans(area.value);
+    const i = seconds === null ? null : turnAt(turns, seconds);
+    const next = i === null ? null : { from: turns[i].headFrom, to: turns[i].textTo };
+    if (next?.from === playing?.from && next?.to === playing?.to) return;
+    playing = next;
+    if (!next || !follow) return;
+    await tick();
+    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    backdrop?.querySelector("mark.playing")?.scrollIntoView({ block: "nearest", behavior: smooth ? "smooth" : "auto" });
+  }
+
   /** Renames a person in every turn head. */
   export function rename(from: string, to: string): void {
     if (!area) return;
@@ -355,7 +374,7 @@
 <div class="wrap">
   <!-- No whitespace inside: the copy must match the text exactly. -->
   <!-- prettier-ignore -->
-  <div class="backdrop" aria-hidden="true" bind:this={backdrop}>{#if shown}{shown.text.slice(0, shown.span.from)}<mark class="review">{shown.text.slice(shown.span.from, shown.span.to)}</mark>{shown.text.slice(shown.span.to)}{:else if found}{#each pieces as piece, i (i)}{#if piece.mark}<mark class={piece.mark}>{piece.text}</mark>{:else}{piece.text}{/if}{/each}{/if}</div>
+  <div class="backdrop" aria-hidden="true" bind:this={backdrop}>{#each pieces as piece, i (i)}{#if piece.cls}<mark class={piece.cls}>{piece.text}</mark>{:else}{piece.text}{/if}{/each}</div>
 <textarea
   bind:this={area}
   class="source selectable"
@@ -401,6 +420,14 @@
     background: color-mix(in srgb, var(--status-warning, var(--accent)) 22%, transparent);
     outline: 2px solid var(--accent-ink);
     outline-offset: 1px;
+  }
+
+  /* The turn playing (#98). */
+  .backdrop .playing {
+    background: var(--turn-playing);
+    box-shadow: -6px 0 0 var(--turn-playing-edge);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
   }
 
   /* Find (#96): the current match also gets a frame, not only a colour. */

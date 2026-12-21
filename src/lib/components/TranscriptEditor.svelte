@@ -342,6 +342,29 @@
     return () => player.setContext(null);
   });
 
+  // Following the recording (#98): the turn playing is highlighted and
+  // scrolled into view, but not while you scroll or type yourself. Without
+  // exact times (some imported transcripts) nothing is highlighted.
+  const followable = $derived(
+    player.visible && !session.meta.pseudonymized && session.transcriptionSettings().timed,
+  );
+  let lastOwnMove = 0;
+  let textSection: HTMLElement | undefined = $state();
+  $effect(() => {
+    const el = textSection;
+    if (!el) return;
+    const ownMove = () => (lastOwnMove = Date.now());
+    const events = ["wheel", "touchmove", "keydown", "mousedown"] as const;
+    events.forEach((e) => el.addEventListener(e, ownMove, { passive: true }));
+    return () => events.forEach((e) => el.removeEventListener(e, ownMove));
+  });
+  $effect(() => {
+    const seconds = followable ? player.current : null;
+    const target = text;
+    if (!target) return;
+    untrack(() => void target.highlightTime(seconds, Date.now() - lastOwnMove > 3000));
+  });
+
   // Formatted or source (#42). The view shown follows the setting, but
   // only after the text on screen has been taken over: Milkdown reports
   // changes with a delay, and the next view starts from session.body.
@@ -474,7 +497,7 @@
   {/if}
 
   <div class="body">
-    <section class="text" aria-labelledby="doc-text-title">
+    <section class="text" aria-labelledby="doc-text-title" bind:this={textSection}>
       <h2 id="doc-text-title" class="visually-hidden">{t("editor.text")}</h2>
       {#key session}
         <div class="text__page" style:zoom={settings.transcriptZoom}>
