@@ -815,6 +815,8 @@ pub fn run() {
                 let _ = app.emit_to("main", "menu://pseudonymise", ());
             } else if event.id() == menu::EXPORT_ID {
                 let _ = app.emit_to("main", "menu://export", ());
+            } else if event.id() == menu::CLIP_ID {
+                let _ = app.emit_to("main", "menu://clip", ());
             } else if event.id() == menu::SEND_ID {
                 let _ = app.emit_to("main", "menu://send", ());
             } else if event.id() == menu::CLOSE_ID || event.id() == menu::CLOSE_WINDOW_ID {

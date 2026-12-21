@@ -40,6 +40,8 @@ class Player {
   name = $state("");
 
   private audio: HTMLAudioElement | null = null;
+  /** Where playing a range stops (#103); null plays on. */
+  private stopAt: number | null = null;
   /** The open editor; the bar is there as long as one is. */
   private context = $state.raw<PlaybackContext | null>(null);
   /** The .md the loaded source belongs to. */
@@ -52,6 +54,10 @@ class Player {
   attach(audio: HTMLAudioElement): () => void {
     this.audio = audio;
     const sync = () => {
+      if (this.stopAt !== null && audio.currentTime >= this.stopAt) {
+        this.stopAt = null;
+        audio.pause();
+      }
       this.current = audio.currentTime;
       this.duration = Number.isFinite(audio.duration) ? audio.duration : null;
       this.playing = !audio.paused;
@@ -101,13 +107,23 @@ class Player {
   }
 
   async playFrom(seconds: number): Promise<void> {
+    this.stopAt = null;
     if (!(await this.load()) || !this.audio) return;
     this.audio.currentTime = seconds;
     await this.start();
     announce(t("playback.from", { time: formatTimestamp(seconds) }));
   }
 
+  /** Plays from `start` to `end` and stops there, to check a clip (#103). */
+  async playRange(start: number, end: number): Promise<void> {
+    if (!(await this.load()) || !this.audio) return;
+    this.audio.currentTime = start;
+    this.stopAt = end;
+    await this.start();
+  }
+
   async toggle(): Promise<void> {
+    this.stopAt = null;
     if (this.playing && this.audio) {
       this.audio.pause();
       announce(t("playback.paused", { time: formatTimestamp(this.audio.currentTime) }));

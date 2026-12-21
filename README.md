@@ -378,6 +378,17 @@ pseudonyms as the pseudonymised version (participant ID or role) and
 replaces the names of the people and your own terms in the text with their
 placeholders. Quotation marks follow the language of the app.
 
+## Saving a clip
+
+To show a passage in a presentation, select it and choose **File → Save
+Clip…** (also in the **…** menu). Times within a turn are estimated, so the
+dialog shows start and end: listen to each, move them in steps of half a
+second or type a time, then save. A clip is audio (M4A); from a video
+recording you can also save video (MP4, macOS only). Cuts are exact,
+because Wortlaut encodes the clip again. The clip holds the real voices and
+faces of the people, so share it only as far as their consent allows. A
+pseudonymised version has no clips.
+
 ## Reviewing uncertain words
 
 Words the recognition was unsure about are marked in the text. You don't

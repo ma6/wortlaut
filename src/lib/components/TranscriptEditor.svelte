@@ -43,6 +43,8 @@
   import NoteDialog from "./NoteDialog.svelte";
   import FindBar from "./FindBar.svelte";
   import { buildQuote } from "$lib/export/quote";
+  import ClipDialog from "./ClipDialog.svelte";
+  import { clipRange } from "$lib/playback/clip";
   import { pseudonymLabels } from "$lib/pseudonym/review.svelte";
 
   let { session, onpseudonymise }: { session: DocumentSession; onpseudonymise: () => void } = $props();
@@ -153,6 +155,7 @@
     const items = [
       { id: "assign", text: t("assign.open"), action: () => void assignSpeaker() },
       ...(retranscribable ? [{ id: "retranscribe", text: t("retranscribe.open"), action: openRetranscribe }] : []),
+      ...(session.meta.pseudonymized ? [] : [{ id: "clip", text: t("clip.open"), action: () => void openClip() }]),
       { id: "pseudonymise", text: t("pseudonym.open"), action: onpseudonymise },
       { id: "send", text: t("send.open"), action: openSend },
       { id: "reveal", text: revealLabel, action: () => void revealItemInDir(session.path) },
@@ -323,6 +326,32 @@
     } catch {
       note(t("quote.failed"));
     }
+  }
+
+  // Clips (#103): a passage of the recording, never from a pseudonymised version.
+  let clipDialog: ClipDialog | undefined = $state();
+
+  /** File › Save Clip… (#103). */
+  export async function openClip(): Promise<void> {
+    if (session.meta.pseudonymized) return note(t("clip.pseudonymized"));
+    const range = text?.selection();
+    if (!range || range.from === range.to) return note(t("clip.noSelection"));
+    const duration = parseTimestamp(session.meta.duration ?? "");
+    const times = clipRange(range.body, range.from, range.to, duration);
+    if (!times) return note(t("clip.noTimes"));
+    const recording = await player.locate();
+    if (!recording) return;
+    let hasVideo = false;
+    try {
+      const [probe, supported] = await Promise.all([
+        invoke<{ hasVideo: boolean }>("probe_file", { path: recording }),
+        invoke<boolean>("clip_video_supported"),
+      ]);
+      hasVideo = probe.hasVideo && supported;
+    } catch {
+      // Without the probe, an audio clip still works.
+    }
+    clipDialog?.open({ recording, ...times, duration, hasVideo });
   }
 
   /** Menu "Edit" (#58). */
@@ -679,6 +708,11 @@
   <ExportDialog bind:this={exportDialog} {session} />
   <SendDialog bind:this={sendDialog} {session} {onpseudonymise} />
   <NoteDialog bind:this={noteDialog} onsave={saveNote} />
+  <ClipDialog
+    bind:this={clipDialog}
+    mdPath={session.path}
+    onsaved={(path) => note(t("clip.saved", { name: fileName(path) }))}
+  />
   <RetranscribeDialog
     bind:this={retranscribe}
     {session}

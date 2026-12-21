@@ -56,6 +56,9 @@
       listen<ReviewAction>("menu://review", (event) => {
         if (view === "editor") editor?.reviewAction(event.payload);
       }),
+      listen("menu://clip", () => {
+        if (view === "editor") void editor?.openClip();
+      }),
       listen<string>("menu://quote", (event) => {
         if (view === "editor") void editor?.copyQuote(event.payload);
       }),
