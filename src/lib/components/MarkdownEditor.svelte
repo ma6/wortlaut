@@ -8,8 +8,9 @@
   import { history } from "@milkdown/kit/plugin/history";
   import { closeHistory } from "@milkdown/kit/prose/history";
   import { listener, listenerCtx } from "@milkdown/kit/plugin/listener";
-  import { getMarkdown, replaceAll } from "@milkdown/kit/utils";
+  import { getMarkdown, replaceAll as replaceAllMarkdown } from "@milkdown/kit/utils";
   import { Plugin, Selection, TextSelection } from "@milkdown/kit/prose/state";
+  import type { EditorView } from "@milkdown/kit/prose/view";
   import { parseTimestamp } from "$lib/format";
   import { configureTranscript, transcriptSyntax } from "$lib/document/editor/syntax";
   import { renameSpeakerInDoc } from "$lib/document/editor/rename";
@@ -28,6 +29,17 @@
   import { $prose as prose } from "@milkdown/kit/utils";
   import { settings } from "$lib/settings.svelte";
   import { notePlace, noteText, spaced } from "$lib/document/annotate";
+  import {
+    clearFind as clearFindTr,
+    currentSelection,
+    findPlugin,
+    replaceAllTr,
+    replaceCurrentTr,
+    resultOf,
+    setQuery,
+    stepTr,
+  } from "$lib/document/editor/find";
+  import { NO_RESULT, type FindOptions, type FindResult, type ReplaceResult } from "$lib/document/find";
 
   interface Props {
     /** The markdown body (without front matter) to start with. */
@@ -109,6 +121,7 @@
       .use(prose(() => playOnClick))
       .use(prose(() => editNoteOnDoubleClick))
       .use(prose(() => reviewPlugin()))
+      .use(prose(() => findPlugin()))
       .create()
       .then((created) => {
         editor = created;
@@ -119,6 +132,8 @@
           dom.setAttribute("role", "textbox");
           if (lang) dom.setAttribute("lang", lang);
         });
+        if (pendingFind) find(...pendingFind);
+        pendingFind = null;
       });
   });
 
@@ -140,7 +155,7 @@
       editor.action((ctx) => {
         const view = ctx.get(editorViewCtx);
         const { anchor } = view.state.selection;
-        replaceAll(next)(ctx);
+        replaceAllMarkdown(next)(ctx);
         const size = view.state.doc.content.size;
         const pos = Math.min(anchor, size);
         view.dispatch(view.state.tr.setSelection(Selection.near(view.state.doc.resolve(pos))).setMeta("addToHistory", false));
@@ -377,6 +392,87 @@
     );
   }
 
+  /** Scrolls a position into the middle of the text column. */
+  function scrollTo(view: EditorView, pos: number): void {
+    const { node } = view.domAtPos(pos + 1);
+    const el = node instanceof Element ? node : node.parentElement;
+    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el?.scrollIntoView({ block: "center", behavior: smooth ? "smooth" : "auto" });
+  }
+
+  /** A search asked for before the editor was ready (switching the view). */
+  let pendingFind: [string, FindOptions] | null = null;
+
+  /** Selects the current match and scrolls to it; focus stays in the find bar. */
+  function showMatch(view: EditorView): FindResult {
+    const selection = currentSelection(view.state);
+    if (selection) {
+      view.dispatch(view.state.tr.setSelection(selection).setMeta("addToHistory", false));
+      scrollTo(view, selection.from);
+    }
+    return resultOf(view.state);
+  }
+
+  /** Find (#96): starts or changes the search from the cursor. */
+  export function find(query: string, options: FindOptions): FindResult {
+    if (!editor) pendingFind = [query, options];
+    return (
+      editor?.action((ctx) => {
+        const view = ctx.get(editorViewCtx);
+        view.dispatch(setQuery(view.state.tr, query, options, view.state.selection.from));
+        return showMatch(view);
+      }) ?? NO_RESULT
+    );
+  }
+
+  export function findStep(direction: 1 | -1): FindResult {
+    return (
+      editor?.action((ctx) => {
+        const view = ctx.get(editorViewCtx);
+        view.dispatch(stepTr(view.state, direction));
+        return showMatch(view);
+      }) ?? NO_RESULT
+    );
+  }
+
+  /** Replaces the current match, unless it is a name in a head, and goes on. */
+  export function replaceCurrent(text: string): ReplaceResult {
+    return (
+      editor?.action((ctx) => {
+        const view = ctx.get(editorViewCtx);
+        const tr = replaceCurrentTr(view.state, text);
+        if (!tr) return { ...resultOf(view.state), replaced: 0 };
+        view.dispatch(tr);
+        return { ...showMatch(view), replaced: 1 };
+      }) ?? { ...NO_RESULT, replaced: 0 }
+    );
+  }
+
+  /** Replaces every match outside the heads, as one undo step. */
+  export function replaceAll(text: string): ReplaceResult {
+    return (
+      editor?.action((ctx) => {
+        const view = ctx.get(editorViewCtx);
+        const all = replaceAllTr(view.state, text);
+        if (!all) return { ...resultOf(view.state), replaced: 0 };
+        view.dispatch(all.tr);
+        return { ...resultOf(view.state), replaced: all.replaced };
+      }) ?? { ...NO_RESULT, replaced: 0 }
+    );
+  }
+
+  export function clearFind(): void {
+    editor?.action((ctx) => {
+      const view = ctx.get(editorViewCtx);
+      view.dispatch(clearFindTr(view.state.tr));
+    });
+  }
+
+  /** Puts the cursor back into the text. */
+  export function focus(): void {
+    editor?.action((ctx) => ctx.get(editorViewCtx).focus());
+  }
+
   /** Renames a person in every turn head, as one undo step. */
   export function rename(from: string, to: string): void {
     editor?.action((ctx) => {
@@ -473,6 +569,18 @@
     color: inherit;
     background: color-mix(in srgb, var(--status-warning, var(--accent)) 22%, transparent);
     border-radius: 2px;
+  }
+
+  /* Find (#96): the current match also gets a frame, not only a colour. */
+  .editor :global(.find-match) {
+    background: var(--find-match);
+    border-radius: 2px;
+  }
+
+  .editor :global(.find-match--current) {
+    background: var(--find-match-current);
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 1px;
   }
 
   /* The place being reviewed (#58): a frame as well, not only a colour. */

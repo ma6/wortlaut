@@ -81,6 +81,9 @@
   --status-warning: #8a5a00;
   --status-error: #c0262d;
   --status-info: #00708a;
+  /* Find (#96): every match, and the current one, which also gets a frame. */
+  --find-match: #f8e48a;
+  --find-match-current: #f5b74a;
 }
 
 :root[data-theme="dark"] {
@@ -102,6 +105,8 @@
   --status-warning: #f2b544;
   --status-error: #ff7a73;
   --status-info: #5ec8e0;
+  --find-match: #5c4c14;
+  --find-match-current: #9a6a10;
 }
 
 @media (prefers-contrast: more) {

@@ -15,6 +15,17 @@
   import { assignTo, speakersBetween, type Assignment, type Problem, type Target } from "$lib/document/assign";
   import { turnSpans, turnsBetween } from "$lib/document/retranscribe";
   import { commentOf, notePlace, notesIn, noteText, spaced } from "$lib/document/annotate";
+  import {
+    NO_RESULT,
+    markdownMatches,
+    matchFrom,
+    replaceMatches,
+    step,
+    type FindOptions,
+    type FindResult,
+    type Match,
+    type ReplaceResult,
+  } from "$lib/document/find";
 
   interface Props {
     /** The markdown body (without front matter) to start with. */
@@ -98,6 +109,7 @@
 
   function oninput(event?: Event): void {
     shown = null;
+    if (found) refind(area.selectionStart);
     if (assigned && event instanceof InputEvent && event.inputType.startsWith("history")) editing = null;
     fit();
     onchange(area.value);
@@ -248,6 +260,88 @@
     return box ? { x: box.left, y: box.bottom + 4 } : null;
   }
 
+  // Find (#96): the matches lie in the copy behind the text, like the review.
+  let found: { text: string; query: string; options: FindOptions; matches: Match[]; index: number | null } | null =
+    $state(null);
+
+  /** Pieces of the copy behind the text, the matches as marks. */
+  const pieces = $derived.by(() => {
+    if (!found) return [];
+    const out: { text: string; mark: string | null }[] = [];
+    let last = 0;
+    found.matches.forEach((m, i) => {
+      out.push({ text: found!.text.slice(last, m.from), mark: null });
+      out.push({ text: found!.text.slice(m.from, m.to), mark: i === found!.index ? "find find--current" : "find" });
+      last = m.to;
+    });
+    out.push({ text: found.text.slice(last), mark: null });
+    return out;
+  });
+
+  function result(): FindResult {
+    return found ? { count: found.matches.length, index: found.index } : NO_RESULT;
+  }
+
+  /** Searches the text again, the current match the first from `near`. */
+  function refind(near: number): void {
+    if (!found) return;
+    const matches = markdownMatches(area.value, found.query, found.options);
+    found = { ...found, text: area.value, matches, index: matchFrom(matches, near) };
+  }
+
+  /** Selects the current match and scrolls to it; focus stays in the find bar. */
+  async function showMatch(): Promise<void> {
+    const match = found?.index != null ? found.matches[found.index] : undefined;
+    if (!match) return;
+    area.setSelectionRange(match.from, match.to);
+    await tick();
+    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    backdrop?.querySelector("mark.find--current")?.scrollIntoView({ block: "center", behavior: smooth ? "smooth" : "auto" });
+  }
+
+  export function find(query: string, options: FindOptions): FindResult {
+    if (!area) return NO_RESULT;
+    found = { text: area.value, query, options, matches: [], index: null };
+    refind(area.selectionStart);
+    void showMatch();
+    return result();
+  }
+
+  export function findStep(direction: 1 | -1): FindResult {
+    if (!found) return NO_RESULT;
+    found = { ...found, index: step(found.index, found.matches.length, direction) };
+    void showMatch();
+    return result();
+  }
+
+  /** Replaces the current match, unless it is in a head, a time or a note, and goes on. */
+  export function replaceCurrent(text: string): ReplaceResult {
+    const match = found?.index != null ? found.matches[found.index] : undefined;
+    if (!area || !match || match.locked) return { ...result(), replaced: 0 };
+    edit(match.from, match.to, text);
+    refind(match.from + text.length);
+    void showMatch();
+    return { ...result(), replaced: 1 };
+  }
+
+  /** Replaces every match that may be replaced, as one undo step. */
+  export function replaceAll(text: string): ReplaceResult {
+    if (!area || !found) return { ...result(), replaced: 0 };
+    const replaced = found.matches.filter((m) => !m.locked).length;
+    if (replaced > 0) replaceBody(replaceMatches(area.value, found.matches, text));
+    refind(area.selectionStart);
+    return { ...result(), replaced };
+  }
+
+  export function clearFind(): void {
+    found = null;
+  }
+
+  /** Puts the caret back into the text. */
+  export function focus(): void {
+    area?.focus();
+  }
+
   /** Renames a person in every turn head. */
   export function rename(from: string, to: string): void {
     if (!area) return;
@@ -261,7 +355,7 @@
 <div class="wrap">
   <!-- No whitespace inside: the copy must match the text exactly. -->
   <!-- prettier-ignore -->
-  <div class="backdrop" aria-hidden="true" bind:this={backdrop}>{#if shown}{shown.text.slice(0, shown.span.from)}<mark>{shown.text.slice(shown.span.from, shown.span.to)}</mark>{shown.text.slice(shown.span.to)}{/if}</div>
+  <div class="backdrop" aria-hidden="true" bind:this={backdrop}>{#if shown}{shown.text.slice(0, shown.span.from)}<mark class="review">{shown.text.slice(shown.span.from, shown.span.to)}</mark>{shown.text.slice(shown.span.to)}{:else if found}{#each pieces as piece, i (i)}{#if piece.mark}<mark class={piece.mark}>{piece.text}</mark>{:else}{piece.text}{/if}{/each}{/if}</div>
 <textarea
   bind:this={area}
   class="source selectable"
@@ -300,10 +394,24 @@
 
   .backdrop mark {
     color: transparent;
+    border-radius: 2px;
+  }
+
+  .backdrop .review {
     background: color-mix(in srgb, var(--status-warning, var(--accent)) 22%, transparent);
     outline: 2px solid var(--accent-ink);
     outline-offset: 1px;
-    border-radius: 2px;
+  }
+
+  /* Find (#96): the current match also gets a frame, not only a colour. */
+  .backdrop .find {
+    background: var(--find-match);
+  }
+
+  .backdrop .find--current {
+    background: var(--find-match-current);
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 1px;
   }
 
   .source {

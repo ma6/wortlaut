@@ -25,6 +25,11 @@ export interface FindResult {
   index: number | null;
 }
 
+/** After replacing: how many were replaced (0 for a match in a head). */
+export interface ReplaceResult extends FindResult {
+  replaced: number;
+}
+
 export const NO_RESULT: FindResult = { count: 0, index: null };
 
 function escape(text: string): string {
