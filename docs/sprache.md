@@ -138,6 +138,7 @@ auftauchen.
 | Formatiert | formatted | Ansicht des Texts im Editor mit Formatierung |
 | Quelltext | source | Ansicht des Texts als Markdown, ohne Front-Matter; Menü „Quelltext anzeigen“ |
 | Wiedergabe | playback | Anhören der Aufnahme ab einem Zeitstempel; Menü „Wiedergabe“ |
+| Tempo | speed | Geschwindigkeit der Wiedergabe, 0,75- bis 2-fach; Menü „Schneller“, „Langsamer“, „Normales Tempo“ |
 | Untertitel | subtitles | Export als SRT oder WebVTT |
 | Stapel | batch | mehrere Aufnahmen nacheinander mit einem Profil transkribieren |
 | Link | link | Webadresse eines Videos; die App lädt nur die Tonspur (#19) |

@@ -35,6 +35,10 @@ pub const PLAY_TOGGLE_ID: &str = "playback:toggle";
 pub const PLAY_BACK_ID: &str = "playback:back";
 pub const PLAY_FORWARD_ID: &str = "playback:forward";
 pub const PLAY_HERE_ID: &str = "playback:here";
+/// Speed of playback (#97).
+pub const PLAY_FASTER_ID: &str = "playback:faster";
+pub const PLAY_SLOWER_ID: &str = "playback:slower";
+pub const PLAY_NORMAL_ID: &str = "playback:normal";
 /// Reviewing uncertain words (#58); the id after the prefix is the action.
 pub const REVIEW_TOGGLE_ID: &str = "review:toggle";
 pub const REVIEW_NEXT_ID: &str = "review:next";
@@ -133,6 +137,9 @@ pub struct Labels {
     pub play_back: &'static str,
     pub play_forward: &'static str,
     pub play_here: &'static str,
+    pub play_faster: &'static str,
+    pub play_slower: &'static str,
+    pub play_normal: &'static str,
     pub window: &'static str,
     pub minimize: &'static str,
     pub zoom: &'static str,
@@ -199,6 +206,9 @@ pub fn labels(lang: Lang) -> Labels {
             play_back: "5 Sekunden zurück",
             play_forward: "5 Sekunden vor",
             play_here: "Ab Zeitstempel abspielen",
+            play_faster: "Schneller",
+            play_slower: "Langsamer",
+            play_normal: "Normales Tempo",
             window: "Fenster",
             minimize: "Im Dock ablegen",
             zoom: "Zoomen",
@@ -254,6 +264,9 @@ pub fn labels(lang: Lang) -> Labels {
             play_back: "Back 5 Seconds",
             play_forward: "Forward 5 Seconds",
             play_here: "Play from Timestamp",
+            play_faster: "Faster",
+            play_slower: "Slower",
+            play_normal: "Normal Speed",
             window: "Window",
             minimize: "Minimise",
             zoom: "Zoom",
@@ -381,6 +394,10 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
             &PredefinedMenuItem::separator(app)?,
             &MenuItem::with_id(app, PLAY_BACK_ID, l.play_back, true, Some("Alt+CmdOrCtrl+Left"))?,
             &MenuItem::with_id(app, PLAY_FORWARD_ID, l.play_forward, true, Some("Alt+CmdOrCtrl+Right"))?,
+            &PredefinedMenuItem::separator(app)?,
+            &MenuItem::with_id(app, PLAY_FASTER_ID, l.play_faster, true, Some("Alt+CmdOrCtrl+."))?,
+            &MenuItem::with_id(app, PLAY_SLOWER_ID, l.play_slower, true, Some("Alt+CmdOrCtrl+,"))?,
+            &MenuItem::with_id(app, PLAY_NORMAL_ID, l.play_normal, true, Some("Alt+CmdOrCtrl+0"))?,
         ],
     )?;
 
@@ -519,6 +536,9 @@ mod tests {
             (PLAY_BACK_ID, "back"),
             (PLAY_FORWARD_ID, "forward"),
             (PLAY_HERE_ID, "here"),
+            (PLAY_FASTER_ID, "faster"),
+            (PLAY_SLOWER_ID, "slower"),
+            (PLAY_NORMAL_ID, "normal"),
         ] {
             assert_eq!(id.strip_prefix("playback:"), Some(action));
         }

@@ -3,7 +3,9 @@
   // shortcuts do the same; the state is announced in words.
   import { formatTimestamp } from "$lib/format";
   import { t } from "$lib/i18n/index.svelte";
-  import { player, SKIP_SECONDS } from "$lib/playback/player.svelte";
+  import { formatRate, player, SKIP_SECONDS } from "$lib/playback/player.svelte";
+  import { i18n } from "$lib/i18n/index.svelte";
+  import { PLAYBACK_RATES } from "$lib/settings.svelte";
   import { detectPlatform } from "$lib/platform";
 
   let audio: HTMLAudioElement;
@@ -56,6 +58,17 @@
           / {formatTimestamp(player.duration)}</span
         >{/if}
     </p>
+    <select
+      class="rate"
+      aria-label={t("playback.rate")}
+      title={`${t("playback.rate")} (${keys(".")} / ${keys(",")})`}
+      value={player.rate}
+      onchange={(e) => player.setRate(Number(e.currentTarget.value))}
+    >
+      {#each PLAYBACK_RATES as rate (rate)}
+        <option value={rate}>{formatRate(rate, i18n.locale)}</option>
+      {/each}
+    </select>
     <p class="name text-secondary" title={player.name}>
       {#if player.error}<span role="alert">{player.error}</span>
       {:else if player.loading}{t("playback.preparing")}
@@ -90,6 +103,10 @@
 
   .time {
     margin: 0 var(--space-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rate {
     font-variant-numeric: tabular-nums;
   }
 

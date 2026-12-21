@@ -534,6 +534,9 @@
     "choose": "Aufnahme zum Transkript wählen",
     "failed": "Die Aufnahme lässt sich nicht abspielen.",
     "pseudonymized": "Die pseudonymisierte Fassung hat keine Wiedergabe."
+,
+    "rate": "Tempo",
+    "rateSet": "Tempo {rate}"
   },
   "exportFormats": {
     "srt": "SRT-Untertitel",

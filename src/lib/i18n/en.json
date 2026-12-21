@@ -534,6 +534,9 @@
     "choose": "Choose the recording of this transcript",
     "failed": "The recording can’t be played.",
     "pseudonymized": "A pseudonymised version has no playback."
+,
+    "rate": "Speed",
+    "rateSet": "Speed {rate}"
   },
   "exportFormats": {
     "srt": "SRT subtitles",

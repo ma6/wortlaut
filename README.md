@@ -480,7 +480,8 @@ something fails halfway, the half-written page goes to Notion's trash.
 Click a timestamp like `[00:12:34]` in the text to hear the recording from
 there, for example to check a word marked as uncertain. The bar under the
 text has the same buttons as the **Playback** menu: play/pause, 5 seconds
-back and forward, **Play from Timestamp** (at the cursor), and the time.
+back and forward, **Play from Timestamp** (at the cursor), the speed and
+the time.
 × stops playback. The shortcuts:
 
 | Shortcut | Action |
@@ -488,6 +489,11 @@ back and forward, **Play from Timestamp** (at the cursor), and the time.
 | ⌥⌘P | Play/Pause |
 | ⌥⌘↩ | Play from the timestamp at the cursor (also in Source) |
 | ⌥⌘← / ⌥⌘→ | Back / forward 5 seconds |
+| ⌥⌘. / ⌥⌘, | Faster / slower |
+| ⌥⌘0 | Normal speed |
+
+Choose the speed in the bar, from 0.75× to 2×; voices keep their pitch.
+Wortlaut remembers the speed for the next time.
 
 Wortlaut looks for the recording next to the transcript, under the file
 name in `source`. If it is somewhere else, you choose it once; Wortlaut

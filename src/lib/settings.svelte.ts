@@ -25,6 +25,9 @@ export const COLOUR_SCHEMES: readonly ColourScheme[] = ["system", "light", "dark
 export type UiLanguage = "system" | "de" | "en";
 export const UI_LANGUAGES: readonly UiLanguage[] = ["system", "de", "en"];
 
+/** Playback speeds (#97); the pitch stays the same. */
+export const PLAYBACK_RATES: readonly number[] = [0.75, 1, 1.25, 1.5, 1.75, 2];
+
 export interface Settings {
   /** Model chosen in the setup; the starting value of the profile "Standard" (#13). */
   whisperModel: WhisperModel;
@@ -50,6 +53,8 @@ export interface Settings {
   checkForUpdates: boolean;
   /** Reviewing uncertain words plays each one as it is shown (#58). */
   reviewAutoPlay: boolean;
+  /** Speed of playback (#97), one of PLAYBACK_RATES. */
+  playbackRate: number;
   /** Notion instances with a token in the keychain (#75): "Kunde 1", "Kunde 2" … */
   connections: Connection[];
   /** Databases within the connections that transcripts go to. */
@@ -96,6 +101,7 @@ const validators: { [K in keyof Settings]: (value: unknown) => value is Settings
     Object.values(value).every((v) => typeof v === "string" && v.length > 0),
   checkForUpdates: (value: unknown): value is boolean => typeof value === "boolean",
   reviewAutoPlay: (value: unknown): value is boolean => typeof value === "boolean",
+  playbackRate: oneOf<number>(PLAYBACK_RATES),
   connections: isConnections,
   targets: isTargets,
   lastTarget: (value: unknown): value is string => typeof value === "string" && value.length <= 40,
@@ -136,6 +142,7 @@ export const DEFAULT_SETTINGS: Settings = {
   recordings: {},
   checkForUpdates: true,
   reviewAutoPlay: false,
+  playbackRate: 1,
   connections: [],
   targets: [],
   lastTarget: "",
