@@ -7,8 +7,10 @@
 # runs as a separate program. This script guarantees that and checks it.
 #
 # Only what the app needs is enabled: audio decoders, demuxers for the
-# supported formats, resampling, and the WAV muxer. No video decoders (the
-# app drops the video stream), no network, no external libraries.
+# supported formats, resampling and the WAV muxer for transcribing; for
+# clips (#103) AAC in M4A, and on macOS video decoders with Apple's
+# VideoToolbox H.264 encoder in MP4 (part of the system, no x264). No
+# network, no other external libraries.
 #
 # Usage: scripts/fetch-ffmpeg.sh [--force]
 set -euo pipefail
@@ -49,6 +51,22 @@ cd "ffmpeg-$VERSION"
 AUDIO_DECODERS="aac,aac_latm,alac,mp3,mp3float,mp2,mp2float,opus,vorbis,flac,ac3,eac3,wmav1,wmav2,wmapro,amrnb,amrwb,gsm,pcm_*,adpcm_ima_wav,adpcm_ms"
 DEMUXERS="mov,matroska,webm_dash_manifest,avi,mp3,wav,w64,aac,flac,ogg,ac3,eac3,amr,asf,caf,aiff"
 PARSERS="aac,aac_latm,mpegaudio,opus,vorbis,flac,ac3,amr,gsm"
+ENCODERS="pcm_s16le,aac"
+MUXERS="wav,null,ipod"
+FILTERS="aresample,aformat,anull,atrim,asetpts,aselect,volume"
+PLATFORM=()
+
+# Video clips (#103): only where VideoToolbox encodes H.264 for us.
+case "$TRIPLE" in
+  *apple-darwin*)
+    DECODERS_VIDEO="h264,hevc,mpeg4,vp8,vp9,prores,mjpeg"
+    PARSERS="$PARSERS,h264,hevc,mpeg4video,vp8,vp9,mjpeg"
+    ENCODERS="$ENCODERS,h264_videotoolbox"
+    MUXERS="$MUXERS,mp4"
+    FILTERS="$FILTERS,trim,setpts,scale,format,null"
+    PLATFORM=(--enable-videotoolbox --enable-decoder="$DECODERS_VIDEO")
+    ;;
+esac
 
 ./configure \
   --prefix="$WORK/install" \
@@ -61,9 +79,10 @@ PARSERS="aac,aac_latm,mpegaudio,opus,vorbis,flac,ac3,amr,gsm"
   --enable-demuxer="$DEMUXERS" \
   --enable-decoder="$AUDIO_DECODERS" \
   --enable-parser="$PARSERS" \
-  --enable-encoder=pcm_s16le \
-  --enable-muxer=wav,null \
-  --enable-filter=aresample,aformat,anull,atrim,asetpts,aselect,volume \
+  --enable-encoder="$ENCODERS" \
+  --enable-muxer="$MUXERS" \
+  --enable-filter="$FILTERS" \
+  "${PLATFORM[@]}" \
   --enable-small
 
 make -j"$(sysctl -n hw.ncpu 2>/dev/null || nproc)"

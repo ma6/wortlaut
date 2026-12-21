@@ -34,10 +34,14 @@ lösen einen Neustart aus.
 ## ffmpeg
 
 `scripts/fetch-ffmpeg.sh` lädt den Quellcode einer festen ffmpeg-Version
-(Prüfsumme im Skript), baut daraus statische, kleine Programme (je ca. 2,5 MB)
+(Prüfsumme im Skript), baut daraus statische, kleine Programme (je ca. 5 MB)
 und legt sie als `src-tauri/binaries/ffmpeg-<target-triple>` und
-`ffprobe-<target-triple>` ab. Aktiviert sind nur Audio-Decoder, die
-Container der unterstützten Formate und der WAV-Export. Das Skript bricht ab,
+`ffprobe-<target-triple>` ab. Aktiviert sind Audio-Decoder, die
+Container der unterstützten Formate und der WAV-Export fürs Transkribieren,
+dazu für Clips (#103) AAC in M4A. Unter macOS kommen Video-Decoder (H.264,
+HEVC, MPEG-4, VP8, VP9, ProRes, MJPEG), Skalierung und der H.264-Encoder
+von VideoToolbox mit MP4 dazu; VideoToolbox gehört zum System, x264 (GPL)
+bleibt draußen. Unter Windows und Linux gibt es deshalb nur Audio-Clips. Das Skript bricht ab,
 wenn die Build GPL- oder nonfree-Teile enthält, und schreibt die LGPL-Hinweise
 nach `src-tauri/licenses/ffmpeg/`.
 
