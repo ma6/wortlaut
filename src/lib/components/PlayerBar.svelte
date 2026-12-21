@@ -36,7 +36,7 @@
       class="button play"
       type="button"
       aria-label={playLabel}
-      title={tip(playLabel, "P")}
+      title={`${tip(playLabel, "P")}, ${t("playback.space")}`}
       onclick={() => void player.toggle()}>{player.playing ? "❚❚" : "▶"}</button
     >
     <button

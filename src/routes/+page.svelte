@@ -26,6 +26,7 @@
   import { zoomActionForKey, zoomed, type ZoomAction } from "$lib/zoom";
   import { formatPercent } from "$lib/format";
   import { player, type PlaybackAction } from "$lib/playback/player.svelte";
+  import { spaceTarget, spaceToggles } from "$lib/playback/keys";
   import type { ReviewAction } from "$lib/review/review.svelte";
   import { UPDATE_FOUND, UPDATE_INSTALL, updater } from "$lib/update/updater.svelte";
 
@@ -161,6 +162,12 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
+    // Space plays and pauses outside the text (#108).
+    if (view === "editor" && player.available && spaceToggles(event, spaceTarget(document.activeElement, document))) {
+      event.preventDefault();
+      void player.action("toggle");
+      return;
+    }
     const action = zoomActionForKey(event);
     if (!action) return;
     event.preventDefault();

@@ -516,6 +516,7 @@ the time.
 | Shortcut | Action |
 |---|---|
 | ⌥⌘P | Play/Pause |
+| Space | Play/Pause when you are not typing in the text or a field (press Esc to leave the text) |
 | ⌥⌘↩ | Play from the timestamp at the cursor (also in Source) |
 | ⌥⌘← / ⌥⌘→ | Back / forward 5 seconds |
 | ⌥⌘. / ⌥⌘, | Faster / slower |

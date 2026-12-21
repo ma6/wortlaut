@@ -522,6 +522,7 @@
   "playback": {
     "label": "Playback",
     "play": "Play",
+    "space": "Space outside the text",
     "pause": "Pause",
     "back": "Back {seconds} seconds",
     "forward": "Forward {seconds} seconds",

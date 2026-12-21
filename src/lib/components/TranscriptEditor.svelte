@@ -414,7 +414,17 @@
     const ownMove = () => (lastOwnMove = Date.now());
     const events = ["wheel", "touchmove", "keydown", "mousedown"] as const;
     events.forEach((e) => el.addEventListener(e, ownMove, { passive: true }));
-    return () => events.forEach((e) => el.removeEventListener(e, ownMove));
+    // Esc leaves the text, so the space bar plays and pauses (#108).
+    const leave = (e: KeyboardEvent) => {
+      const target = e.target;
+      if (e.key !== "Escape" || e.defaultPrevented || !(target instanceof HTMLElement)) return;
+      if (target.isContentEditable || target.tagName === "TEXTAREA") target.blur();
+    };
+    el.addEventListener("keydown", leave);
+    return () => {
+      events.forEach((e) => el.removeEventListener(e, ownMove));
+      el.removeEventListener("keydown", leave);
+    };
   });
   $effect(() => {
     const seconds = followable ? player.current : null;
