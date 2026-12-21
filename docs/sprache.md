@@ -162,6 +162,7 @@ auftauchen.
 | Suchen | find | Suchleiste im Editor (⌘F), Menü „Bearbeiten › Suchen“ |
 | Treffer | match | eine Stelle, die zur Suche passt; „3 von 12“ |
 | Ersetzen | replace | Treffer der Suche durch anderen Text ersetzen; nicht verwechseln mit „Ersetzung“ (Regel im Profil) |
+| Zitat | quote | markierte Stelle mit Person, Zeitstempel und Studie in der Zwischenablage; Menü „Als Zitat kopieren“, „Als pseudonymisiertes Zitat kopieren“ |
 | Notiz | note | Arbeitsnotiz beim Überarbeiten, im Text `<!-- … -->`; Menü „Notiz hinzufügen …“. Nicht „Kommentar“ |
 | Marke | mark | feste Anmerkung zum Gesagten in eckigen Klammern: `[lacht]`, `[seufzt]`, `[hustet]`, `[Geräusch]`, `[unverständlich]`, `[überlappend]`, `[anonymisiert]`; englisch `[laughs]`, `[sighs]`, `[coughs]`, `[noise]`, `[inaudible]`, `[crosstalk]`, `[redacted]`. In der Sprache der Oberfläche, nie nachträglich übersetzt |
 | Vorschlag | suggestion | ein Name, den die App im Interview gefunden hat; „Übernehmen“ trägt ihn ein |

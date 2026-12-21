@@ -196,6 +196,15 @@ fn set_menu_checked(app: AppHandle, id: String, checked: bool) {
     }
 }
 
+/// Puts plain text on the clipboard (#99). A menu command is no user
+/// gesture, so the web view's clipboard would refuse it.
+#[tauri::command]
+fn copy_text(text: String) -> Result<(), String> {
+    arboard::Clipboard::new()
+        .and_then(|mut clipboard| clipboard.set_text(text))
+        .map_err(|e| e.to_string())
+}
+
 /// The find bar opened or closed (#96): ⌘G and ⇧⌘G change hands.
 #[tauri::command]
 fn set_find_open(app: AppHandle, open: bool) {
@@ -768,6 +777,8 @@ pub fn run() {
                 let _ = app.emit_to("main", "menu://playback", action);
             } else if let Some(action) = event.id().as_ref().strip_prefix("review:") {
                 let _ = app.emit_to("main", "menu://review", action);
+            } else if let Some(kind) = event.id().as_ref().strip_prefix("quote:") {
+                let _ = app.emit_to("main", "menu://quote", kind);
             } else if let Some(action) = event.id().as_ref().strip_prefix("find:") {
                 let _ = app.emit_to("main", "menu://find", action);
             } else if let Some(action) = event.id().as_ref().strip_prefix("annotate:") {
@@ -804,6 +815,7 @@ pub fn run() {
             set_menu_checked,
             set_menu_language,
             set_find_open,
+            copy_text,
             find_recording,
             ytdlp_status,
             ytdlp_install,

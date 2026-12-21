@@ -53,6 +53,9 @@ pub const ADD_NOTE_ID: &str = "annotate:note";
 pub const ASSIGN_SPEAKER_ID: &str = "annotate:speaker";
 pub const ASSIGN_PREVIOUS_ID: &str = "annotate:speaker-previous";
 pub const ASSIGN_NEXT_ID: &str = "annotate:speaker-next";
+/// The selection as a quote with its source (#99), sent as `menu://quote`.
+pub const QUOTE_ID: &str = "quote:plain";
+pub const QUOTE_PSEUDONYMISED_ID: &str = "quote:pseudonymised";
 /// Find and replace (#96), sent as `menu://find`.
 pub const FIND_ID: &str = "find:open";
 pub const FIND_REPLACE_ID: &str = "find:replace";
@@ -109,6 +112,8 @@ pub struct Labels {
     pub cut: &'static str,
     pub copy: &'static str,
     pub paste: &'static str,
+    pub copy_quote: &'static str,
+    pub copy_quote_pseudonymised: &'static str,
     pub select_all: &'static str,
     pub find_menu: &'static str,
     pub find: &'static str,
@@ -178,6 +183,8 @@ pub fn labels(lang: Lang) -> Labels {
             cut: "Ausschneiden",
             copy: "Kopieren",
             paste: "Einsetzen",
+            copy_quote: "Als Zitat kopieren",
+            copy_quote_pseudonymised: "Als pseudonymisiertes Zitat kopieren",
             select_all: "Alles auswählen",
             find_menu: "Suchen",
             find: "Suchen\u{202f}…",
@@ -236,6 +243,8 @@ pub fn labels(lang: Lang) -> Labels {
             cut: "Cut",
             copy: "Copy",
             paste: "Paste",
+            copy_quote: "Copy as Quote",
+            copy_quote_pseudonymised: "Copy as Pseudonymised Quote",
             select_all: "Select All",
             find_menu: "Find",
             find: "Find…",
@@ -344,6 +353,8 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
             &PredefinedMenuItem::separator(app)?,
             &PredefinedMenuItem::cut(app, Some(l.cut))?,
             &PredefinedMenuItem::copy(app, Some(l.copy))?,
+            &MenuItem::with_id(app, QUOTE_ID, l.copy_quote, true, Some("Shift+CmdOrCtrl+C"))?,
+            &MenuItem::with_id(app, QUOTE_PSEUDONYMISED_ID, l.copy_quote_pseudonymised, true, Some("Alt+Shift+CmdOrCtrl+C"))?,
             &PredefinedMenuItem::paste(app, Some(l.paste))?,
             &PredefinedMenuItem::select_all(app, Some(l.select_all))?,
             &PredefinedMenuItem::separator(app)?,
@@ -576,6 +587,8 @@ mod tests {
             assert_eq!(keys(open, false, NEXT_KEY).is_some(), !open);
         }
         assert_eq!(labels(Lang::En).find_replace, "Find and Replace…");
+        assert_eq!(QUOTE_ID.strip_prefix("quote:"), Some("plain"));
+        assert_eq!(QUOTE_PSEUDONYMISED_ID.strip_prefix("quote:"), Some("pseudonymised"));
     }
 
     #[test]

@@ -268,6 +268,11 @@
     );
   }
 
+  /** The selection as offsets in the Markdown body (#99, #103). */
+  export function selection(): MarkdownRange | null {
+    return selectedRange();
+  }
+
   /** The people whose turns the selection touches (#93). */
   export function selectedSpeakers(): string[] | null {
     const range = selectedRange();

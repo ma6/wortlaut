@@ -744,6 +744,12 @@
     "kept_one": "1 Treffer in einer Kopfzeile, einem Zeitstempel, einer Marke oder einer Notiz bleibt unverändert.",
     "close": "Suche schließen"
   },
+  "quote": {
+    "noSelection": "Markiere zuerst die Stelle, die du zitieren möchtest.",
+    "copied": "Zitat kopiert.",
+    "copiedPseudonymised": "Pseudonymisiertes Zitat kopiert.",
+    "failed": "Das Zitat ließ sich nicht in die Zwischenablage kopieren. Versuche es noch einmal."
+  },
   "review": {
     "start": "Überarbeiten",
     "startHint": "Unsichere Stellen der Reihe nach durchgehen",

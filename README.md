@@ -360,6 +360,24 @@ entry takes it off the list; the file stays where it is.
   Markdown apps don't show it. Plain text, subtitles and the pseudonymised
   version leave notes out.
 
+## Quoting a passage
+
+Select a passage and choose **Edit → Copy as Quote** (⇧⌘C). Wortlaut
+copies what was said, who said it, the time of the turn and the study,
+ready to paste into a report or slides:
+
+```
+“Mostly I look at my wishlist first.”
+— Łucja Wiśniewska, 00:00:11, Onboarding 2027
+```
+
+A selection over several turns keeps each person on their own line. Notes
+and the marks of uncertain words stay out; marks such as `[laughs]` and
+pauses stay in. **Copy as Pseudonymised Quote** (⌥⇧⌘C) uses the same
+pseudonyms as the pseudonymised version (participant ID or role) and
+replaces the names of the people and your own terms in the text with their
+placeholders. Quotation marks follow the language of the app.
+
 ## Reviewing uncertain words
 
 Words the recognition was unsure about are marked in the text. You don't

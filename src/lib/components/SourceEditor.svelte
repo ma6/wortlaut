@@ -207,6 +207,11 @@
     edit(start, old.length - end, next.slice(start, next.length - end));
   }
 
+  /** The selection as offsets in the Markdown body (#99, #103). */
+  export function selection(): { body: string; from: number; to: number } | null {
+    return area ? { body: area.value, from: area.selectionStart, to: area.selectionEnd } : null;
+  }
+
   /** The people whose turns the selection touches (#93). */
   export function selectedSpeakers(): string[] | null {
     return area ? speakersBetween(area.value, area.selectionStart, area.selectionEnd) : null;

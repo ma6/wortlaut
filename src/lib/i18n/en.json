@@ -744,6 +744,12 @@
     "kept_one": "1 match in a turn head, a timestamp, a mark or a note stays as it is.",
     "close": "Close Find"
   },
+  "quote": {
+    "noSelection": "First select the passage you want to quote.",
+    "copied": "Quote copied.",
+    "copiedPseudonymised": "Pseudonymised quote copied.",
+    "failed": "The quote could not be copied to the clipboard. Try again."
+  },
   "review": {
     "start": "Review",
     "startHint": "Go through the uncertain words one by one",

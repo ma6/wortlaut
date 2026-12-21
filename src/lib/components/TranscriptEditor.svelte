@@ -42,6 +42,8 @@
   import { notesIn } from "$lib/document/annotate";
   import NoteDialog from "./NoteDialog.svelte";
   import FindBar from "./FindBar.svelte";
+  import { buildQuote } from "$lib/export/quote";
+  import { pseudonymLabels } from "$lib/pseudonym/review.svelte";
 
   let { session, onpseudonymise }: { session: DocumentSession; onpseudonymise: () => void } = $props();
 
@@ -293,6 +295,33 @@
     } else if (action === "next" || action === "previous") {
       if (!findOpen) return findAction("open");
       findBar?.next(action === "next" ? 1 : -1);
+    }
+  }
+
+  /**
+   * Edit › Copy as Quote (#99): the selection with person, time and study;
+   * pseudonymised with the pseudonyms of the pseudonymised version.
+   */
+  export async function copyQuote(kind: string): Promise<void> {
+    const range = text?.selection();
+    if (!range || range.from === range.to) return note(t("quote.noSelection"));
+    const quote = buildQuote({
+      ...range,
+      speakers: session.meta.speakers,
+      study: session.meta.study,
+      participant: session.meta.participant,
+      locale: i18n.locale,
+      pseudonymise:
+        kind === "pseudonymised"
+          ? { own: session.ownTerms, suggestions: session.nameSuggestions, labels: pseudonymLabels() }
+          : undefined,
+    });
+    if (!quote) return note(t("quote.noSelection"));
+    try {
+      await invoke("copy_text", { text: quote });
+      announce(t(kind === "pseudonymised" ? "quote.copiedPseudonymised" : "quote.copied"));
+    } catch {
+      note(t("quote.failed"));
     }
   }
 
