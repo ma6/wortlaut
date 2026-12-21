@@ -1,4 +1,5 @@
 mod audio;
+mod clip;
 mod diarize;
 mod document;
 mod menu;
@@ -194,6 +195,25 @@ fn set_menu_checked(app: AppHandle, id: String, checked: bool) {
     {
         let _ = item.set_checked(checked);
     }
+}
+
+/// Saves a passage of the recording as a clip (#103).
+#[tauri::command]
+async fn save_clip(
+    app: AppHandle,
+    recording: PathBuf,
+    start: f64,
+    end: f64,
+    video: bool,
+    output: PathBuf,
+) -> Result<(), clip::ClipError> {
+    clip::save(&app, recording, start, end, video, output).await
+}
+
+/// Video clips need VideoToolbox (#103).
+#[tauri::command]
+fn clip_video_supported() -> bool {
+    clip::video_supported()
 }
 
 /// Puts plain text on the clipboard (#99). A menu command is no user
@@ -816,6 +836,8 @@ pub fn run() {
             set_menu_language,
             set_find_open,
             copy_text,
+            save_clip,
+            clip_video_supported,
             find_recording,
             ytdlp_status,
             ytdlp_install,
