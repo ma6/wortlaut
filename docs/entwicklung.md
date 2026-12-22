@@ -624,6 +624,19 @@ für sich. Die `.md` ist immer die maßgebliche Fassung.
   `setNote`; die Liste in den Details liest `notesIn` aus dem Text und
   springt über `showSpan`. `plainText` (TXT, SRT, VTT) und `pseudonymise`
   lassen Notizen weg, `textsForModel` liest sie nicht.
+- **Kontextmenüs (#110):** `src/lib/contextmenu.ts` öffnet native Menüs
+  (`popup`, Trenner als `null`, `tidy` räumt sie auf; Ausschneiden/Kopieren/
+  Einsetzen als `PredefinedMenuItem`, damit sie an die WebView gehen).
+  `installFallback` (in `+layout.svelte`) unterdrückt sonst das WebView-Menü
+  („Neu laden“), außer in Eingabefeldern und im Dev-Build; mit markiertem
+  Text bleibt nur „Kopieren“. Im Text: `transcriptMenu`
+  (`src/lib/document/menu.ts`, rein, getestet) bestimmt die Einträge, der
+  Listener auf `.text` in `TranscriptEditor.svelte` wartet einen Tick (WebKit
+  markiert beim Rechtsklick das Wort) und setzt per `placeCaret` den Cursor,
+  wenn außerhalb der Auswahl geklickt wurde (nur formatiert; das Textfeld
+  macht das selbst). Der Sprechernamen-Handler in `speakers.ts` kommt zuerst
+  und hat das Ereignis dann schon behandelt. Seitenleiste und Stapel haben je
+  eigene kleine Menüs.
 - **Umbenennen** ändert das Front-Matter und alle Kopfzeilen
   `**Name** [hh:mm:ss]` als ein Schritt (`rename.ts`), also mit
   Rückgängig.

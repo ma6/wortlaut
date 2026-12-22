@@ -388,6 +388,20 @@
     });
   }
 
+  /**
+   * A right click outside the selection puts the cursor there, as in other
+   * Mac apps (#110); inside, the selection stays.
+   */
+  export function placeCaret(x: number, y: number): void {
+    editor?.action((ctx) => {
+      const view = ctx.get(editorViewCtx);
+      const pos = view.posAtCoords({ left: x, top: y })?.pos;
+      const { from, to } = view.state.selection;
+      if (pos === undefined || (from !== to && pos >= from && pos <= to)) return;
+      view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, pos)).setMeta("addToHistory", false));
+    });
+  }
+
   /** Where the cursor is on screen, for a menu next to it. */
   export function caretPoint(): { x: number; y: number } | null {
     return (

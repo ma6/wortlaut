@@ -349,6 +349,9 @@
     area?.focus();
   }
 
+  /** A right click in the text field moves the caret by itself (#110). */
+  export function placeCaret(_x: number, _y: number): void {}
+
   /**
    * Marks the turn playing at `seconds` (#98), or none with null. With
    * `follow`, a new turn is scrolled into view.

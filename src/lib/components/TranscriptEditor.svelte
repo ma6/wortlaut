@@ -46,6 +46,8 @@
   import ClipDialog from "./ClipDialog.svelte";
   import { clipRange } from "$lib/playback/clip";
   import { pseudonymLabels } from "$lib/pseudonym/review.svelte";
+  import { popup, type Entry } from "$lib/contextmenu";
+  import { transcriptMenu, type TranscriptCommand } from "$lib/document/menu";
 
   let { session, onpseudonymise }: { session: DocumentSession; onpseudonymise: () => void } = $props();
 
@@ -169,7 +171,7 @@
    * Edit › Insert Mark… (#71): a native menu at the cursor with the fixed
    * marks, in the language of the interface.
    */
-  async function insertMark(): Promise<void> {
+  async function insertMark(point?: { x: number; y: number }): Promise<void> {
     if (!isTauri() || !text) return;
     const editor = text;
     const locale = i18n.locale;
@@ -179,7 +181,7 @@
       action: () => editor.insertMark(markLabel(mark, locale)),
     }));
     const menu = await Menu.new({ items });
-    const at = await editor.caretPoint();
+    const at = point ?? (await editor.caretPoint());
     await menu.popup(at ? new LogicalPosition(at.x, at.y) : undefined);
   }
 
@@ -214,6 +216,56 @@
     const at = point ?? (await text.caretPoint());
     await menu.popup(at ? new LogicalPosition(at.x, at.y) : undefined);
   }
+
+  /**
+   * Right click in the text (#110). The menu on a speaker's name comes first
+   * and has handled the event by then.
+   */
+  async function onTextMenu(event: MouseEvent): Promise<void> {
+    if (event.defaultPrevented || !text) return;
+    event.preventDefault();
+    const at = { x: event.clientX, y: event.clientY };
+    // The web view may select the word under the pointer; the editor learns of it a moment later.
+    await new Promise((resolve) => setTimeout(resolve));
+    const editor = text;
+    editor.placeCaret(at.x, at.y);
+    const range = editor.selection();
+    const actions: Record<TranscriptCommand, Entry> = {
+      cut: "Cut",
+      copy: "Copy",
+      paste: "Paste",
+      quote: { id: "quote", text: t("contextMenu.quote"), action: () => void copyQuote("plain") },
+      quotePseudonymised: {
+        id: "quote-pseudonymised",
+        text: t("contextMenu.quotePseudonymised"),
+        action: () => void copyQuote("pseudonymised"),
+      },
+      playHere: { id: "play-here", text: t("contextMenu.playHere"), action: () => void player.action("here") },
+      assign: { id: "assign", text: t("assign.open"), action: () => void assignSpeaker(at) },
+      mark: { id: "mark", text: t("contextMenu.insertMark"), action: () => void insertMark(at) },
+      note: { id: "note", text: t("contextMenu.addNote"), action: addNote },
+      retranscribe: { id: "retranscribe", text: t("retranscribe.open"), action: openRetranscribe },
+      clip: { id: "clip", text: t("clip.open"), action: () => void openClip() },
+    };
+    const commands = transcriptMenu({
+      selection: !!range && range.from !== range.to,
+      playable,
+      pseudonymized: !!session.meta.pseudonymized,
+      retranscribable,
+    });
+    await popup(
+      commands.map((c) => (c === null ? null : actions[c])),
+      at,
+    );
+  }
+
+  $effect(() => {
+    const el = textSection;
+    if (!el) return;
+    const handler = (e: MouseEvent) => void onTextMenu(e);
+    el.addEventListener("contextmenu", handler);
+    return () => el.removeEventListener("contextmenu", handler);
+  });
 
   /** Edit › Assign to Previous / Next Speaker (#94), without a menu. */
   function assignTowards(direction: Direction): void {
