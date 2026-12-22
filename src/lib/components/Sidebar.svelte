@@ -13,6 +13,8 @@
   import { openUrl } from "@tauri-apps/plugin-opener";
   import { RELEASES_URL } from "$lib/links";
   import { updater } from "$lib/update/updater.svelte";
+  import { revealItemInDir } from "@tauri-apps/plugin-opener";
+  import { popup, revealLabel } from "$lib/contextmenu";
 
   interface Props {
     active: string | null;
@@ -75,6 +77,20 @@
   function openNotes(event: MouseEvent) {
     event.preventDefault();
     void openUrl(RELEASES_URL);
+  }
+
+  /** Right click on a transcript (#110): open, show in Finder, remove. */
+  function onItemMenu(event: MouseEvent, path: string) {
+    event.preventDefault();
+    void popup(
+      [
+        { id: "open", text: t("contextMenu.open"), action: () => onopen(path) },
+        { id: "reveal", text: revealLabel(), action: () => void revealItemInDir(path) },
+        null,
+        { id: "remove", text: t("contextMenu.removeFromList"), action: () => void remove(path) },
+      ],
+      { x: event.clientX, y: event.clientY },
+    );
   }
 
   /** Removes the entry and keeps the focus in the list. */
@@ -229,6 +245,7 @@
             {onpointerup}
             onpointercancel={() => (drag = null)}
             onkeydown={(e) => void onkeydown(e, path)}
+            oncontextmenu={(e) => onItemMenu(e, path)}
           >
             <span class="item__name">{label(path)}</span>
             <span class="item__folder text-secondary">{folder(path)}</span>

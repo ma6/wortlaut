@@ -288,6 +288,15 @@ import as if you had dragged them into the window.
 The list in the sidebar keeps its order: new transcripts come in on top.
 Drag an entry to sort the list, or press ⌥↑ / ⌥↓ on it. The × next to an
 entry takes it off the list; the file stays where it is.
+Right-click an entry to open it, show it in the Finder or remove it from the
+list. Finished files of a batch have **Open** and **Show in Finder** too.
+
+Right-click in the transcript text for the commands that fit there: cut,
+copy and paste, **Copy as Quote** (also pseudonymised) when text is
+selected, **Play from Timestamp**, **Assign Speaker…**, **Insert Mark…**,
+**Add Note…**, **Transcribe Passage Again…** and **Save Clip…**. Commands
+that do not apply, such as playback in a pseudonymised version, are left
+out.
 
 - Correct the text directly. Formatting works with shortcuts and Markdown
   (`**bold**`, `*italic*`); there is no toolbar.

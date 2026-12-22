@@ -10,6 +10,8 @@
   import { profileStore } from "$lib/profiles/store.svelte";
   import { modelStore } from "$lib/models/store.svelte";
   import { entryName } from "$lib/models/models";
+  import { revealItemInDir } from "@tauri-apps/plugin-opener";
+  import { popup, revealLabel } from "$lib/contextmenu";
 
   interface Props {
     /** Opens a finished transcript in the editor. */
@@ -42,6 +44,20 @@
 
   function openSettings() {
     void invoke("open_settings", { title: t("settings.title"), section: "models" });
+  }
+
+  /** Right click on a finished file (#110): open the transcript or show it in Finder. */
+  function onFileMenu(event: MouseEvent, item: BatchItem) {
+    if (item.state.name !== "done") return;
+    const path = item.state.path;
+    event.preventDefault();
+    void popup(
+      [
+        { id: "open", text: t("batch.open"), action: () => onopen(path) },
+        { id: "reveal", text: revealLabel(), action: () => void revealItemInDir(path) },
+      ],
+      { x: event.clientX, y: event.clientY },
+    );
   }
 
   function status(item: BatchItem): string {
@@ -148,7 +164,7 @@
   <h2 class="text-heading">{t("batch.files")}</h2>
   <ol class="files">
     {#each batch.items as item (item.path)}
-      <li class="file file--{item.state.name}">
+      <li class="file file--{item.state.name}" oncontextmenu={(e) => onFileMenu(e, item)}>
         <span class="mono selectable file__name">{fileName(item.path)}</span>
         <span class="file__status" aria-live={item.state.name === "running" ? "off" : undefined}>
           {status(item)}
