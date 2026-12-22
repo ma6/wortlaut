@@ -534,8 +534,7 @@
     "notFound": "The recording is not next to the transcript. Choose it once.",
     "choose": "Choose the recording of this transcript",
     "failed": "The recording can’t be played.",
-    "pseudonymized": "A pseudonymised version has no playback."
-,
+    "pseudonymized": "A pseudonymised version has no playback.",
     "rate": "Speed",
     "rateSet": "Speed {rate}"
   },
@@ -1042,5 +1041,17 @@
       "apiToken": "API token",
       "pat": "Personal access token"
     }
+  },
+  "contextMenu": {
+    "cut": "Cut",
+    "copy": "Copy",
+    "paste": "Paste",
+    "quote": "Copy as Quote",
+    "quotePseudonymised": "Copy as Pseudonymised Quote",
+    "playHere": "Play from Timestamp",
+    "insertMark": "Insert Mark…",
+    "addNote": "Add Note…",
+    "open": "Open",
+    "removeFromList": "Remove from List"
   }
 }

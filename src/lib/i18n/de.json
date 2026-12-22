@@ -534,8 +534,7 @@
     "notFound": "Die Aufnahme liegt nicht neben dem Transkript. Wähle sie einmal aus.",
     "choose": "Aufnahme zum Transkript wählen",
     "failed": "Die Aufnahme lässt sich nicht abspielen.",
-    "pseudonymized": "Die pseudonymisierte Fassung hat keine Wiedergabe."
-,
+    "pseudonymized": "Die pseudonymisierte Fassung hat keine Wiedergabe.",
     "rate": "Tempo",
     "rateSet": "Tempo {rate}"
   },
@@ -1042,5 +1041,17 @@
       "apiToken": "API-Token",
       "pat": "Persönliches Zugriffstoken"
     }
+  },
+  "contextMenu": {
+    "cut": "Ausschneiden",
+    "copy": "Kopieren",
+    "paste": "Einsetzen",
+    "quote": "Als Zitat kopieren",
+    "quotePseudonymised": "Als pseudonymisiertes Zitat kopieren",
+    "playHere": "Ab Zeitstempel abspielen",
+    "insertMark": "Marke einfügen …",
+    "addNote": "Notiz hinzufügen …",
+    "open": "Öffnen",
+    "removeFromList": "Aus der Liste entfernen"
   }
 }

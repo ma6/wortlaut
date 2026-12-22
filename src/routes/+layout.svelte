@@ -11,6 +11,7 @@
   import { applyColourScheme } from "$lib/theme";
   import { detectPlatform } from "$lib/platform";
   import { announcer } from "$lib/announcer.svelte";
+  import { installFallback } from "$lib/contextmenu";
 
   let { children }: { children: Snippet } = $props();
 
@@ -20,6 +21,7 @@
     // navigator.language follows the app bundle.
     if (isTauri()) void invoke<string>("system_locale").then(setSystemLocaleTag);
     void loadSettings();
+    return installFallback();
   });
 
   // Colour scheme and language (#43); other windows follow via onKeyChange.
