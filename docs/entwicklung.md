@@ -1016,6 +1016,10 @@ src-tauri/               Rust-Kern
   deny.toml              Lizenz-Allowlist für Rust
 ```
 
+**Fenster:** Einstellungen und „Über“ öffnet Rust (`open_settings`,
+`open_about`). Ihr Titel steht auf dem Mac nicht in der Titelleiste
+(`hidden_title`), nur im Menü „Fenster“ und für VoiceOver.
+
 **Befehle und Hauptthread (#86):**
 - Ein `#[tauri::command]` ohne `async` läuft auf dem Hauptthread, und solange er läuft, zeichnet das Fenster nicht.
 - Befehle mit Platten-, Netz-, Prozess- oder Schlüsselbundzugriff sind deshalb `async`.

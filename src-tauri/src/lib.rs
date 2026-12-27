@@ -50,14 +50,18 @@ fn show_settings(app: &AppHandle, title: Option<&str>, section: Option<&str>) ->
         Some(section) => format!("settings?section={section}"),
         None => "settings".into(),
     };
-    WebviewWindowBuilder::new(app, SETTINGS_WINDOW, WebviewUrl::App(url.into()))
+    let window = WebviewWindowBuilder::new(app, SETTINGS_WINDOW, WebviewUrl::App(url.into()))
         .title(title.unwrap_or("Settings"))
         .inner_size(760.0, 560.0)
         .min_inner_size(620.0, 420.0)
         .resizable(true)
         .minimizable(false)
-        .maximizable(false)
-        .build()?;
+        .maximizable(false);
+    // The page says what it is; the title stays set for the Window menu
+    // and VoiceOver.
+    #[cfg(target_os = "macos")]
+    let window = window.hidden_title(true);
+    window.build()?;
     Ok(())
 }
 
@@ -242,7 +246,7 @@ fn show_about(app: &AppHandle, title: Option<&str>) -> tauri::Result<()> {
         window.set_focus()?;
         return Ok(());
     }
-    WebviewWindowBuilder::new(app, ABOUT_WINDOW, WebviewUrl::App("about".into()))
+    let window = WebviewWindowBuilder::new(app, ABOUT_WINDOW, WebviewUrl::App("about".into()))
         .title(title.unwrap_or("About Wortlaut"))
         // Compact at first; the page fits the height to its content and
         // grows the window while a licence text is shown (#44).
@@ -250,8 +254,12 @@ fn show_about(app: &AppHandle, title: Option<&str>) -> tauri::Result<()> {
         .min_inner_size(420.0, 300.0)
         .resizable(true)
         .minimizable(false)
-        .maximizable(false)
-        .build()?;
+        .maximizable(false);
+    // The page says what it is; the title stays set for the Window menu
+    // and VoiceOver.
+    #[cfg(target_os = "macos")]
+    let window = window.hidden_title(true);
+    window.build()?;
     Ok(())
 }
 
