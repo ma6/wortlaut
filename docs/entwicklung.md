@@ -1001,6 +1001,7 @@ static/theme-init.js     setzt Theme und Plattform vor dem ersten Zeichnen
 src-tauri/               Rust-Kern
   src/lib.rs             Fenster, Plugins, Befehle
   src/menu.rs            natives Menü, übersetzt
+  src/update.rs          Updates, die sich beim Beenden selbst installieren
   src/ytdlp.rs           yt-dlp laden, Tonspur eines Links holen (#19)
   src/migrate.rs         Umzug der Ordner von der alten Kennung (#50)
   src/textimport.rs      Text aus Transkriptdateien, .docx entpacken (#18)
@@ -1130,7 +1131,21 @@ ein Download läuft (`running`) oder ein Transkript ungespeichert ist
 werden nach Ursache erklärt (`.dmg` schreibgeschützt, fehlende Rechte,
 Signatur). „Jetzt suchen“ im Einstellungsfenster sucht dort; findet es
 etwas, schickt es `update://found` ans Hauptfenster, das dann selbst sucht
-und den Hinweis zeigt. Schlüssel, `latest.json` und Release: siehe
+und den Hinweis zeigt.
+
+Mit `installUpdates` (Standard an, wirkt nur zusammen mit `checkForUpdates`)
+installieren sich Updates selbst: Die stille Suche im Hauptfenster gibt den
+Fund an `update_prepare` (`update.rs`), das ihn im Hintergrund lädt, prüft und
+im Speicher hält (Zustände `preparing`, `prepared`). `install_prepared` ersetzt
+die App bei `RunEvent::Exit`, vor `exit_cleanly`, das den Prozess sofort beenden kann;
+„Jetzt neu starten“ löst nur den Neustart aus. Es kommt nie ein Passwortdialog:
+Darf die App sich nicht selbst ersetzen, bleibt es beim Hinweis mit
+„Installieren“. Scheitert das Installieren beim Beenden, steht die Version in
+`update-failed.txt` im Datenordner und wird nur noch von Hand angeboten.
+Ausschalten verwirft das Geladene (`update_discard`). Nur macOS. Will eine App
+einen anderen Zeitpunkt, ruft sie `install_prepared` bzw. den Neustart dort auf.
+
+Schlüssel, `latest.json` und Release: siehe
 [build.md](build.md#updates).
 „Installieren“ im Einstellungsfenster (#69) schickt `update://install` ans
 Hauptfenster (es kommt nach vorn: `unminimize`, `show`, `setFocus`) und

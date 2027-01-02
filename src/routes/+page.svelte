@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, tick } from "svelte";
+  import { onMount, tick, untrack } from "svelte";
   import { isTauri, invoke } from "@tauri-apps/api/core";
   import { listen } from "@tauri-apps/api/event";
   import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -129,6 +129,13 @@
     updateChecked = true;
     if (settings.checkForUpdates && !import.meta.env.DEV) void updater.check(true);
   });
+  // Switched on or off in the settings, maybe with an update under way.
+  const automaticUpdates = $derived(settings.checkForUpdates && settings.installUpdates);
+  $effect(() => {
+    void automaticUpdates;
+    if (settingsMeta.loaded) untrack(() => void updater.automaticChanged());
+  });
+
   updater.busy = () => {
     const p = importer.phase.name;
     if (batch.running || p === "downloading" || p === "converting" || p === "transcribing") return "running";

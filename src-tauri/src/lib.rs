@@ -12,6 +12,7 @@ mod profiles;
 mod remote;
 mod secrets;
 mod transcribe;
+mod update;
 mod ytdlp;
 
 use std::path::{Path, PathBuf};
@@ -760,6 +761,7 @@ pub fn run() {
         .manage(ytdlp::LinkState::default())
         .manage(remote::RemoteState::default())
         .manage(opened::OpenedFiles::default())
+        .manage(update::Prepared::default())
         .setup(|app| {
             // Folders of the old identifier move first (#50), so the main
             // window, created here and not from the config, reads the moved
@@ -906,7 +908,9 @@ pub fn run() {
             confluence_pages,
             confluence_send,
             cancel_remote,
-            opened::take_opened_files
+            opened::take_opened_files,
+            update::update_prepare,
+            update::update_discard
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
@@ -914,7 +918,11 @@ pub fn run() {
             tauri::RunEvent::ExitRequested { code: Some(tauri::RESTART_EXIT_CODE), .. } => {
                 RESTARTING.store(true, std::sync::atomic::Ordering::Relaxed);
             }
-            tauri::RunEvent::Exit => exit_cleanly(app),
+            tauri::RunEvent::Exit => {
+                // First: exit_cleanly may end the process at once.
+                update::install_prepared(app);
+                exit_cleanly(app);
+            }
             // Finder "Open With", a double click and the Dock icon (#83).
             #[cfg(target_os = "macos")]
             tauri::RunEvent::Opened { urls } => opened::open(app, opened::paths_of(&urls)),

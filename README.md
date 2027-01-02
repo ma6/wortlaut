@@ -62,12 +62,14 @@ macOS 13 and 14, right-clicking the app and choosing **Open** also works.
 ### Updates
 
 From version 0.4.0 on, Wortlaut checks GitHub for a new version at launch.
-If there is one, a note at the bottom of the sidebar says so: **Install**
-downloads it, checks its signature, replaces the app and starts it again.
-If a transcription is running or a transcript is not saved yet, Wortlaut
-asks first. **What’s New** opens the release notes.
+It downloads it in the background, checks its signature and installs it when you quit. A note at the
+bottom of the sidebar says so; **Restart Now** installs it right away.
+If a transcription is running or a transcript is not saved yet, it asks first.
+**What’s New** opens the release notes.
 
-**Settings → Updates** turns the check at launch off and has **Check Now**.
+**Settings → Updates** has a switch for installing automatically, one for the
+check at launch, and **Check Now**. With automatic installing off, the note
+offers **Install** instead.
 When a new version is found there, **Install** closes Settings and installs
 it from the main window, which asks first as above.
 Wortlaut must be in a folder you may write to, such as Applications; if it
@@ -658,7 +660,7 @@ before overwriting it.
   models, the segmentation model and the optional name recognition from
   Hugging Face, the voice model from GitHub. Every file is checked against a fixed SHA-256 checksum.
 - At launch, it asks GitHub whether there is a new version of Wortlaut
-  (`latest.json` of the newest release). Nothing about you or your
+  (`latest.json` of the newest release) and downloads it. Nothing about you or your
   recordings is sent. Turn it off under **Settings → Updates**. Updates are
   signed; Wortlaut installs only what its built-in key accepts.
 - For links, it also goes online to download yt-dlp from GitHub (checked

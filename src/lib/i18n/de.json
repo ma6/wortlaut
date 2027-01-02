@@ -699,12 +699,18 @@
       "label": "Beim Start nach Updates suchen",
       "hint": "Dafür fragt Wortlaut bei GitHub nach der neuesten Version. Dabei wird nichts über dich oder deine Aufnahmen gesendet."
     },
+    "installAuto": {
+      "label": "Updates automatisch installieren",
+      "hint": "Wortlaut lädt neue Versionen im Hintergrund und installiert sie beim Beenden."
+    },
     "current": "Installiert: Version {version}",
     "checkNow": "Jetzt suchen",
     "checking": "Suche nach Updates …",
     "upToDate": "Wortlaut ist aktuell.",
     "available": "Version {version} ist verfügbar",
     "install": "Installieren",
+    "onQuit": "Version {version} wird beim Beenden installiert",
+    "restartNow": "Jetzt neu starten",
     "notes": "Neuerungen",
     "downloading": "Version {version} wird geladen … {percent}",
     "restarting": "Update installiert. Wortlaut startet neu.",

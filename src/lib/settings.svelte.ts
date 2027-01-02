@@ -51,6 +51,8 @@ export interface Settings {
   recordings: Record<string, string>;
   /** Ask GitHub for a new version at launch (#56). */
   checkForUpdates: boolean;
+  /** Download a new version by itself and install it on quit; needs checkForUpdates. */
+  installUpdates: boolean;
   /** Reviewing uncertain words plays each one as it is shown (#58). */
   reviewAutoPlay: boolean;
   /** Speed of playback (#97), one of PLAYBACK_RATES. */
@@ -100,6 +102,7 @@ const validators: { [K in keyof Settings]: (value: unknown) => value is Settings
     Object.keys(value).length <= 500 &&
     Object.values(value).every((v) => typeof v === "string" && v.length > 0),
   checkForUpdates: (value: unknown): value is boolean => typeof value === "boolean",
+  installUpdates: (value: unknown): value is boolean => typeof value === "boolean",
   reviewAutoPlay: (value: unknown): value is boolean => typeof value === "boolean",
   playbackRate: oneOf<number>(PLAYBACK_RATES),
   connections: isConnections,
@@ -141,6 +144,7 @@ export const DEFAULT_SETTINGS: Settings = {
   uiLanguage: "system",
   recordings: {},
   checkForUpdates: true,
+  installUpdates: true,
   reviewAutoPlay: false,
   playbackRate: 1,
   connections: [],

@@ -186,4 +186,5 @@ auftauchen.
 | Sprache der Oberfläche | interface language | die Sprache der App selbst; Standard „System“, unter Darstellung wählbar |
 | Update | update | eine neue Version von Wortlaut, die die App selbst lädt und installiert |
 | Nach Updates suchen | check for updates | bei GitHub nach einer neuen Version fragen; beim Start oder mit „Jetzt suchen“ |
+| Updates automatisch installieren | install updates automatically | im Hintergrund laden, beim Beenden installieren |
 | Neuerungen | what’s new | die Release-Notes einer Version auf GitHub |
