@@ -621,7 +621,7 @@ transcription:
     uncertain_below: 0.5
     pauses_from: 3
   diarization: sherpa-onnx (pyannote-segmentation-3.0, campplus-voxceleb)
-  app: Wortlaut 0.9.1
+  app: Wortlaut 0.10.0
   created: "2026-12-14T17:30:00+01:00"
 ---
 
