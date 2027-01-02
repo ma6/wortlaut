@@ -16,7 +16,7 @@ your Mac, use a local model.
 
 ## Status
 
-Version 0.9.1 is out: install it with Homebrew or download it from
+Version 0.10.0 is out: install it with Homebrew or download it from
 [Releases](https://github.com/ma6/wortlaut/releases/latest) (see
 [Install](#install)). What comes next is in the [issues](https://github.com/ma6/wortlaut/issues).
 
